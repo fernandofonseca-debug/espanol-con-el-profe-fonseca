@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aprende español con el Profe Fonseca</title>
+<meta name="claude:search" content="Aplicación web para practicar español nivel A1 con una actividad de vocabulario de la familia en cinco secciones progresivas tipo Duolingo. El estudiante escucha la pronunciación de palabras y frases, responde opción múltiple, completa frases, empareja palabras, ordena palabras para formar oraciones, escribe palabras y frases, responde sobre un árbol genealógico, hace dictados y ejercicios de comprensión auditiva, repasa al final las actividades que falló, gana puntos, mantiene una racha diaria y desbloquea cada sección al aprobar la anterior. Pantalla limpia en azul cobalto y amarillo azafrán, pensada para usarse en el móvil o en clase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EEF3FA; --card:#FFFFFF; --ink:#15233F; --muted:#5C6A85; --line:#D5DEEC;
+  --cobalt:#1F4FD0; --cobalt-dk:#163BA0; --saffron:#F5B52E; --saffron-dk:#C98C0C;
+  --ok:#2E9E6B; --ok-bg:#E3F6EC; --bad:#D7443E; --bad-bg:#FBE6E5;
+  --chip:#F4F7FC; --shadow:0 4px 0 var(--line);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101A2E; --card:#182540; --ink:#F2F5FA; --muted:#A7B3C9; --line:#2B3B5C;
+    --cobalt:#6D8DFF; --cobalt-dk:#3F63E0; --saffron:#F5B52E; --saffron-dk:#D99A12;
+    --ok:#4FC98F; --ok-bg:#163A2C; --bad:#F26B65; --bad-bg:#45201E; --chip:#1F2E4D;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101A2E; --card:#182540; --ink:#F2F5FA; --muted:#A7B3C9; --line:#2B3B5C;
+  --cobalt:#6D8DFF; --cobalt-dk:#3F63E0; --saffron:#F5B52E; --saffron-dk:#D99A12;
+  --ok:#4FC98F; --ok-bg:#163A2C; --bad:#F26B65; --bad-bg:#45201E; --chip:#1F2E4D;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",Verdana,sans-serif;font-size:1.0625rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:12px}
+.app{max-width:40rem;margin:0 auto;padding:1rem 1.25rem 2.5rem;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+
+/* Nombre */
+.namebox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1rem;max-width:26rem;margin:0 auto;width:100%}
+.namebox h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;margin:0;font-weight:900;letter-spacing:-.02em}
+.namebox p{margin:0;color:var(--muted)}
+.namebox label{font-weight:800;font-size:.95rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.who{color:var(--muted);font-weight:700;font-size:.95rem;margin:-.5rem 0 1rem}
+.who b{color:var(--ink)}
+.result{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;text-align:left;width:100%;max-width:22rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.result .row{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0;font-weight:700}
+.result .row span:first-child{color:var(--muted);font-weight:700}
+.result .pass{color:var(--ok)} .result .fail{color:var(--bad)} .result .pend{color:var(--muted)}
+.result .row.total{border-top:2px solid var(--line);margin-top:.35rem;padding-top:.5rem;font-size:1.1rem}
+.result .row.total span:last-child{color:var(--cobalt);font-weight:900}
+.sumbtn{margin-top:1.25rem}
+
+/* Inicio */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem 0 1.5rem}
+.brand{font-weight:900;font-size:1.05rem;letter-spacing:-.01em;line-height:1.15}
+.brand span{color:var(--cobalt);display:block;font-size:1.25rem}
+.stats{display:flex;gap:.5rem}
+.stat{display:flex;align-items:center;gap:.35rem;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-weight:800;font-size:.95rem}
+.stat svg{width:18px;height:18px}
+.hero{padding:0 0 1.75rem}
+.hero h1{font-size:clamp(2.1rem,7vw,3rem);line-height:1.05;margin:0 0 .5rem;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);max-width:30rem}
+.path{display:flex;flex-direction:column;gap:1rem}
+.lesson{display:flex;align-items:center;gap:1rem;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:1rem 1.1rem;text-align:left;width:100%;box-shadow:var(--shadow);transition:transform .08s}
+.lesson:active{transform:translateY(2px);box-shadow:none}
+.lesson .ico{flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:var(--cobalt);color:#fff}
+.lesson .ico.locked{background:var(--chip);color:var(--muted)}
+.lesson h2{margin:0;font-size:1.15rem;font-weight:800}
+.lesson p{margin:.1rem 0 0;color:var(--muted);font-size:.95rem}
+.lesson .done{margin-left:auto;color:var(--ok);font-weight:800;font-size:.9rem;white-space:nowrap}
+.lesson[disabled]{opacity:.6;cursor:not-allowed}
+.hint{color:var(--muted);font-size:.9rem;margin-top:2rem}
+
+/* Lección */
+.lhead{display:flex;align-items:center;gap:1rem;padding:.5rem 0 1.5rem}
+.xbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1.5rem;line-height:1}
+.xbtn:hover{background:var(--card)}
+.bar{flex:1;height:16px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--saffron);border-radius:999px;transition:width .35s ease}
+.task{flex:1}
+.kicker{color:var(--muted);font-weight:700;font-size:.95rem;margin:0 0 .4rem}
+.prompt{font-size:1.5rem;font-weight:900;margin:0 0 1.5rem;line-height:1.25}
+.prompt .blank{display:inline-block;min-width:4ch;border-bottom:3px solid var(--cobalt);margin:0 .15em;vertical-align:bottom;text-align:center;color:var(--cobalt)}
+.opts{display:grid;gap:.75rem}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.95rem 1.1rem;text-align:left;font-weight:700;font-size:1.1rem;box-shadow:var(--shadow);transition:transform .08s}
+.opt:hover{border-color:var(--cobalt)}
+.opt:active{transform:translateY(2px);box-shadow:none}
+.opt.sel{border-color:var(--cobalt);background:color-mix(in srgb,var(--cobalt) 10%,var(--card))}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt[disabled]{cursor:default}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.match .opt{text-align:center;font-size:1rem}
+.match .opt.gone{visibility:hidden}
+.bank,.answer{display:flex;flex-wrap:wrap;gap:.6rem;min-height:3.4rem}
+.answer{border-bottom:2px solid var(--line);padding-bottom:.75rem;margin-bottom:1.25rem}
+.word{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:.5rem .9rem;font-weight:800;font-size:1.05rem;box-shadow:var(--shadow)}
+.word:active{transform:translateY(2px);box-shadow:none}
+.word.used{visibility:hidden}
+.footer{position:sticky;bottom:0;margin:1.5rem -1.25rem -2.5rem;padding:1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+.footer.ok{background:var(--ok-bg);border-color:var(--ok-bg)}
+.footer.bad{background:var(--bad-bg);border-color:var(--bad-bg)}
+.fb{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.9rem;min-height:1.5rem;font-weight:800}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.fb small{display:block;font-weight:600;color:var(--ink);opacity:.85}
+.fb svg{flex:0 0 26px;width:26px;height:26px}
+.btn{width:100%;padding:.95rem;border-radius:16px;font-weight:900;font-size:1.05rem;letter-spacing:.02em;background:var(--cobalt);color:#fff;box-shadow:0 4px 0 var(--cobalt-dk);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cobalt-dk)}
+.btn[disabled]{background:var(--line);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 70%,black)}
+.btn.bad{background:var(--bad);box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 70%,black)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow);margin-top:.75rem}
+
+/* Fin */
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem}
+.end .big{font-size:4.5rem;line-height:1}
+.end h2{margin:0;font-size:2rem;font-weight:900}
+.end p{margin:0;color:var(--muted)}
+.scores{display:flex;gap:.75rem;margin:1rem 0 1.5rem}
+.score{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.75rem 1.25rem;min-width:7rem;box-shadow:var(--shadow)}
+.score b{display:block;font-size:1.75rem;color:var(--cobalt)}
+.score span{color:var(--muted);font-size:.9rem;font-weight:700}
+.score.gold b{color:var(--saffron-dk)}
+.end .btn{max-width:22rem}
+
+.spk{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--cobalt);color:#fff;vertical-align:middle;margin-right:.5rem;box-shadow:0 3px 0 var(--cobalt-dk);transition:transform .08s}
+.spk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cobalt-dk)}
+.spk svg{width:22px;height:22px}
+.spk.big{width:96px;height:96px;margin:0 auto 1.5rem;display:grid}
+.spk.big svg{width:44px;height:44px}
+.spk.sm{width:34px;height:34px;margin:0 0 0 .6rem;box-shadow:none;background:var(--chip);color:var(--cobalt)}
+.spk.sm svg{width:18px;height:18px}
+.opt{display:flex;align-items:center;justify-content:space-between}
+.listen-hint{color:var(--muted);text-align:center;margin:-.75rem 0 1.25rem;font-size:.95rem}
+.typein{width:100%;font:inherit;font-weight:700;font-size:1.2rem;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.95rem 1.1rem;box-shadow:var(--shadow);outline:none}
+.typein:focus{border-color:var(--cobalt)}
+.typein.ok{border-color:var(--ok);background:var(--ok-bg)}
+.typein.bad{border-color:var(--bad);background:var(--bad-bg)}
+.accents{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.accents .word{padding:.35rem .7rem}
+.noaudio{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
+.passage{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;margin:0 0 1.25rem;font-size:1.1rem;font-weight:600;line-height:1.6;box-shadow:var(--shadow);display:flex;gap:.75rem;align-items:flex-start}
+.passage .spk{flex:0 0 auto;margin:0}
+.passage.intro{display:block;font-weight:600}
+.passage.intro p{margin:0 0 .75rem}
+.passage.intro p:last-child{margin:0}
+.passage.intro b{color:var(--cobalt);font-weight:900}
+.words{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin:0 0 1.25rem}
+.wordcard{display:flex;align-items:center;gap:.6rem;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.6rem .75rem;text-align:left;box-shadow:var(--shadow)}
+.wordcard:active{transform:translateY(2px);box-shadow:none}
+.wordcard.sel{border-color:var(--cobalt)}
+.wordcard .emo{font-size:1.6rem;line-height:1}
+.wordcard .es{font-weight:900;font-size:1.02rem;display:block}
+.wordcard .en{display:block;color:var(--muted);font-size:.85rem;font-weight:700}
+.wordcard .es,.wordcard .en{line-height:1.2}
+.wordcard span:nth-child(2){display:flex;flex-direction:column}
+.tree{width:100%;max-width:26rem;margin:0 auto 1rem;display:block;overflow:visible}
+.tree .edge{stroke:var(--line);stroke-width:3;fill:none}
+.tree .node{cursor:pointer}
+.tree .node rect{fill:var(--card);stroke:var(--line);stroke-width:2.5;transition:stroke .1s}
+.tree .node:hover rect{stroke:var(--cobalt)}
+.tree .node.me rect{stroke:var(--saffron);stroke-width:3}
+.tree .node.sel rect{stroke:var(--cobalt);stroke-width:3.5}
+.tree .node.ok rect{stroke:var(--ok);fill:var(--ok-bg)}
+.tree .node.bad rect{stroke:var(--bad);fill:var(--bad-bg)}
+.tree .node text{font-family:inherit;font-weight:800;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tree .node .emo{font-size:26px}
+.tree .node .nm{font-size:12.5px}
+.tree .node.me .nm{fill:var(--saffron-dk)}
+.review{display:inline-block;background:var(--saffron);color:#3a2a00;border-radius:999px;padding:.1rem .6rem;font-weight:900;font-size:.8rem;margin-right:.4rem;vertical-align:middle}
+.interlude{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.75rem}
+.interlude .big{font-size:3.5rem;line-height:1}
+.interlude h2{margin:0;font-size:1.75rem;font-weight:900}
+.interlude p{margin:0;color:var(--muted);max-width:24rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NOMBRE -->
+<section class="screen" id="name">
+  <div class="topbar"><div class="brand">Aprende español <span>con el Profe Fonseca</span></div></div>
+  <div class="namebox">
+    <h1>¿Cómo te llamas?</h1>
+    <label for="nameIn" class="sr">Nombre y apellido</label>
+    <input class="typein" id="nameIn" type="text" autocomplete="name" placeholder="Ejemplo: Fernando Fonseca" maxlength="60">
+    <button class="btn" id="nameBtn" disabled>Empezar</button>
+  </div>
+</section>
+
+<!-- INICIO -->
+<section class="screen on" id="home">
+  <div class="topbar">
+    <div class="brand">Aprende español <span>con el Profe Fonseca</span></div>
+    <div class="stats">
+      <div class="stat" title="Racha de días">
+        <svg viewBox="0 0 24 24" fill="#F5B52E"><path d="M12 2c1 4 4 5 4 9a4 4 0 0 1-8 0c0-1.5.6-2.5 1.3-3.3C9.7 9.4 10 11 11 11c1-2-.5-5 1-9z"/></svg>
+        <span id="streak">0</span>
+      </div>
+      <div class="stat" title="Puntos">
+        <svg viewBox="0 0 24 24" fill="#1F4FD0"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+        <span id="xp">0</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero">
+    <p class="who">Estudiante: <b id="whoHome"></b></p>
+    <h1>La familia</h1>
+    <p>Five sections, from easy to hard. Score 70 or more to unlock the next one. Tap the speaker to hear each word.</p>
+  </div>
+  <div class="path" id="path"></div>
+  <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
+  <p class="hint">Tu racha y tus puntos se guardan en este dispositivo.</p>
+</section>
+
+<!-- LECCIÓN -->
+<section class="screen" id="lesson">
+  <div class="lhead">
+    <button class="xbtn" id="quit" aria-label="Salir de la lección">×</button>
+    <div class="bar" role="progressbar" aria-label="Progreso"><i id="prog"></i></div>
+  </div>
+  <div class="task" id="task"></div>
+  <div class="footer" id="foot">
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button class="btn" id="check" disabled>Comprobar</button>
+  </div>
+</section>
+
+<!-- RESUMEN -->
+<section class="screen" id="summary">
+  <div class="end">
+    <div class="big" id="sumEmoji">📋</div>
+    <h2>Resumen de calificaciones</h2>
+    <p id="sumSub">La familia: vocabulario</p>
+    <div class="result" aria-label="Resumen de calificaciones" style="margin-top:1rem">
+      <div class="row"><span>Estudiante</span><span id="sName"></span></div>
+      <div id="sRows"></div>
+      <div class="row total"><span>Promedio</span><span id="sAvg"></span></div>
+      <div class="row"><span>Resultado</span><span id="sPass"></span></div>
+      <div class="row"><span>Fecha</span><span id="sDate"></span></div>
+    </div>
+    <button class="btn ghost" id="sumHome" style="max-width:22rem">Volver al inicio</button>
+  </div>
+</section>
+
+<!-- FIN -->
+<section class="screen" id="end">
+  <div class="end">
+    <div class="big" id="endEmoji">🎉</div>
+    <h2 id="endTitle">¡Lección completada!</h2>
+    <p id="endSub"></p>
+    <div class="result" aria-label="Resumen del resultado" style="margin-top:1rem">
+      <div class="row"><span>Estudiante</span><span id="rName"></span></div>
+      <div class="row"><span>Sección</span><span id="rSec"></span></div>
+      <div class="row"><span>Aciertos</span><span id="rScore"></span></div>
+      <div class="row"><span>Resultado</span><span id="rPass"></span></div>
+      <div class="row"><span>Fecha</span><span id="rDate"></span></div>
+    </div>
+    <button class="btn" id="again">Repetir la sección</button>
+    <button class="btn ghost" id="homeBtn" style="max-width:22rem">Volver al inicio</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ============================================================
+   CONTENIDO. La familia: vocabulario, en 5 secciones de 10 actividades.
+   Una sección se abre cuando la anterior se aprobó con ≥ PASS_MARK.
+   Para cambiar actividades, edita la lista ITEMS más abajo (el orden
+   de la lista es el orden en la app). Plantillas de cada tipo:
+
+   { type:"choice", q:"¿Cómo se dice “father” en español?",
+     options:["el padre","el hermano","el tío","el hijo"], answer:"el padre",
+     note:"English explanation shown only when the answer is wrong." },
+
+   { type:"fill", before:"Mi padre", after:" alto.",
+     options:["es","está","tiene","hay"], answer:"es",
+     note:"Use ser (es) for physical description." },
+
+   { type:"match", pairs:[["alto","tall"],["bajo","short"],["simpático","nice"],["joven","young"],["mayor","old"]] },
+
+   { type:"order", en:"My mother is very nice.",
+     answer:"Mi madre es muy simpática", extra:["son","simpático"] },
+
+   { type:"listen", audio:"Mi hermana tiene quince años.",
+     options:["Mi hermana tiene quince años.","Mi hermana tiene cinco años.","Mi hermano tiene quince años.","Mi hermana es quince años."],
+     answer:"Mi hermana tiene quince años.", note:"Quince = 15, cinco = 5." },
+
+   { type:"write", q:"Escribe en español: grandmother",
+     answer:"la abuela", accept:["abuela"],
+     note:"Abuela = grandmother. Remember the article: la abuela." },
+
+   { type:"write", q:"Traduce: My father is tall.",
+     answer:"Mi padre es alto.",
+     note:"Use ser (es) for descriptions." },
+
+   { type:"dictation", audio:"Mi madre tiene un hermano.", note:"..." }   ← escucha y escribe
+   { type:"read", text:READ_1, q:"¿Quién es Carmen?", options:[...], answer:"...", note:"..." }
+
+   Tipos: choice (opción múltiple), fill (completar), match (emparejar),
+   order (ordenar palabras), listen (escucha y elige), write (escribir),
+   dictation (escucha y escribe), tree (árbol genealógico), read (lectura + pregunta).
+   En “write”, accept es una lista opcional de otras respuestas válidas.
+   Las tildes y las mayúsculas no cuentan como error, pero se avisa.
+   El audio usa la voz en español del propio dispositivo (Web Speech API).
+   ============================================================ */
+const PASS_MARK = 70;
+/* Texto de lectura usado por los ejercicios de tipo "read" */
+const READ_1 = "Me llamo Sofía. Yo tengo un hermano. Mi madre se llama Ana y mi padre se llama Luis. Mis abuelos se llaman Rosa y Pedro. Mi tía Carmen tiene treinta y cinco años y mi primo Diego tiene ocho años.";
+
+/* Árbol genealógico usado por los ejercicios de tipo "tree".
+   El estudiante es "Yo". Pregunta: { type:"tree", q:"Identifica a mi tía.", answer:"Carmen", note:"..." } */
+const TREE = {
+  people:[
+    {n:"Rosa",   e:"👵", x:110, y:18},
+    {n:"Pedro",  e:"👴", x:210, y:18},
+    {n:"Ana",    e:"👩", x:60,  y:118},
+    {n:"Luis",   e:"👨", x:160, y:118},
+    {n:"Carmen", e:"👩‍🦱", x:280, y:118},
+    {n:"Yo",     e:"🙂", x:60,  y:218, me:true},
+    {n:"Sofía",  e:"👧", x:160, y:218},
+    {n:"Diego",  e:"👦", x:280, y:218}
+  ],
+  /* líneas: parejas y descendencia (coordenadas del centro superior de cada caja: ancho 72, alto 64) */
+  edges:[
+    "M146 50 H210",            /* Rosa—Pedro */
+    "M178 50 V84 H96 V118",    /* → Ana */
+    "M178 84 H316 V118",       /* → Carmen */
+    "M96 150 H160",            /* Ana—Luis */
+    "M128 150 V184 H96 V218",  /* → Yo */
+    "M128 184 H196 V218",      /* → Sofía */
+    "M316 150 V218"            /* Carmen → Diego */
+  ]
+};
+/* La familia. Las 50 actividades, en orden. Se reparten
+   automáticamente en 5 secciones de 10 (SECTION_SIZE). */
+const SECTION_SIZE = 10;
+const SECTIONS = [
+  { title:"Vocabulario básico",      emoji:"👨‍👩‍👧", sub:"madre, padre, hermano, abuela…",
+    intro:{ title:"Palabras nuevas", html:`<p>Tap each word to hear it. Then start the activities.</p>`,
+      words:[["la madre","mother","👩"],["el padre","father","👨"],["la hermana","sister","👧"],["el hermano","brother","👦"],
+             ["la abuela","grandmother","👵"],["el abuelo","grandfather","👴"],["la tía","aunt","👩‍🦱"],["el tío","uncle","🧔"],
+             ["la prima","cousin (girl)","👱‍♀️"],["el primo","cousin (boy)","👱"]] } },
+  { title:"Masculino, femenino y plural", emoji:"👫", sub:"hermano / hermana, los padres, los abuelos…",
+    intro:{ title:"Masculino, femenino y plural", html:`
+      <p>Most family words have two forms:<br><b>-o</b> for a man · <b>-a</b> for a woman<br>el herman<b>o</b> · la herman<b>a</b> &nbsp;·&nbsp; el abuel<b>o</b> · la abuel<b>a</b></p>
+      <p>Two exceptions: <b>el padre</b> (father) · <b>la madre</b> (mother).</p>
+      <p>Add <b>-s</b> for more than one. The masculine plural can include women:<br><b>los padres</b> = parents · <b>los abuelos</b> = grandparents · <b>los tíos</b> = aunt and uncle</p>` } },
+  { title:"Escribir el vocabulario", emoji:"✏️",  sub:"escribe de memoria y dictados" },
+  { title:"¿Quién es quién?",        emoji:"🌳",  sub:"relaciones: el padre de mi padre…" },
+  { title:"Vocabulario extendido",   emoji:"🧩",  sub:"bisabuelo, bisabuela, sobrino, sobrina",
+    intro:{ title:"Cuatro palabras más", html:`
+      <p><b>Bisabuelos</b> are the parents of your grandparents. <b>Sobrinos</b> are the children of your brother or sister. Tap to hear them.</p>`,
+      words:[["el bisabuelo","great-grandfather","👴"],["la bisabuela","great-grandmother","👵"],["el sobrino","nephew","👦"],["la sobrina","niece","👧"]] } }
+];
+const ITEMS = [
+  /* Sección 1 · Vocabulario básico (1–10): solo reconocer */
+  { type:"choice", q:"¿Cómo se dice “mother” en español?", options:["la madre","la hermana","la tía","la abuela"], answer:"la madre",
+    note:"Madre = mother. At home people also say mamá." },
+  { type:"choice", q:"¿Cómo se dice “father” en español?", options:["el padre","el hermano","el tío","el abuelo"], answer:"el padre",
+    note:"Padre = father. At home people also say papá." },
+  { type:"listen", audio:"la hermana", options:["la hermana","la madre","la prima","la tía"], answer:"la hermana",
+    note:"Hermana = sister. The h is silent: it sounds like “ermana”." },
+  { type:"match", pairs:[["el hermano","brother"],["la abuela","grandmother"],["el tío","uncle"],["la prima","cousin (f.)"],["el padre","father"]] },
+  { type:"choice", english:true, q:"¿Qué significa “la abuela”?", options:["grandmother","mother","aunt","sister"], answer:"grandmother",
+    note:"La abuela = grandmother. El abuelo = grandfather." },
+  { type:"listen", audio:"el primo", options:["el primo","el tío","el hermano","el abuelo"], answer:"el primo",
+    note:"Primo = cousin (boy). Prima = cousin (girl)." },
+  { type:"match", pairs:[["la madre","mother"],["el abuelo","grandfather"],["la tía","aunt"],["la hermana","sister"],["el primo","cousin (m.)"]] },
+  { type:"tree", q:"Identifica a mi madre.", answer:"Ana",
+    note:"Madre = mother. Ana is the woman directly above you in the tree." },
+  { type:"tree", q:"Identifica a mi hermana.", answer:"Sofía",
+    note:"Hermana = sister. Sofía has the same parents as you (Ana and Luis)." },
+  { type:"choice", english:true, q:"¿Qué significa “el tío”?", options:["uncle","cousin","grandfather","brother"], answer:"uncle",
+    note:"El tío = uncle. La tía = aunt." },
+
+  /* Sección 2 · Masculino, femenino y plural (11–20) */
+  { type:"fill", before:"el hermano → la", after:"", options:["hermana","hermano","hermanas","madre"], answer:"hermana",
+    note:"Change -o to -a for a woman: el hermano → la hermana." },
+  { type:"choice", q:"¿Cuál es el femenino de “el tío”?", options:["la tía","la tío","la prima","la abuela"], answer:"la tía",
+    note:"El tío (uncle) → la tía (aunt). Just change -o to -a." },
+  { type:"fill", before:"El", after:" y la abuela.", options:["abuelo","abuela","abuelos","padre"], answer:"abuelo",
+    note:"El abuelo (grandfather) and la abuela (grandmother)." },
+  { type:"match", pairs:[["el hermano","la hermana"],["el abuelo","la abuela"],["el tío","la tía"],["el primo","la prima"],["el padre","la madre"]] },
+  { type:"choice", q:"¿Cómo se dice “parents” en español?", options:["los padres","los padre","las madres","los abuelos"], answer:"los padres",
+    note:"Los padres = parents (father and mother together). Not just “fathers”." },
+  { type:"fill", before:"Mi padre y mi madre son mis", after:".", options:["padres","madres","hermanos","abuelos"], answer:"padres",
+    note:"Father + mother = los padres (parents)." },
+  { type:"choice", q:"¿Cómo se dice “grandparents” en español?", options:["los abuelos","las abuelas","los padres","los tíos"], answer:"los abuelos",
+    note:"Los abuelos = grandparents (grandfather and grandmother together)." },
+  { type:"listen", audio:"las hermanas", options:["las hermanas","los hermanos","la hermana","las primas"], answer:"las hermanas",
+    note:"Las hermanas = the sisters (plural, feminine). Los hermanos = the brothers (or brothers and sisters)." },
+  { type:"dictation", audio:"los primos",
+    note:"Los primos = the cousins. Listen for the s at the end of both words." },
+  { type:"fill", before:"Mi tío y mi tía son mis", after:".", options:["tíos","tías","primos","padres"], answer:"tíos",
+    note:"Uncle + aunt together = los tíos (masculine plural)." },
+
+  /* Sección 3 · Escribir el vocabulario (21–30) */
+  { type:"write", q:"Escribe en español: mother", answer:"madre", accept:["la madre","mi madre"],
+    note:"Mother = madre." },
+  { type:"write", q:"Escribe en español: brother", answer:"hermano", accept:["el hermano","mi hermano"],
+    note:"Brother = hermano. Remember the silent h at the beginning." },
+  { type:"dictation", audio:"la abuela",
+    note:"La abuela = the grandmother." },
+  { type:"write", q:"Escribe en español: aunt", answer:"tía", accept:["la tía","mi tía"],
+    note:"Aunt = tía, with an accent on the i." },
+  { type:"write", q:"Escribe en español: grandfather", answer:"abuelo", accept:["el abuelo","mi abuelo"],
+    note:"Grandfather = abuelo." },
+  { type:"dictation", audio:"el primo",
+    note:"El primo = the cousin (boy)." },
+  { type:"write", q:"Escribe en español: sister", answer:"hermana", accept:["la hermana","mi hermana"],
+    note:"Sister = hermana. The h is silent." },
+  { type:"write", q:"Escribe en español: cousin (girl)", answer:"prima", accept:["la prima","mi prima"],
+    note:"Cousin (girl) = prima. Cousin (boy) = primo." },
+  { type:"dictation", audio:"mis padres",
+    note:"Mis padres = my parents." },
+  { type:"write", q:"Escribe en español: uncle", answer:"tío", accept:["el tío","mi tío"],
+    note:"Uncle = tío, with an accent on the i." },
+
+  /* Sección 4 · ¿Quién es quién? (31–40) */
+  { type:"fill", before:"El padre de mi padre es mi", after:".", options:["abuelo","tío","primo","hermano"], answer:"abuelo",
+    note:"Your father’s father is your abuelo (grandfather)." },
+  { type:"choice", q:"¿Quién es la hermana de mi madre?", options:["mi tía","mi prima","mi abuela","mi hermana"], answer:"mi tía",
+    note:"Your mother’s sister is your tía (aunt)." },
+  { type:"fill", before:"Los padres de mi madre son mis", after:".", options:["abuelos","tíos","padres","primos"], answer:"abuelos",
+    note:"Your mother’s parents are your abuelos (grandparents)." },
+  { type:"tree", q:"Identifica a mi abuelo.", answer:"Pedro",
+    note:"Abuelo = grandfather. Pedro is Ana’s father." },
+  { type:"tree", q:"Identifica a mi tía.", answer:"Carmen",
+    note:"Tía = aunt: your mother’s sister. Carmen is Ana’s sister." },
+  { type:"tree", q:"Identifica a mi primo.", answer:"Diego",
+    note:"Primo = cousin: your aunt’s son. Diego is Carmen’s son." },
+  { type:"choice", q:"¿Quién es el hermano de mi padre?", options:["mi tío","mi primo","mi abuelo","mi hermano"], answer:"mi tío",
+    note:"Your father’s brother is your tío (uncle)." },
+  { type:"order", en:"Rosa is my grandmother.", answer:"Rosa es mi abuela", extra:["abuelo","tía"] },
+  { type:"order", en:"Diego is my cousin.", answer:"Diego es mi primo", extra:["prima","hermano"] },
+  { type:"write", q:"¿Quién es la madre de mi padre? Escribe la palabra.", answer:"mi abuela", accept:["abuela","la abuela"],
+    note:"Your father’s mother is your abuela (grandmother)." },
+
+  /* Sección 5 · Vocabulario extendido (41–50) */
+  { type:"choice", q:"¿Cómo se dice “great-grandmother” en español?", options:["la bisabuela","la abuela","la sobrina","la tía"], answer:"la bisabuela",
+    note:"Bisabuela = great-grandmother. Bis- means “twice”: two generations above your parents." },
+  { type:"listen", audio:"el sobrino", options:["el sobrino","el primo","el bisabuelo","el hermano"], answer:"el sobrino",
+    note:"Sobrino = nephew, sobrina = niece." },
+  { type:"match", pairs:[["el bisabuelo","great-grandfather"],["la bisabuela","great-grandmother"],["el sobrino","nephew"],["la sobrina","niece"],["el primo","cousin (m.)"]] },
+  { type:"choice", english:true, q:"¿Qué significa “la sobrina”?", options:["niece","cousin","great-grandmother","aunt"], answer:"niece",
+    note:"La sobrina = niece. El sobrino = nephew." },
+  { type:"fill", before:"La madre de mi abuela es mi", after:".", options:["bisabuela","tía","sobrina","prima"], answer:"bisabuela",
+    note:"Your grandmother’s mother is your bisabuela (great-grandmother)." },
+  { type:"write", q:"Escribe en español: nephew", answer:"sobrino", accept:["el sobrino","mi sobrino"],
+    note:"Nephew = sobrino. Niece = sobrina." },
+  { type:"tree", q:"Identifica a la sobrina de Carmen.", answer:"Sofía",
+    note:"Sobrina = niece: the daughter of your brother or sister. Sofía is the daughter of Carmen’s sister, Ana." },
+  { type:"order", en:"Carmen is my aunt.", answer:"Carmen es mi tía", extra:["tío","prima"] },
+  { type:"order", en:"The daughter of my sister is my niece.", answer:"La hija de mi hermana es mi sobrina", extra:["prima","sobrino"] },
+  { type:"write", q:"Escribe en español: my cousins", answer:"mis primos", accept:["primos","los primos","mis primas"],
+    note:"My cousins = mis primos. Mis because primos is plural." }
+];
+const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
+const XP_PER_ITEM = 10;
+
+/* ---------- almacenamiento (solo comodidad local) ---------- */
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("hola-es")||"{}"); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem("hola-es", JSON.stringify(v)); }catch(e){} }
+};
+let data = Object.assign({xp:0, streak:0, last:null, done:{}, dates:{}, name:""}, store.get());
+if(!data.dates) data.dates = {};
+
+/* código de verificación: depende del nombre, bloque, aciertos y fecha */
+function verifyCode(name, block, correct, total, date){
+  const s = `${name.trim().toLowerCase()}|${block}|${correct}|${total}|${date}|profe-fonseca`;
+  let h = 2166136261;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36).toUpperCase().padStart(7,"0").slice(-7);
+}
+
+function today(){ return new Date().toISOString().slice(0,10); }
+function bumpStreak(){
+  const t = today();
+  if(data.last === t) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  data.streak = (data.last === y.toISOString().slice(0,10)) ? data.streak+1 : 1;
+  data.last = t;
+}
+function renderStats(){
+  document.getElementById("streak").textContent = data.streak;
+  document.getElementById("xp").textContent = data.xp;
+}
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").trim();
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
+const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+
+/* ---------- audio con la voz del dispositivo ---------- */
+const synth = window.speechSynthesis;
+let esVoice = null;
+function pickVoice(){
+  if(!synth) return;
+  const vs = synth.getVoices();
+  esVoice = vs.find(v=>/^es[-_]ES/i.test(v.lang)) || vs.find(v=>/^es[-_]MX/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+}
+if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+function speak(text, rate){
+  if(!synth) return;
+  try{
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = esVoice ? esVoice.lang : "es-ES";
+    if(esVoice) u.voice = esVoice;
+    u.rate = rate || 0.9;
+    synth.speak(u);
+  }catch(e){}
+}
+function spkBtn(text, cls, rate){
+  const b = document.createElement("button");
+  b.className = "spk " + (cls||""); b.type = "button";
+  b.setAttribute("aria-label", "Escuchar: " + text);
+  b.innerHTML = ICON_SPK;
+  b.onclick = e=>{ e.stopPropagation(); speak(text, rate); };
+  return b;
+}
+
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>';
+const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
+
+/* ---------- inicio ---------- */
+function renderHome(){
+  renderStats();
+  $("#whoHome").textContent = data.name;
+  $("#sumBtn").style.display = Object.keys(data.done).length ? "" : "none";
+  const path = $("#path"); path.innerHTML = "";
+  LESSONS.forEach((l,i)=>{
+    const prev = LESSONS[i-1];
+    const empty = l.items.length === 0;
+    const blocked = prev && (data.done[prev.id]||0) < PASS_MARK;
+    const locked = empty || blocked;
+    const b = document.createElement("button");
+    b.className = "lesson"; if(locked) b.disabled = true;
+    const status = empty ? "Próximamente" : blocked ? `Aprueba la sección ${prev.num} para abrirla` : l.sub;
+    b.innerHTML = `<div class="ico ${locked?"locked":""}">${locked?"🔒":l.emoji}</div>
+      <div><h2>Sección ${l.num}: ${l.title}</h2><p>${status}</p></div>
+      ${data.done[l.id]?`<span class="done">✓ ${data.done[l.id]}%</span>`:""}`;
+    if(!locked) b.addEventListener("click", ()=>startLesson(l));
+    path.appendChild(b);
+  });
+}
+
+/* ---------- lección ---------- */
+let L, idx, correct, state, queue, failed, reviewing;
+
+function startLesson(l, from){
+  L = l; queue = l.items; failed = []; reviewing = false;
+  idx = Math.min(Math.max(0, from||0), l.items.length-1); correct = 0;
+  show("lesson");
+  if(l.intro && !from){ renderIntro(l.intro); return; }
+  renderItem();
+}
+function renderIntro(intro){
+  resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
+  const t = $("#task");
+  t.innerHTML = `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>
+    <div class="passage intro"><div>${intro.html}</div></div>
+    <div class="words" id="introWords"></div>
+    <button class="btn" id="goStart">Empezar</button>`;
+  const w = $("#introWords");
+  (intro.words||[]).forEach(([es,en,emo])=>{
+    const c = document.createElement("button"); c.className = "wordcard"; c.type = "button";
+    c.innerHTML = `<span class="emo">${emo}</span><span><span class="es">${es}</span><span class="en">${en}</span></span>`;
+    c.setAttribute("aria-label", `Escuchar: ${es}`);
+    c.onclick = ()=>{ speak(es); w.querySelectorAll(".wordcard").forEach(x=>x.classList.remove("sel")); c.classList.add("sel"); };
+    w.appendChild(c);
+  });
+  if(!intro.words) w.remove();
+  $("#goStart").onclick = ()=>{ $("#foot").style.display = ""; renderItem(); };
+}
+function setProgress(){ $("#prog").style.width = (idx / queue.length * 100) + "%"; }
+function resetFooter(){
+  const f = $("#foot"), fb = $("#fb"), c = $("#check");
+  f.className = "footer"; fb.className = "fb"; fb.innerHTML = "";
+  c.className = "btn"; c.textContent = "Comprobar"; c.disabled = true; c.onclick = check;
+}
+
+function renderItem(){
+  setProgress(); resetFooter();
+  const it = queue[idx], t = $("#task"); t.innerHTML = ""; state = {};
+  if(it.type === "choice") renderChoice(it, t);
+  else if(it.type === "fill") renderFill(it, t);
+  else if(it.type === "match") renderMatch(it, t);
+  else if(it.type === "order") renderOrder(it, t);
+  else if(it.type === "listen") renderListen(it, t);
+  else if(it.type === "write" || it.type === "dictation") renderWrite(it, t);
+  else if(it.type === "tree") renderTree(it, t);
+  else if(it.type === "read") renderRead(it, t);
+  const k = t.querySelector(".kicker");
+  if(k){
+    if(reviewing){ k.innerHTML = `<span class="review">Repaso ${idx+1} de ${queue.length}</span>` + k.textContent; }
+    else k.textContent = `${idx+1}. ${k.textContent}`;
+  }
+}
+
+function renderTree(it, t){
+  t.innerHTML = `<p class="kicker">Mira el árbol genealógico</p><h2 class="prompt">${it.q}</h2>`;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 360 290"); svg.setAttribute("class","tree"); svg.setAttribute("role","group"); svg.setAttribute("aria-label","Árbol genealógico");
+  TREE.edges.forEach(d=>{ const pth = document.createElementNS(NS,"path"); pth.setAttribute("d",d); pth.setAttribute("class","edge"); svg.appendChild(pth); });
+  TREE.people.forEach(p=>{
+    const g = document.createElementNS(NS,"g"); g.setAttribute("class","node"+(p.me?" me":"")); g.setAttribute("tabindex","0"); g.setAttribute("role","button"); g.dataset.n = p.n;
+    g.setAttribute("aria-label", p.me ? "Yo" : p.n);
+    const r = document.createElementNS(NS,"rect"); r.setAttribute("x",p.x-36); r.setAttribute("y",p.y); r.setAttribute("width",72); r.setAttribute("height",64); r.setAttribute("rx",14);
+    const e = document.createElementNS(NS,"text"); e.setAttribute("x",p.x); e.setAttribute("y",p.y+32); e.setAttribute("class","emo"); e.textContent = p.e;
+    const nm = document.createElementNS(NS,"text"); nm.setAttribute("x",p.x); nm.setAttribute("y",p.y+54); nm.setAttribute("class","nm"); nm.textContent = p.n;
+    g.append(r,e,nm);
+    const pick = ()=>{ if(state.locked) return; svg.querySelectorAll(".node").forEach(x=>x.classList.remove("sel")); g.classList.add("sel"); state.sel = p.n; state.node = g; $("#check").disabled = false; };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(); } });
+    svg.appendChild(g);
+  });
+  t.appendChild(svg);
+  state.grade = ()=>{
+    state.locked = true;
+    const ok = state.sel === it.answer;
+    state.node.classList.add(ok?"ok":"bad");
+    if(!ok) svg.querySelector(`.node[data-n="${it.answer}"]`).classList.add("ok");
+    return {ok, sol: it.answer, note: it.note};
+  };
+}
+
+function renderWrite(it, t){
+  if(it.type === "dictation"){
+    it.answer = it.answer || it.audio;
+    t.innerHTML = `<p class="kicker">Escucha y escribe</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Escribe exactamente lo que oyes. El altavoz pequeño lo dice más despacio.</p>`;
+    const sb = $("#spkbox"); sb.appendChild(spkBtn(it.audio, "big", 0.9)); sb.appendChild(spkBtn(it.audio, "", 0.6));
+    if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
+    else setTimeout(()=>speak(it.audio), 300);
+    t.insertAdjacentHTML("beforeend", `<input class="typein" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" aria-label="Tu respuesta"><div class="accents" aria-label="Letras con tilde"></div>`);
+  } else
+  t.innerHTML = `<p class="kicker">Escribe la respuesta</p><h2 class="prompt">${it.q}</h2>
+    <input class="typein" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" aria-label="Tu respuesta">
+    <div class="accents" aria-label="Letras con tilde"></div>`;
+  const inp = $("#typein"), acc = t.querySelector(".accents");
+  ["á","é","í","ó","ú","ñ","¿","¡"].forEach(ch=>{
+    const b = document.createElement("button"); b.className="word"; b.type="button"; b.textContent = ch;
+    b.onclick = ()=>{ const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+      inp.value = inp.value.slice(0,s) + ch + inp.value.slice(e); inp.focus(); inp.setSelectionRange(s+1,s+1); inp.dispatchEvent(new Event("input")); };
+    acc.appendChild(b);
+  });
+  inp.addEventListener("input", ()=>{ $("#check").disabled = inp.value.trim()===""; });
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter" && !$("#check").disabled) $("#check").click(); });
+  setTimeout(()=>inp.focus(), 50);
+  const valid = [it.answer, ...(it.accept||[])];
+  const strict = s => s.toLowerCase().replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
+  state.grade = ()=>{
+    const v = inp.value;
+    const exact = valid.some(a=>strict(a)===strict(v));
+    const loose = valid.some(a=>norm(a)===norm(v));
+    inp.classList.add(loose?"ok":"bad"); inp.disabled = true;
+    let warn = null;
+    if(loose && !exact) warn = `Correct, but check the accents: ${it.answer}`;
+    return {ok: loose, sol: it.answer, note: it.note, say: it.answer, warn};
+  };
+}
+
+function renderListen(it, t){
+  t.innerHTML = `<p class="kicker">¿Qué escuchas?</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Toca el altavoz para repetir. El pequeño lo dice más despacio.</p><div class="opts"></div>`;
+  const sb = $("#spkbox");
+  sb.appendChild(spkBtn(it.audio, "big", 0.9));
+  sb.appendChild(spkBtn(it.audio, "", 0.6));
+  if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
+  else setTimeout(()=>speak(it.audio), 300);
+  const box = t.querySelector(".opts");
+  shuffle(it.options).forEach(o=>{
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+    b.onclick = ()=>{ box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); state.sel = o; state.btn = b; $("#check").disabled = false; };
+    box.appendChild(b);
+  });
+  state.grade = ()=>{
+    const ok = state.sel === it.answer;
+    state.btn.classList.add(ok?"ok":"bad");
+    if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.textContent===it.answer).classList.add("ok");
+    return {ok, sol: it.answer, note: it.note, say: it.audio};
+  };
+}
+
+function renderRead(it, t){
+  renderChoice(it, t, "Lee el texto y responde", `<div class="passage"><span id="pspk"></span><span>${it.text}</span></div>`);
+  $("#pspk").appendChild(spkBtn(it.text, "sm", 0.85));
+}
+
+function renderChoice(it, t, kicker, pre){
+  t.innerHTML = `<p class="kicker">${kicker||"Elige la respuesta correcta"}</p>${pre||""}<h2 class="prompt"></h2><div class="opts"></div>`;
+  const h = t.querySelector(".prompt"); h.appendChild(spkBtn(it.q)); h.appendChild(document.createTextNode(it.q));
+  const box = t.querySelector(".opts");
+  shuffle(it.options).forEach(o=>{
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+    if(!it.english) b.appendChild(spkBtn(o, "sm"));
+    b.onclick = ()=>{ box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); state.sel = o; state.btn = b; $("#check").disabled = false; };
+    box.appendChild(b);
+  });
+  state.grade = ()=>{
+    const ok = state.sel === it.answer;
+    state.btn.classList.add(ok?"ok":"bad");
+    if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
+    return {ok, sol: it.answer, note: it.note, say: it.english ? null : it.answer};
+  };
+}
+
+function renderFill(it, t){
+  t.innerHTML = `<p class="kicker">Completa la frase</p><h2 class="prompt">${it.before} <span class="blank" id="blank">&nbsp;</span>${it.after}</h2><div class="opts"></div>`;
+  const box = t.querySelector(".opts"), blank = $("#blank");
+  shuffle(it.options).forEach(o=>{
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+    b.appendChild(spkBtn(o, "sm"));
+    b.onclick = ()=>{ box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); blank.textContent = o; state.sel = o; state.btn = b; $("#check").disabled = false; };
+    box.appendChild(b);
+  });
+  state.grade = ()=>{
+    const ok = state.sel === it.answer;
+    state.btn.classList.add(ok?"ok":"bad");
+    if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
+    const full = `${it.before} ${it.answer}${it.after}`;
+    return {ok, sol: full, note: it.note, say: full};
+  };
+}
+
+function renderMatch(it, t){
+  t.innerHTML = `<p class="kicker">Empareja cada palabra con su traducción</p><div class="match"></div>`;
+  const box = t.querySelector(".match");
+  const left = shuffle(it.pairs.map(p=>p[0])), right = shuffle(it.pairs.map(p=>p[1]));
+  const map = Object.fromEntries(it.pairs);
+  let pickL = null, pickR = null, done = 0, misses = 0; const wrongLeft = new Set();
+  const mk = (txt, side)=>{ const b = document.createElement("button"); b.className="opt"; b.textContent = txt; b.dataset.side = side; return b; };
+  const rows = Math.max(left.length, right.length);
+  for(let i=0;i<rows;i++){ box.appendChild(mk(left[i],"l")); box.appendChild(mk(right[i],"r")); }
+  box.addEventListener("click", e=>{
+    const b = e.target.closest(".opt"); if(!b || b.classList.contains("gone")) return;
+    box.querySelectorAll(`.opt[data-side="${b.dataset.side}"]`).forEach(x=>x.classList.remove("sel","bad"));
+    b.classList.add("sel");
+    if(b.dataset.side==="l"){ pickL = b; speak(b.textContent); } else pickR = b;
+    if(pickL && pickR){
+      const good = map[pickL.textContent] === pickR.textContent;
+      const a = pickL, c = pickR; pickL = pickR = null;
+      if(good){
+        a.classList.replace("sel","ok"); c.classList.replace("sel","ok");
+        setTimeout(()=>{ a.classList.add("gone"); c.classList.add("gone"); }, 350);
+        if(++done === it.pairs.length){ $("#check").disabled = false; }
+      } else {
+        misses++; wrongLeft.add(a.textContent); a.classList.replace("sel","bad"); c.classList.replace("sel","bad");
+        setTimeout(()=>{ a.classList.remove("bad"); c.classList.remove("bad"); }, 500);
+      }
+    }
+  });
+  state.grade = ()=>{
+    const total = it.pairs.length, good = total - wrongLeft.size;
+    if(good === total) return {ok:true, partial:1, sol:null, note:null};
+    const review = it.pairs.filter(p=>wrongLeft.has(p[0])).map(p=>`${p[0]} = ${p[1]}`).join(", ");
+    return {ok:false, partial: good/total, head:`${good} of ${total} pairs right on the first try.`, sol:null,
+      note:`Review: ${review}.`};
+  };
+}
+
+function renderOrder(it, t){
+  const words = shuffle([...it.answer.split(" "), ...(it.extra||[])]);
+  t.innerHTML = `<p class="kicker">Ordena las palabras para traducir</p><h2 class="prompt">${it.en}</h2>
+    <div class="answer" id="ans" aria-label="Tu frase"></div><div class="bank" id="bank"></div>`;
+  const ans = $("#ans"), bank = $("#bank"); let chosen = [];
+  words.forEach((w,i)=>{
+    const b = document.createElement("button"); b.className="word"; b.textContent = w; b.dataset.i = i;
+    b.onclick = ()=>{ b.classList.add("used"); chosen.push(w); speak(w, 1);
+      const c = document.createElement("button"); c.className="word"; c.textContent = w;
+      c.onclick = ()=>{ c.remove(); b.classList.remove("used"); chosen.splice(chosen.indexOf(w),1); $("#check").disabled = chosen.length===0; };
+      ans.appendChild(c); $("#check").disabled = false; };
+    bank.appendChild(b);
+  });
+  state.grade = ()=>({ok: norm(chosen.join(" ")) === norm(it.answer), sol: it.answer + ".", note: "Word order: subject first, then the verb, then the rest. Check that the verb matches the subject (es/tiene for one person, son/tienen for several).", say: it.answer});
+}
+
+function check(){
+  const r = state.grade();
+  const f = $("#foot"), fb = $("#fb"), c = $("#check");
+  document.querySelectorAll("#task button").forEach(b=>b.disabled = true);
+  if(!reviewing){ if(r.ok){ correct++; } else if(r.partial){ correct += r.partial; } }
+  if(!r.ok) failed.push(queue[idx]);
+  if(r.say) setTimeout(()=>speak(r.say), 150);
+  f.classList.add(r.ok?"ok":"bad"); fb.classList.add(r.ok?"ok":"bad");
+  fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?"¡Muy bien!":(r.head||"Not quite. The correct answer is:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
+  if(r.say){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
+  c.classList.add(r.ok?"ok":"bad"); c.textContent = "Continuar"; c.disabled = false;
+  c.onclick = next;
+}
+function next(){
+  idx++;
+  if(idx < queue.length){ renderItem(); return; }
+  if(!reviewing && failed.length){
+    /* repaso de errores: se repiten las falladas; no cambia la nota */
+    reviewing = true; queue = failed.slice(); failed = []; idx = 0;
+    const t = $("#task"); resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "100%";
+    t.innerHTML = `<div class="interlude"><div class="big">🔁</div><h2>Repaso de errores</h2>
+      <p>Vas a repetir ${queue.length===1?"la actividad que fallaste":"las "+queue.length+" actividades que fallaste"}. Este repaso no cambia tu nota: es para aprender.</p>
+      <button class="btn" id="goReview" style="max-width:22rem">Empezar el repaso</button></div>`;
+    $("#goReview").onclick = ()=>{ $("#foot").style.display = ""; renderItem(); };
+    return;
+  }
+  $("#prog").style.width = "100%";
+  const acc = Math.round(correct / L.items.length * 100);
+  const gained = correct * XP_PER_ITEM;
+  data.xp += gained; bumpStreak();
+  if(acc >= (data.done[L.id]||0)){ data.done[L.id] = acc; data.dates[L.id] = today(); }
+  store.set(data);
+  $("#endEmoji").textContent = acc === 100 ? "🏆" : acc >= PASS_MARK ? "🎉" : "💪";
+  $("#endTitle").textContent = acc === 100 ? "¡Perfecto!" : acc >= PASS_MARK ? "¡Sección aprobada!" : "Buen intento";
+  $("#endSub").textContent = acc >= PASS_MARK ? `Sección ${L.num}: ${L.title}` : `Sección ${L.num}: ${L.title}. Necesitas ${PASS_MARK} puntos para aprobar. Repite la sección.`;
+  const d = today();
+  $("#rName").textContent = data.name;
+  $("#rSec").textContent = `${L.num} de ${LESSONS.length}`;
+  $("#rScore").textContent = `${acc} %`;
+  const p = $("#rPass"); p.textContent = acc >= PASS_MARK ? "Aprobado" : "No aprobado"; p.className = acc >= PASS_MARK ? "pass" : "fail";
+  $("#rDate").textContent = d;
+  $("#again").style.display = acc >= PASS_MARK ? "none" : "";
+  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK);
+  const allDone = LESSONS.every(l=>(data.done[l.id]||0) >= PASS_MARK);
+  if(acc >= PASS_MARK && allDone){ renderSummary(); return; }
+  show("end");
+}
+
+function renderSummary(){
+  $("#sName").textContent = data.name;
+  const rows = $("#sRows"); rows.innerHTML = "";
+  let sum = 0, n = 0, allPass = true, lastDate = "";
+  LESSONS.forEach(l=>{
+    const v = data.done[l.id];
+    const r = document.createElement("div"); r.className = "row";
+    let right;
+    if(v === undefined){ right = `<span class="pend">pendiente</span>`; allPass = false; }
+    else { sum += v; n++; const ok = v >= PASS_MARK; if(!ok) allPass = false;
+      right = `<span class="${ok?"pass":"fail"}">${v} % · ${ok?"Aprobado":"No aprobado"}</span>`;
+      if((data.dates[l.id]||"") > lastDate) lastDate = data.dates[l.id]; }
+    r.innerHTML = `<span>Sección ${l.num}</span>${right}`;
+    rows.appendChild(r);
+  });
+  const complete = n === LESSONS.length;
+  $("#sAvg").textContent = n ? `${Math.round(sum/n)} %` + (complete ? "" : ` (${n} de ${LESSONS.length})`) : "—";
+  const p = $("#sPass");
+  if(!complete){ p.textContent = "En progreso"; p.className = "pend"; }
+  else { p.textContent = allPass ? "Actividad aprobada" : "Actividad no aprobada"; p.className = allPass ? "pass" : "fail"; }
+  $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
+  $("#sDate").textContent = lastDate || today();
+  show("summary");
+}
+$("#sumBtn").onclick = renderSummary;
+$("#sumHome").onclick = ()=>{ renderHome(); show("home"); };
+$("#quit").onclick = ()=>{ renderHome(); show("home"); };
+$("#again").onclick = ()=>startLesson(L);
+$("#homeBtn").onclick = ()=>{ renderHome(); show("home"); };
+
+/* pantalla de nombre */
+const nameIn = $("#nameIn"), nameBtn = $("#nameBtn");
+nameIn.addEventListener("input", ()=>{ nameBtn.disabled = nameIn.value.trim().length < 3; });
+nameIn.addEventListener("keydown", e=>{ if(e.key==="Enter" && !nameBtn.disabled) nameBtn.click(); });
+nameBtn.onclick = ()=>{
+  data.name = nameIn.value.trim().replace(/\s+/g," ");
+  store.set(data); renderHome(); show("home");
+};
+/* atajos para el profe: #s2-3 abre la sección 2 en la actividad 3 (#b2-3 también vale); #reset borra nombre y progreso */
+function jumpFromHash(){
+  if(location.hash === "#reset"){
+    try{ localStorage.removeItem("hola-es"); }catch(e){}
+    data = {xp:0, streak:0, last:null, done:{}, dates:{}, name:""};
+    nameIn.value = ""; nameBtn.disabled = true;
+    show("name"); setTimeout(()=>nameIn.focus(), 50);
+    return true;
+  }
+  const m = /^#[sb](\d+)-(\d+)$/.exec(location.hash);
+  if(!m) return false;
+  const l = LESSONS.find(x=>x.num === +m[1]);
+  if(!l || !l.items.length) return false;
+  startLesson(l, +m[2]-1); return true;
+}
+window.addEventListener("hashchange", jumpFromHash);
+if(jumpFromHash()){ }
+else if(data.name){ renderHome(); show("home"); } else { show("name"); setTimeout(()=>nameIn.focus(), 50); }
+</script>
+</body>
+</html>
