@@ -1,49 +1,5 @@
 const initialLessons = [
-  {
-    id: "saludos",
-    title: "Saludos y presentaciones",
-    level: "Principiante",
-    topic: "Conversación",
-    duration: 8,
-    description: "Aprende a saludar y a presentarte en una conversación cotidiana.",
-    prompt: "¿Cómo dices «Nice to meet you» en español?",
-    options: ["Mucho gusto", "Hasta luego", "Buenos días"],
-    answer: 0,
-    published: true,
-    progress: 65,
-    icon: "👋",
-    art: "mint",
-  },
-  {
-    id: "cafe",
-    title: "En la cafetería",
-    level: "Principiante",
-    topic: "Vocabulario",
-    duration: 10,
-    description: "Pide algo para comer y beber usando frases amables.",
-    prompt: "¿Qué frase usarías para pedir un café, por favor?",
-    options: ["Quiero café", "Un café, por favor", "Tengo café"],
-    answer: 1,
-    published: true,
-    progress: 35,
-    icon: "☕",
-    art: "peach",
-  },
-  {
-    id: "ser-estar",
-    title: "Ser y estar",
-    level: "Intermedio",
-    topic: "Gramática",
-    duration: 12,
-    description: "Practica cuándo usar ser y estar para describir personas y lugares.",
-    prompt: "Completa: «Madrid ___ la capital de España».",
-    options: ["está", "es", "eres"],
-    answer: 1,
-    published: true,
-    progress: 0,
-    icon: "🧩",
-    art: "lavender",
-  },
+  { id: "la-familia", title: "La familia", level: "Principiante", topic: "Vocabulario", duration: 15, description: "Aprende y practica las palabras de la familia: madre, padre, hermanos, abuelos, tíos y primos.", url: "familia-1.html", prompt: "", options: ["", "", ""], answer: 0, published: true, progress: 0, icon: "👪", art: "mint" },
 ];
 
 const initialStudents = [
@@ -77,7 +33,7 @@ function readStorage(key, fallback) {
     return fallback;
   }
 }
-
+try { if (localStorage.getItem("fonseca-version") !== "2") { ["fonseca-lessons", "fonseca-completed", "fonseca-activities"].forEach((k) => localStorage.removeItem(k)); localStorage.setItem("fonseca-version", "2"); } } catch (e) {}
 const state = {
   lessons: readStorage("fonseca-lessons", initialLessons),
   completed: readStorage("fonseca-completed", []),
@@ -279,6 +235,7 @@ function openLessonForm(lesson = null) {
       progress: 0,
       icon: lesson?.icon || "📘",
       art: lesson?.art || "blue-bg",
+      url: lesson?.url || "",
     };
     if (editing) state.lessons = state.lessons.map((item) => item.id === lesson.id ? updated : item);
     else state.lessons.unshift(updated);
@@ -375,7 +332,7 @@ document.addEventListener("click", (event) => {
     }
     case "start-lesson": {
       const lesson = state.lessons.find((item) => item.id === action.dataset.id);
-      if (lesson) openQuiz(lesson);
+      if (lesson && lesson.url) { window.location.href = lesson.url; } else if (lesson) openQuiz(lesson);
       break;
     }
   }
