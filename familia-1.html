@@ -513,18 +513,7 @@ function pickVoice(){
   esVoice = vs.find(v=>/^es[-_]ES/i.test(v.lang)) || vs.find(v=>/^es[-_]MX/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
 }
 if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
-function speak(text, rate){
-  if(!synth) return;
-  try{
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = esVoice ? esVoice.lang : "es-ES";
-    if(esVoice) u.voice = esVoice;
-    u.rate = rate || 0.9;
-    synth.speak(u);
-  }catch(e){}
-}
-function spkBtn(text, cls, rate){
+let lastU = null; function speak(text, rate){ if(!synth) return; try{ if(!esVoice) pickVoice(); const go = () => { const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : "es-ES"; if(esVoice) u.voice = esVoice; u.rate = rate || 0.9; u.volume = 1; lastU = u; try{ synth.resume(); }catch(e){} synth.speak(u); }; if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(go, 120); } else { go(); } }catch(e){} } let audioReady = false; function unlockAudio(){ if(audioReady || !synth) return; audioReady = true; try{ const w = new SpeechSynthesisUtterance(" "); w.volume = 0; synth.speak(w); }catch(e){} } document.addEventListener("touchend", unlockAudio, {once:true}); document.addEventListener("click", unlockAudio, {once:true});function spkBtn(text, cls, rate){
   const b = document.createElement("button");
   b.className = "spk " + (cls||""); b.type = "button";
   b.setAttribute("aria-label", "Escuchar: " + text);
