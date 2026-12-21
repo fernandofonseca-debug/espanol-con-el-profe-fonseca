@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta
+      name="description"
+      content="Español con el Profe Fonseca: aprende español a tu ritmo."
+    />
+    <title>Español con el Profe Fonseca</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23237b58'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='42' font-weight='700' fill='white'%3E%C3%B1%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="#" aria-label="Español con el Profe Fonseca, inicio">
+          <span class="brand-mark" aria-hidden="true">ñ</span>
+          <span class="brand-name">español<span>con el Profe</span></span>
+        </a>
+
+        <div class="sidebar-label" id="nav-label">MENÚ PRINCIPAL</div>
+        <nav class="main-nav" id="main-nav" aria-labelledby="nav-label"></nav>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-icon" aria-hidden="true">✦</div>
+          <p>Un poquito cada día hace una gran diferencia.</p>
+          <span>¡Vas muy bien!</span>
+        </div>
+
+        <div class="sidebar-profile">
+          <div class="avatar avatar-teacher" aria-hidden="true">PF</div>
+          <div class="profile-copy">
+            <strong id="profile-name">Profe Fonseca</strong>
+            <span id="profile-role">Docente</span>
+          </div>
+          <span class="profile-more" aria-hidden="true">···</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Español</span><span aria-hidden="true">/</span><strong id="page-title">Inicio</strong></div>
+          <div class="topbar-actions">
+            <div class="role-switch" aria-label="Vista de la aplicación">
+              <button type="button" class="role-button active" data-role="teacher">Docente</button>
+              <button type="button" class="role-button" data-role="student">Estudiante</button>
+            </div>
+            <button type="button" class="icon-button notification-button" aria-label="Notificaciones">
+              <span aria-hidden="true">♧</span><i></i>
+            </button>
+          </div>
+        </header>
+        <div id="app" class="page-content" tabindex="-1"></div>
+      </main>
+    </div>
+    <div id="modal-root"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
