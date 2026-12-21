@@ -1,4 +1,4 @@
-# Español con el Profe Fonseca
+# Profe Fonseca: Español
 
 Una app web adaptable a móviles para enseñar español con lecciones creadas por el docente.
 
