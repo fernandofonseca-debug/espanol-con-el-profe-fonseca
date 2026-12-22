@@ -665,10 +665,9 @@ function renderWrite(it, t){
 }
 
 function renderListen(it, t){
-  t.innerHTML = `<p class="kicker">¿Qué escuchas?</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Toca el altavoz para repetir. El pequeño lo dice más despacio.</p><div class="opts"></div>`;
+  t.innerHTML = `<p class="kicker">¿Qué escuchas?</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Toca el altavoz para repetir.</p><div class="opts"></div>`;
   const sb = $("#spkbox");
   sb.appendChild(spkBtn(it.audio, "big", 0.9));
-  sb.appendChild(spkBtn(it.audio, "", 0.6));
   if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
   else setTimeout(()=>speak(it.audio), 300);
   const box = t.querySelector(".opts");
