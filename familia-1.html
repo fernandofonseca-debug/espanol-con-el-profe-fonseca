@@ -9,27 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light;
-  --bg:#EEF3FA; --card:#FFFFFF; --ink:#15233F; --muted:#5C6A85; --line:#D5DEEC;
-  --cobalt:#1F4FD0; --cobalt-dk:#163BA0; --saffron:#F5B52E; --saffron-dk:#C98C0C;
-  --ok:#2E9E6B; --ok-bg:#E3F6EC; --bad:#D7443E; --bad-bg:#FBE6E5;
-  --chip:#F4F7FC; --shadow:0 4px 0 var(--line);
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#131F24; --card:#131F24; --ink:#F1F7FB; --muted:#8A9BA4; --line:#37464F;
-    --cobalt:#6D8DFF; --cobalt-dk:#3F63E0; --saffron:#F5B52E; --saffron-dk:#D99A12;
-    --ok:#4FC98F; --ok-bg:#163A2C; --bad:#F26B65; --bad-bg:#45201E; --chip:#202F36;
-  }
-}
-:root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#131F24; --card:#131F24; --ink:#F1F7FB; --muted:#8A9BA4; --line:#37464F;
-  --cobalt:#6D8DFF; --cobalt-dk:#3F63E0; --saffron:#F5B52E; --saffron-dk:#D99A12;
-  --ok:#4FC98F; --ok-bg:#163A2C; --bad:#F26B65; --bad-bg:#45201E; --chip:#202F36;
+  --cobalt:#1CB0F6; --cobalt-dk:#1899D6; --saffron:#58CC02; --saffron-dk:#58A700;
+  --ok:#58CC02; --ok-bg:#202F36; --bad:#FF4B4B; --bad-bg:#202F36;
+  --chip:#202F36; --shadow:0 4px 0 var(--line);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%}
@@ -179,7 +165,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 .interlude .big{font-size:3.5rem;line-height:1}
 .interlude h2{margin:0;font-size:1.75rem;font-weight:900}
 .interlude p{margin:0;color:var(--muted);max-width:24rem}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.btn{background:var(--ok);color:#131F24;box-shadow:0 4px 0 #58A700;text-transform:uppercase}
+  .btn:active{box-shadow:0 1px 0 #58A700} .btn[disabled]{background:#37464F;color:#52656D;box-shadow:none} .btn.ok{background:var(--ok);box-shadow:0 4px 0 #58A700} .btn.bad{background:var(--bad);color:#131F24;box-shadow:0 4px 0 #EA2B2B}
+  .btn.ghost{background:transparent;color:var(--cobalt);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)} .opt.sel,.wordcard.sel{border-color:var(--cobalt);background:#1C3240;color:var(--cobalt)} .footer.ok .fb small,.footer.bad .fb small{color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
