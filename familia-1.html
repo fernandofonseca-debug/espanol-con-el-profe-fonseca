@@ -632,8 +632,8 @@ function renderTree(it, t){
 function renderWrite(it, t){
   if(it.type === "dictation"){
     it.answer = it.answer || it.audio;
-    t.innerHTML = `<p class="kicker">Escucha y escribe</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Escribe exactamente lo que oyes. El altavoz pequeño lo dice más despacio.</p>`;
-    const sb = $("#spkbox"); sb.appendChild(spkBtn(it.audio, "big", 0.9)); sb.appendChild(spkBtn(it.audio, "", 0.6));
+    t.innerHTML = `<p class="kicker">Escucha y escribe</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Escribe exactamente lo que oyes.</p>`;
+    const sb = $("#spkbox"); sb.appendChild(spkBtn(it.audio, "big", 0.9));
     if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
     else setTimeout(()=>speak(it.audio), 300);
     t.insertAdjacentHTML("beforeend", `<input class="typein" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" aria-label="Tu respuesta"><div class="accents" aria-label="Letras con tilde"></div>`);
