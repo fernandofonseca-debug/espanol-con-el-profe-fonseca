@@ -338,9 +338,9 @@ const SECTIONS = [
 ];
 const ITEMS = [
   /* Sección 1 · Vocabulario básico (1–10): solo reconocer */
-  { type:"choice", q:"¿Cómo se dice “mother” en español?", image:"madre.png", options:["la madre","la hermana","la tía","la abuela"], answer:"la madre",
+  { type:"choice", q:"¿Cómo se dice “mother” en español?", image:"madre.png", options:["la madre","mamá","la tía","la abuela"], answer:"la madre",
     note:"Madre = mother. At home people also say mamá." },
-  { type:"choice", q:"¿Cómo se dice “father” en español?", image:"padre.png", options:["el padre","el hermano","el tío","el abuelo"], answer:"el padre",
+  { type:"choice", q:"¿Cómo se dice “father” en español?", image:"padre.png", options:["el padre","papá","el tío","el abuelo"], answer:"el padre",
     note:"Padre = father. At home people also say papá." },
   { type:"listen", audio:"la hermana", options:["la hermana","la madre","la prima","la tía"], answer:"la hermana",
     note:"Hermana = sister. The h is silent: it sounds like “ermana”." },
@@ -379,7 +379,7 @@ const ITEMS = [
     note:"Uncle + aunt together = los tíos (masculine plural)." },
 
   /* Sección 3 · Escribir el vocabulario (21–30) */
-  { type:"write", q:"Escribe en español: mother", answer:"madre", accept:["la madre","mi madre"],
+  { type:"write", q:"Escribe en español: mother", answer:"madre", accept:["la madre","mi madre","mamá","la mamá","mi mamá"],
     note:"Mother = madre." },
   { type:"write", q:"Escribe en español: brother", answer:"hermano", accept:["el hermano","mi hermano"],
     note:"Brother = hermano. Remember the silent h at the beginning." },
@@ -474,7 +474,8 @@ function renderStats(){
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").trim();
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").replace(/\bmama\b/g,"madre").replace(/\bpapa\b/g,"padre").replace(/\s+/g," ").replace(/^(el|la|mi|mis)\s+/,"").trim();
+const equiv = (a,b) => norm(String(a)) === norm(String(b));
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
 const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 
@@ -596,7 +597,7 @@ function renderTree(it, t){
   t.appendChild(svg);
   state.grade = ()=>{
     state.locked = true;
-    const ok = state.sel === it.answer;
+    const ok = equiv(state.sel, it.answer);
     state.node.classList.add(ok?"ok":"bad");
     if(!ok) svg.querySelector(`.node[data-n="${it.answer}"]`).classList.add("ok");
     return {ok, sol: it.answer, note: it.note};
@@ -629,8 +630,8 @@ function renderWrite(it, t){
   const strict = s => s.toLowerCase().replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
   state.grade = ()=>{
     const v = inp.value;
-    const exact = valid.some(a=>strict(a)===strict(v));
-    const loose = valid.some(a=>norm(a)===norm(v));
+    const exact = valid.some(a=>strict(a)===strict(v) || equiv(a,v));
+    const loose = exact || valid.some(a=>norm(a)===norm(v));
     inp.classList.add(loose?"ok":"bad"); inp.disabled = true;
     let warn = null;
     if(loose && !exact) warn = `Correct, but check the accents: ${it.answer}`;
@@ -651,7 +652,7 @@ function renderListen(it, t){
     box.appendChild(b);
   });
   state.grade = ()=>{
-    const ok = state.sel === it.answer;
+    const ok = equiv(state.sel, it.answer);
     state.btn.classList.add(ok?"ok":"bad");
     if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.textContent===it.answer).classList.add("ok");
     return {ok, sol: it.answer, note: it.note, say: it.audio};
@@ -674,7 +675,7 @@ function renderChoice(it, t, kicker, pre){
     box.appendChild(b);
   });
   state.grade = ()=>{
-    const ok = state.sel === it.answer;
+    const ok = equiv(state.sel, it.answer);
     state.btn.classList.add(ok?"ok":"bad");
     if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
     return {ok, sol: it.answer, note: it.note, say: it.english ? null : it.answer};
@@ -691,7 +692,7 @@ function renderFill(it, t){
     box.appendChild(b);
   });
   state.grade = ()=>{
-    const ok = state.sel === it.answer;
+    const ok = equiv(state.sel, it.answer);
     state.btn.classList.add(ok?"ok":"bad");
     if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
     const full = `${it.before} ${it.answer}${it.after}`;
@@ -748,7 +749,7 @@ function renderOrder(it, t){
       ans.appendChild(c); $("#check").disabled = false; };
     bank.appendChild(b);
   });
-  state.grade = ()=>({ok: norm(chosen.join(" ")) === norm(it.answer), sol: it.answer + ".", note: "Word order: subject first, then the verb, then the rest. Check that the verb matches the subject (es/tiene for one person, son/tienen for several).", say: it.answer});
+  state.grade = ()=>({ok: equiv(chosen.join(" "), it.answer), sol: it.answer + ".", note: "Word order: subject first, then the verb, then the rest. Check that the verb matches the subject (es/tiene for one person, son/tienen for several).", say: it.answer});
 }
 function playFx(ok){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; const ac = playFx.ac || (playFx.ac = new AC()); if(ac.state === "suspended") ac.resume(); const notes = ok ? [[523.25,0],[659.25,0.09],[783.99,0.18]] : [[233.08,0],[185,0.15]]; notes.forEach(([f,t])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f; const s = ac.currentTime + t; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + (ok ? 0.28 : 0.35)); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.4); }); }catch(e){} } const MAX_LIVES = 4; let lives = MAX_LIVES; const HEART = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; function renderHearts(){ let h = $("#hearts"); if(!h){ h = document.createElement("div"); h.id = "hearts"; h.style.cssText = "display:flex;gap:.15rem;align-items:center"; $(".lhead").appendChild(h); } h.innerHTML = ""; for(let i = 0; i < MAX_LIVES; i++){ const s = document.createElement("span"); s.innerHTML = HEART; s.style.cssText = "display:grid;color:" + (i < lives ? "#FF4B4B" : "#37464F"); h.appendChild(s); } h.setAttribute("aria-label", "Vidas: " + lives); } function noLives(){ resetFooter(); $("#foot").style.display = "none"; $("#task").innerHTML = `<div class="interlude"><div class="big">💔</div><h2>Te quedaste sin vidas</h2><p>Out of hearts! Repite la sección para intentarlo otra vez. · Try the section again.</p><button class="btn" id="livesAgain" style="max-width:22rem">Repetir la sección</button><button class="btn ghost" id="livesHome" style="max-width:22rem">Volver al inicio</button></div>`; $("#livesAgain").onclick = ()=>startLesson(L); $("#livesHome").onclick = ()=>{ $("#foot").style.display = ""; renderHome(); show("home"); }; }
 function check(){
