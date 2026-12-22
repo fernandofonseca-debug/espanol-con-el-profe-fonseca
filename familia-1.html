@@ -549,7 +549,6 @@ function resetFooter(){
   const f = $("#foot"), fb = $("#fb"), c = $("#check");
   f.className = "footer"; fb.className = "fb"; fb.innerHTML = "";
   c.className = "btn"; c.textContent = "Comprobar"; c.disabled = true; c.onclick = check;
-  c.style.display = "";
 }
 
 function renderItem(){
@@ -757,15 +756,7 @@ function check(){
   playFx(r.ok); const PR = ["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Correcto!"][Math.floor(Math.random()*4)]; fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?PR:(r.head?`¡Casi! · Almost! ${r.head}`:"Respuesta correcta · Correct answer:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
   if(r.say){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
   c.classList.add(r.ok?"ok":"bad"); c.textContent = "Continuar"; c.disabled = false;
-  c.onclick = next;
-  if(r.ok){
-    c.style.display = "none";
-    setTimeout(next, 1400);
-  } else if(!reviewing && r.partial == null){
-    lives = Math.max(0, lives - 1);
-    renderHearts();
-    if(lives === 0) c.onclick = noLives;
-  }
+  c.onclick = next; if(!r.ok && !reviewing && r.partial == null){ lives = Math.max(0, lives - 1); renderHearts(); if(lives === 0) c.onclick = noLives; }
 }
 function next(){
   idx++;
