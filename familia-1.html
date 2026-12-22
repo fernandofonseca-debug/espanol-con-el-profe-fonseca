@@ -539,11 +539,11 @@ function renderIntro(intro){
     const c = document.createElement("button"); c.className = "wordcard"; c.type = "button";
     c.innerHTML = `<span class="emo">${emo}</span><span><span class="es">${es}</span><span class="en">${en}</span></span>`;
     c.setAttribute("aria-label", `Escuchar: ${es}`);
-    c.onclick = ()=>{ speak(es); w.querySelectorAll(".wordcard").forEach(x=>x.classList.remove("sel")); c.classList.add("sel"); };
+    c.onclick = ()=>{ speak(es); c.classList.add("heard"); c.style.borderColor = "#58CC02"; c.style.background = "rgba(88,204,2,.18)"; upd(); };
     w.appendChild(c);
   });
   if(!intro.words) w.remove();
-  $("#goStart").onclick = ()=>{ $("#foot").style.display = ""; renderItem(); };
+  const go = $("#goStart"), all = w.querySelectorAll(".wordcard").length; function upd(){ const n = w.querySelectorAll(".wordcard.heard").length, ok = !intro.words || n >= all; go.disabled = !ok; go.style.opacity = ok ? "" : ".55"; go.textContent = ok ? "Empezar" : `Tap all the words (${n}/${all})`; } upd(); go.onclick = ()=>{ if(go.disabled) return; $("#foot").style.display = ""; renderItem(); };
 }
 function setProgress(){ $("#prog").style.width = (idx / queue.length * 100) + "%"; }
 function resetFooter(){
