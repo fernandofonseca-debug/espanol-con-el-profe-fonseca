@@ -26,7 +26,7 @@ jobs:
       - name: Prepare website files
         run: |
           mkdir dist
-          cp index.html styles.css app.js familia-1.html madre.svg dist/ && cp -r audio dist/
+          cp index.html styles.css app.js familia-1.html madre.png dist/ && cp -r audio dist/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
