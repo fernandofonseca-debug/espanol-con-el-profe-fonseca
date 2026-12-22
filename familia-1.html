@@ -310,25 +310,7 @@ const READ_1 = "Me llamo Sofía. Yo tengo un hermano. Mi madre se llama Ana y mi
    El estudiante es "Yo". Pregunta: { type:"tree", q:"Identifica a mi tía.", answer:"Carmen", note:"..." } */
 const TREE = {
   people:[
-    {n:"Rosa",   e:"👵", x:110, y:18},
-    {n:"Pedro",  e:"👴", x:210, y:18},
-    {n:"Ana",    e:"👩", x:60,  y:118},
-    {n:"Luis",   e:"👨", x:160, y:118},
-    {n:"Carmen", e:"👩‍🦱", x:280, y:118},
-    {n:"Yo",     e:"🙂", x:60,  y:218, me:true},
-    {n:"Sofía",  e:"👧", x:160, y:218},
-    {n:"Diego",  e:"👦", x:280, y:218}
-  ],
-  /* líneas: parejas y descendencia (coordenadas del centro superior de cada caja: ancho 72, alto 64) */
-  edges:[
-    "M146 50 H210",            /* Rosa—Pedro */
-    "M178 50 V84 H96 V118",    /* → Ana */
-    "M178 84 H316 V118",       /* → Carmen */
-    "M96 150 H160",            /* Ana—Luis */
-    "M128 150 V184 H96 V218",  /* → Yo */
-    "M128 184 H196 V218",      /* → Sofía */
-    "M316 150 V218"            /* Carmen → Diego */
-  ]
+    {n:"Rosa", e:"👵", x:140, y:10}, {n:"Pedro", e:"👴", x:240, y:10}, {n:"Luis", e:"👨", x:60, y:120}, {n:"Ana", e:"👩", x:160, y:120}, {n:"Carmen", e:"👩‍🦱", x:290, y:120}, {n:"Sofía", e:"👧", x:60, y:222}, {n:"Yo", e:"🙂", x:160, y:222, me:true}, {n:"Diego", e:"👦", x:290, y:222}], /* x = centro de la caja, y = borde superior (caja 72x64). Rosa+Pedro -> hijas Ana y Carmen; Luis es el esposo de Ana; Sofía y Yo son hijos de Ana y Luis; Diego es hijo de Carmen */ edges:["M176 42 H204", "M190 42 V97", "M160 120 V97 H290 V120", "M96 152 H124", "M110 152 V203", "M60 222 V203 H160 V222", "M290 184 V222"]
 };
 /* La familia. Las 50 actividades, en orden. Se reparten
    automáticamente en 5 secciones de 10 (SECTION_SIZE). */
