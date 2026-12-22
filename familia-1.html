@@ -338,10 +338,10 @@ const SECTIONS = [
 ];
 const ITEMS = [
   /* Sección 1 · Vocabulario básico (1–10): solo reconocer */
-  { type:"choice", q:"¿Cómo se dice “mother” en español?", image:"madre.png", options:["la madre","mamá","la tía","la abuela"], answer:"la madre",
-    note:"Madre = mother. At home people also say mamá." },
-  { type:"choice", q:"¿Cómo se dice “father” en español?", image:"padre.png", options:["el padre","papá","el tío","el abuelo"], answer:"el padre",
-    note:"Padre = father. At home people also say papá." },
+  { type:"choice", q:"¿Cómo se dice “mother” en español?", image:"madre.png", options:["la madre","la hermana","la tía","la abuela"], answer:"la madre",
+    note:"Madre = mother." },
+  { type:"choice", q:"¿Cómo se dice “father” en español?", image:"padre.png", options:["el padre","el hermano","el tío","el abuelo"], answer:"el padre",
+    note:"Padre = father." },
   { type:"listen", audio:"la hermana", options:["la hermana","la madre","la prima","la tía"], answer:"la hermana",
     note:"Hermana = sister. The h is silent: it sounds like “ermana”." },
   { type:"match", pairs:[["el hermano","brother"],["la abuela","grandmother"],["el tío","uncle"],["la prima","cousin (f.)"],["el padre","father"]] },
@@ -379,7 +379,7 @@ const ITEMS = [
     note:"Uncle + aunt together = los tíos (masculine plural)." },
 
   /* Sección 3 · Escribir el vocabulario (21–30) */
-  { type:"write", q:"Escribe en español: mother", answer:"madre", accept:["la madre","mi madre","mamá","la mamá","mi mamá"],
+  { type:"write", q:"Escribe en español: mother", answer:"madre", accept:["la madre","mi madre"],
     note:"Mother = madre." },
   { type:"write", q:"Escribe en español: brother", answer:"hermano", accept:["el hermano","mi hermano"],
     note:"Brother = hermano. Remember the silent h at the beginning." },
@@ -474,7 +474,7 @@ function renderStats(){
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").replace(/\bmama\b/g,"madre").replace(/\bpapa\b/g,"padre").replace(/\s+/g," ").replace(/^(el|la|mi|mis)\s+/,"").trim();
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
 const equiv = (a,b) => norm(String(a)) === norm(String(b));
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
 const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
@@ -626,7 +626,13 @@ function renderWrite(it, t){
   inp.addEventListener("input", ()=>{ $("#check").disabled = inp.value.trim()===""; });
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter" && !$("#check").disabled) $("#check").click(); });
   setTimeout(()=>inp.focus(), 50);
-  const valid = [it.answer, ...(it.accept||[])];
+  const baseValid = [it.answer, ...(it.accept||[])];
+  const valid = baseValid.flatMap(a=>{
+    const str = String(a);
+    if(/\bmadre\b/i.test(str)) return [str, str.replace(/\bmadre\b/gi,"mamá")];
+    if(/\bpadre\b/i.test(str)) return [str, str.replace(/\bpadre\b/gi,"papá")];
+    return [str];
+  });
   const strict = s => s.toLowerCase().replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
   state.grade = ()=>{
     const v = inp.value;
