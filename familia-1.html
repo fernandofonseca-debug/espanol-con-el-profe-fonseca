@@ -70,6 +70,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 .xbtn:hover{background:var(--card)}
 .bar{flex:1;height:16px;background:var(--line);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--saffron);border-radius:999px;transition:width .35s ease}
+.question-count{flex:0 0 auto;color:var(--muted);font-size:.9rem;font-weight:900;white-space:nowrap}
 .task{flex:1}
 .kicker{color:var(--muted);font-weight:700;font-size:.95rem;margin:0 0 .4rem}
 .prompt{font-size:1.75rem;font-weight:900;margin:0 0 1.5rem;line-height:1.2} @media(max-width:520px){.prompt{font-size:1.45rem}}
@@ -220,6 +221,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="lhead">
     <button class="xbtn" id="quit" aria-label="Salir de la lección">×</button>
     <div class="bar" role="progressbar" aria-label="Progreso"><i id="prog"></i></div>
+    <span class="question-count" id="questionCount" aria-label="Pregunta"></span>
   </div>
   <div class="task" id="task"></div>
   <div class="footer" id="foot">
@@ -535,6 +537,7 @@ function startLesson(l, from){
 }
 function renderIntro(intro){
   resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
+  $("#questionCount").textContent = "";
   const t = $("#task");
   t.innerHTML = (intro.words ? `<h2 class="prompt">${intro.html.replace(/<\/?p>/g, "")}</h2>` : `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>`) + `
     ${intro.words ? "" : `<div class="passage intro"><div>${intro.html}</div></div>`}
@@ -551,7 +554,14 @@ function renderIntro(intro){
   if(!intro.words) w.remove();
   const go = $("#goStart"), all = w.querySelectorAll(".wordcard").length; function upd(){ const n = w.querySelectorAll(".wordcard.heard").length, ok = !intro.words || n >= all; go.disabled = !ok; go.style.opacity = ok ? "" : ".55"; go.textContent = ok ? "Empezar" : `Tap all the words (${n}/${all})`; } upd(); go.onclick = ()=>{ if(go.disabled) return; $("#foot").style.display = ""; renderItem(); };
 }
-function setProgress(){ $("#prog").style.width = (idx / queue.length * 100) + "%"; }
+function setProgress(){
+  const total = reviewing ? queue.length : L.items.length;
+  const current = idx + 1;
+  $("#prog").style.width = (idx / total * 100) + "%";
+  const count = $("#questionCount");
+  count.textContent = `${current}/${total}`;
+  count.setAttribute("aria-label", `Pregunta ${current} de ${total}`);
+}
 function resetFooter(){
   const f = $("#foot"), fb = $("#fb"), c = $("#check");
   f.className = "footer"; fb.className = "fb"; fb.innerHTML = "";
