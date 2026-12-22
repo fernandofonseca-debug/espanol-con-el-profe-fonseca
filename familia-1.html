@@ -530,7 +530,7 @@ function startLesson(l, from){
 function renderIntro(intro){
   resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
   const t = $("#task");
-  t.innerHTML = `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>
+  t.innerHTML = (intro.words ? "" : `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>`) + `
     <div class="passage intro"><div>${intro.html}</div></div>
     <div class="words" id="introWords"></div>
     <button class="btn" id="goStart">Empezar</button>`;
