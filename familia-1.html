@@ -765,16 +765,16 @@ function renderOrder(it, t){
   });
   state.grade = ()=>({ok: norm(chosen.join(" ")) === norm(it.answer), sol: it.answer + ".", note: "Word order: subject first, then the verb, then the rest. Check that the verb matches the subject (es/tiene for one person, son/tienen for several).", say: it.answer});
 }
-
+function playFx(ok){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; const ac = playFx.ac || (playFx.ac = new AC()); if(ac.state === "suspended") ac.resume(); const notes = ok ? [[523.25,0],[659.25,0.09],[783.99,0.18]] : [[233.08,0],[185,0.15]]; notes.forEach(([f,t])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f; const s = ac.currentTime + t; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + (ok ? 0.28 : 0.35)); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.4); }); }catch(e){} }
 function check(){
   const r = state.grade();
   const f = $("#foot"), fb = $("#fb"), c = $("#check");
   document.querySelectorAll("#task button").forEach(b=>b.disabled = true);
   if(!reviewing){ if(r.ok){ correct++; } else if(r.partial){ correct += r.partial; } }
   if(!r.ok) failed.push(queue[idx]);
-  if(r.say) setTimeout(()=>speak(r.say), 150);
+  if(r.say) setTimeout(()=>speak(r.say), 450);
   f.classList.add(r.ok?"ok":"bad"); fb.classList.add(r.ok?"ok":"bad");
-  fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?"¡Muy bien!":(r.head||"Not quite. The correct answer is:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
+  playFx(r.ok); const PR = [["¡Muy bien!","Great job!"],["¡Excelente!","Excellent!"],["¡Perfecto!","Perfect!"],["¡Correcto!","Correct!"]][Math.floor(Math.random()*4)]; fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?`${PR[0]} · ${PR[1]}`:(r.head?`¡Casi! · Almost! ${r.head}`:"Respuesta correcta · Correct answer:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
   if(r.say){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
   c.classList.add(r.ok?"ok":"bad"); c.textContent = "Continuar"; c.disabled = false;
   c.onclick = next;
