@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <!-- corazón flotante -->
+  <path d="M232 62 C232 48 250 44 256 56 C262 44 280 48 280 62 C280 78 256 92 256 92 C256 92 232 78 232 62 Z" fill="#FF6B8B" transform="rotate(12 256 70)"/>
+
+  <!-- pelo (parte de atrás) -->
+  <path d="M70 110 C70 55 110 40 150 40 C190 40 230 55 230 110 L230 215 C230 228 220 235 208 235 L92 235 C80 235 70 228 70 215 Z" fill="#7A3E1D"/>
+
+  <!-- cuerpo / blusa -->
+  <path d="M85 230 C85 205 105 192 150 192 C195 192 215 205 215 230 L215 262 L85 262 Z" fill="#CE82FF"/>
+  <rect x="85" y="248" width="130" height="14" fill="#B66BE8"/>
+  <path d="M138 192 L150 212 L162 192 Z" fill="#FFFFFF"/>
+
+  <!-- cuello -->
+  <rect x="136" y="172" width="28" height="24" rx="6" fill="#E9B29C"/>
+
+  <!-- orejas -->
+  <circle cx="94" cy="132" r="13" fill="#F4C7B8"/>
+  <circle cx="206" cy="132" r="13" fill="#F4C7B8"/>
+  <circle cx="94" cy="146" r="5" fill="#FFC800"/>
+  <circle cx="206" cy="146" r="5" fill="#FFC800"/>
+
+  <!-- cara -->
+  <rect x="98" y="72" width="104" height="110" rx="34" fill="#F4C7B8"/>
+
+  <!-- flequillo -->
+  <path d="M94 112 C92 70 118 52 150 52 C188 52 210 72 206 112 C190 100 172 84 160 70 C148 92 120 106 94 112 Z" fill="#7A3E1D"/>
+  <!-- moño -->
+  <circle cx="150" cy="40" r="22" fill="#7A3E1D"/>
+  <rect x="128" y="52" width="44" height="10" rx="5" fill="#FF6B8B"/>
+
+  <!-- ojos -->
+  <ellipse cx="131" cy="128" rx="12" ry="15" fill="#FFFFFF"/>
+  <ellipse cx="169" cy="128" rx="12" ry="15" fill="#FFFFFF"/>
+  <ellipse cx="134" cy="131" rx="6" ry="9" fill="#3C3C3C"/>
+  <ellipse cx="172" cy="131" rx="6" ry="9" fill="#3C3C3C"/>
+  <circle cx="136" cy="126" r="2.4" fill="#FFFFFF"/>
+  <circle cx="174" cy="126" r="2.4" fill="#FFFFFF"/>
+
+  <!-- mejillas -->
+  <ellipse cx="114" cy="152" rx="9" ry="5" fill="#FF9EB1" opacity="0.8"/>
+  <ellipse cx="186" cy="152" rx="9" ry="5" fill="#FF9EB1" opacity="0.8"/>
+
+  <!-- nariz -->
+  <ellipse cx="150" cy="146" rx="5" ry="4" fill="#E9A48C"/>
+
+  <!-- boca -->
+  <path d="M134 156 Q150 158 166 156 Q164 174 150 174 Q136 174 134 156 Z" fill="#8B2635"/>
+  <path d="M140 166 Q150 160 160 166 Q156 174 150 174 Q144 174 140 166 Z" fill="#FF7A8A"/>
+  <rect x="140" y="156" width="20" height="4" rx="2" fill="#FFFFFF"/>
+
+  <!-- bebé en mantita -->
+  <ellipse cx="150" cy="236" rx="52" ry="30" fill="#58B9F5" transform="rotate(-14 150 236)"/>
+  <path d="M110 250 Q150 230 192 220" stroke="#3E9BD8" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="180" cy="210" r="22" fill="#F7D4C6"/>
+  <path d="M172 190 C176 182 186 184 184 192" fill="#FFC800"/>
+  <ellipse cx="173" cy="210" rx="4.5" ry="5.5" fill="#3C3C3C"/>
+  <ellipse cx="189" cy="210" rx="4.5" ry="5.5" fill="#3C3C3C"/>
+  <circle cx="174.5" cy="208" r="1.5" fill="#FFFFFF"/>
+  <circle cx="190.5" cy="208" r="1.5" fill="#FFFFFF"/>
+  <path d="M176 220 Q181 225 186 220" stroke="#8B2635" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+  <!-- brazos -->
+  <ellipse cx="106" cy="244" rx="14" ry="11" fill="#F4C7B8"/>
+  <ellipse cx="204" cy="236" rx="13" ry="10" fill="#F4C7B8"/>
+</svg>
