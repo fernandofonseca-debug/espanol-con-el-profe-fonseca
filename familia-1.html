@@ -578,7 +578,7 @@ function renderIntro(intro){
   resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
   $("#questionCount").textContent = "";
   const t = $("#task");
-  t.innerHTML = `<p class="kicker">${intro.title}</p>` + `
+  t.innerHTML = `<h2 class="prompt">${intro.title}</h2>` + `
     <div class="passage intro"><div>${intro.html}</div></div>
     <div class="words" id="introWords"></div>
     <button class="btn" id="goStart">Empezar</button>`;
