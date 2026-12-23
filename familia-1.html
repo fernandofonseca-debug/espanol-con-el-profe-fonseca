@@ -520,7 +520,15 @@ const AUDIO_FILE = {
   "y":"y.mp3",
   "un":"un.mp3",
   "tiene":"tiene.mp3",
-  "una":"una.mp3"
+  "una":"una.mp3",
+  "él":"l.mp3",
+  "ella":"ella.mp3",
+  "tú":"T.mp3",
+  "tienes":"tienes.mp3",
+  "no":"no.mp3",
+  "perro":"perro.mp3",
+  "mi":"mi.mp3",
+  "hermanas":"hermanas.mp3"
 };
 let lastU = null; function speak(text, rate){ if(!synth) return; try{ if(!esVoice) pickVoice(); const go = () => { const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : "es-ES"; if(esVoice) u.voice = esVoice; u.rate = rate || 0.9; u.volume = 1; lastU = u; try{ synth.resume(); }catch(e){} synth.speak(u); }; if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(go, 120); } else { go(); } }catch(e){} } let audioReady = false; function unlockAudio(){ if(audioReady || !synth) return; audioReady = true; try{ const w = new SpeechSynthesisUtterance(" "); w.volume = 0; synth.speak(w); }catch(e){} } document.addEventListener("touchend", unlockAudio, {once:true}); document.addEventListener("click", unlockAudio, {once:true});function spkBtn(text, cls, rate){
   const b = document.createElement("button");
