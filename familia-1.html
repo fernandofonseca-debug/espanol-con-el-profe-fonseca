@@ -196,18 +196,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 <!-- INICIO -->
 <section class="screen on" id="home">
-  <div class="topbar">
-    <div class="stats">
-      <div class="stat" title="Racha de días">
-        <svg viewBox="0 0 24 24" fill="#F5B52E"><path d="M12 2c1 4 4 5 4 9a4 4 0 0 1-8 0c0-1.5.6-2.5 1.3-3.3C9.7 9.4 10 11 11 11c1-2-.5-5 1-9z"/></svg>
-        <span id="streak">0</span>
-      </div>
-      <div class="stat" title="Puntos">
-        <svg viewBox="0 0 24 24" fill="#1F4FD0"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
-        <span id="xp">0</span>
-      </div>
-    </div>
-  </div>
   <div class="hero">
     <h1>Aprende español<br>con el Profe Fonseca</h1>
     <p class="topic">Tema: <b>la familia</b></p>
@@ -474,11 +462,6 @@ function bumpStreak(){
   data.streak = (data.last === y.toISOString().slice(0,10)) ? data.streak+1 : 1;
   data.last = t;
 }
-function renderStats(){
-  document.getElementById("streak").textContent = data.streak;
-  document.getElementById("xp").textContent = data.xp;
-}
-
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -547,7 +530,6 @@ const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 /* ---------- inicio ---------- */
 function renderHome(){
-  renderStats();
   $("#whoHome").textContent = data.name;
   $("#sumBtn").style.display = Object.keys(data.done).length ? "" : "none";
   const path = $("#path"); path.innerHTML = "";
