@@ -33,7 +33,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 .namebox p{margin:0;color:var(--muted)}
 .namebox label{font-weight:800;font-size:.95rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.who{color:var(--muted);font-weight:700;font-size:.95rem;margin:-.5rem 0 1rem}
+.topic{color:var(--muted);font-weight:700;font-size:1.25rem;margin:0 0 .25rem}
+.topic b{color:var(--ink)}
+.who{color:var(--muted);font-weight:700;font-size:.95rem;margin:0}
 .who b{color:var(--ink)}
 .result{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;text-align:left;width:100%;max-width:22rem;box-shadow:var(--shadow);margin-bottom:1rem}
 .result .row{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0;font-weight:700}
@@ -194,22 +196,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 <!-- INICIO -->
 <section class="screen on" id="home">
-  <div class="topbar">
-    <div class="brand">Aprende español <span>con el Profe Fonseca</span></div>
-    <div class="stats">
-      <div class="stat" title="Racha de días">
-        <svg viewBox="0 0 24 24" fill="#F5B52E"><path d="M12 2c1 4 4 5 4 9a4 4 0 0 1-8 0c0-1.5.6-2.5 1.3-3.3C9.7 9.4 10 11 11 11c1-2-.5-5 1-9z"/></svg>
-        <span id="streak">0</span>
-      </div>
-      <div class="stat" title="Puntos">
-        <svg viewBox="0 0 24 24" fill="#1F4FD0"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
-        <span id="xp">0</span>
-      </div>
-    </div>
-  </div>
   <div class="hero">
+    <h1>Aprende español<br>con el Profe Fonseca</h1>
+    <p class="topic">Tema: <b>la familia</b></p>
     <p class="who">Estudiante: <b id="whoHome"></b></p>
-    <h1>La familia</h1>
   </div>
   <div class="path" id="path"></div>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
@@ -333,10 +323,9 @@ const SECTIONS = [
       <p>Add <b>-s</b> for more than one. The masculine plural can include women:<br><b>los padres</b> = parents · <b>los abuelos</b> = grandparents · <b>los tíos</b> = aunt and uncle</p>` } },
   { title:"Escribir el vocabulario", emoji:"✏️",  sub:"escribe de memoria y dictados" },
   { title:"¿Quién es quién?",        emoji:"🌳",  sub:"relaciones: el padre de mi padre…" },
-  { title:"Vocabulario extendido",   emoji:"🧩",  sub:"bisabuelo, bisabuela, sobrino, sobrina",
-    intro:{ title:"Cuatro palabras más", html:`
-      <p><b>Bisabuelos</b> are the parents of your grandparents. <b>Sobrinos</b> are the children of your brother or sister. Tap to hear them.</p>`,
-      words:[["el bisabuelo","great-grandfather","👴"],["la bisabuela","great-grandmother","👵"],["el sobrino","nephew","👦"],["la sobrina","niece","👧"]] } }
+  { title:"Escribir frases", emoji:"✏️", sub:"tener: yo tengo, tú tienes, él tiene, ella tiene",
+    intro:{ title:"Lee la información", html:"<p>The verb tener means “to have” and is used for possession or family relationships. Tap each form below to match it with its meaning before you start.</p>",
+      words:[["yo tengo","I have","🙂"],["tú tienes","you have","🧒"],["él tiene","he has","👦"],["ella tiene","she has","👧"]] } }
 ];
 const ITEMS = [
   /* Sección 1 · Vocabulario básico (1–10): solo reconocer */
@@ -403,43 +392,48 @@ const ITEMS = [
     note:"Uncle = tío, with an accent on the i." },
 
   /* Sección 4 · ¿Quién es quién? (31–40) */
-  { type:"fill", before:"El padre de mi padre es mi", after:".", options:["abuelo","tío","primo","hermano"], answer:"abuelo",
-    note:"Your father’s father is your abuelo (grandfather)." },
-  { type:"choice", q:"¿Quién es la hermana de mi madre?", options:["mi tía","mi prima","mi abuela","mi hermana"], answer:"mi tía",
-    note:"Your mother’s sister is your tía (aunt)." },
-  { type:"fill", before:"Los padres de mi madre son mis", after:".", options:["abuelos","tíos","padres","primos"], answer:"abuelos",
-    note:"Your mother’s parents are your abuelos (grandparents)." },
   { type:"tree", q:"Identifica a mi abuelo.", answer:"Pedro",
     note:"Abuelo = grandfather. Pedro is Ana’s father." },
   { type:"tree", q:"Identifica a mi tía.", answer:"Carmen",
     note:"Tía = aunt: your mother’s sister. Carmen is Ana’s sister." },
   { type:"tree", q:"Identifica a mi primo.", answer:"Diego",
     note:"Primo = cousin: your aunt’s son. Diego is Carmen’s son." },
+  { type:"tree", q:"¿Quién es mi hermana?", answer:"Sofía",
+    note:"Hermana = sister. Sofía is Ana and Luis’s daughter, and is your sister." },
+  { type:"tree", q:"¿Quién es mi padre?", answer:"Luis",
+    note:"Padre = father. Luis is Ana’s husband and Sofía’s and your father." },
+  { type:"fill", before:"El padre de mi padre es mi", after:".", options:["abuelo","tío","primo","hermano"], answer:"abuelo",
+    note:"Your father’s father is your abuelo (grandfather)." },
+  { type:"choice", q:"¿Quién es la hermana de mi madre?", options:["mi tía","mi prima","mi abuela","mi hermana"], answer:"mi tía",
+    note:"Your mother’s sister is your tía (aunt)." },
+  { type:"fill", before:"Los padres de mi madre son mis", after:".", options:["abuelos","tíos","padres","primos"], answer:"abuelos",
+    note:"Your mother’s parents are your abuelos (grandparents)." },
   { type:"choice", q:"¿Quién es el hermano de mi padre?", options:["mi tío","mi primo","mi abuelo","mi hermano"], answer:"mi tío",
     note:"Your father’s brother is your tío (uncle)." },
-  { type:"order", en:"Rosa is my grandmother.", answer:"Rosa es mi abuela", extra:["abuelo","tía"] },
-  { type:"order", en:"Diego is my cousin.", answer:"Diego es mi primo", extra:["prima","hermano"] },
   { type:"write", q:"¿Quién es la madre de mi padre? Escribe la palabra.", answer:"mi abuela", accept:["abuela","la abuela"],
     note:"Your father’s mother is your abuela (grandmother)." },
 
-  /* Sección 5 · Vocabulario extendido (41–50) */
-  { type:"choice", q:"¿Cómo se dice “great-grandmother” en español?", options:["la bisabuela","la abuela","la sobrina","la tía"], answer:"la bisabuela",
-    note:"Bisabuela = great-grandmother. Bis- means “twice”: two generations above your parents." },
-  { type:"listen", audio:"el sobrino", options:["el sobrino","el primo","el bisabuelo","el hermano"], answer:"el sobrino",
-    note:"Sobrino = nephew, sobrina = niece." },
-  { type:"match", pairs:[["el bisabuelo","great-grandfather"],["la bisabuela","great-grandmother"],["el sobrino","nephew"],["la sobrina","niece"],["el primo","cousin (m.)"]] },
-  { type:"choice", english:true, q:"¿Qué significa “la sobrina”?", options:["niece","cousin","great-grandmother","aunt"], answer:"niece",
-    note:"La sobrina = niece. El sobrino = nephew." },
-  { type:"fill", before:"La madre de mi abuela es mi", after:".", options:["bisabuela","tía","sobrina","prima"], answer:"bisabuela",
-    note:"Your grandmother’s mother is your bisabuela (great-grandmother)." },
-  { type:"write", q:"Escribe en español: nephew", answer:"sobrino", accept:["el sobrino","mi sobrino"],
-    note:"Nephew = sobrino. Niece = sobrina." },
-  { type:"tree", q:"Identifica a la sobrina de Carmen.", answer:"Sofía",
-    note:"Sobrina = niece: the daughter of your brother or sister. Sofía is the daughter of Carmen’s sister, Ana." },
-  { type:"order", en:"Carmen is my aunt.", answer:"Carmen es mi tía", extra:["tío","prima"] },
-  { type:"order", en:"The daughter of my sister is my niece.", answer:"La hija de mi hermana es mi sobrina", extra:["prima","sobrino"] },
-  { type:"write", q:"Escribe en español: my cousins", answer:"mis primos", accept:["primos","los primos","mis primas"],
-    note:"My cousins = mis primos. Mis because primos is plural." }
+  /* Sección 5 · Escribir frases (41–50) */
+  { type:"order", en:"I have 2 sisters and one brother.", answer:"Yo tengo dos hermanas y un hermano",
+    extra:["Tú","Tenemos","tres","primos"], note:"Yo tengo = I have. Use dos hermanas y un hermano." },
+  { type:"order", en:"My mother has a sister.", answer:"Mi madre tiene una hermana",
+    extra:["tengo","hermano"], note:"Tiene = has: Mi madre tiene una hermana." },
+  { type:"order", en:"My aunt has a dog.", answer:"Mi tía tiene un perro",
+    extra:["tengo","gato"], note:"My aunt = Mi tía. A dog = un perro." },
+  { type:"order", en:"My father does not have siblings.", answer:"Mi padre no tiene hermanos",
+    extra:["sí","tienen"], note:"No tiene = does not have. Hermanos can mean siblings." },
+  { type:"order", en:"Do you have siblings?", answer:"¿Tú tienes hermanos?",
+    extra:["Yo","Tengo","hermana"], note:"Tú tienes = you have. Ask: ¿Tú tienes hermanos?" },
+  { type:"order", en:"I have a dog.", answer:"Yo tengo un perro",
+    extra:["Tú","gato","tiene"], note:"Yo tengo = I have. A dog = un perro." },
+  { type:"order", en:"She has a brother.", answer:"Ella tiene un hermano",
+    extra:["él","hermana"], note:"She = Ella. Has = tiene." },
+  { type:"order", en:"He has a sister.", answer:"Él tiene una hermana",
+    extra:["ella","hermano"], note:"He = Él. Has = tiene." },
+  { type:"order", en:"My brother has a dog.", answer:"Mi hermano tiene un perro",
+    extra:["mi hermana","gato"], note:"My brother = Mi hermano. He has = tiene." },
+  { type:"order", en:"My aunt does not have siblings.", answer:"Mi tía no tiene hermanos",
+    extra:["sí","primos"], note:"My aunt = Mi tía. No tiene = does not have." }
 ];
 const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
 const XP_PER_ITEM = 10;
@@ -468,11 +462,6 @@ function bumpStreak(){
   data.streak = (data.last === y.toISOString().slice(0,10)) ? data.streak+1 : 1;
   data.last = t;
 }
-function renderStats(){
-  document.getElementById("streak").textContent = data.streak;
-  document.getElementById("xp").textContent = data.xp;
-}
-
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -490,7 +479,43 @@ function pickVoice(){
   esVoice = vs.find(v=>/^es[-_]ES/i.test(v.lang)) || vs.find(v=>/^es[-_]MX/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
 }
 if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
-  /* audios grabados (ElevenLabs, voz del Profe Fonseca): texto -> archivo en audio/ */ const AUDIO_TS = {"tengo dos hermanos un hermano y una hermana":"22T20_12_48","la madre":"21T23_37_28","el padre":"21T23_40_22","la hermana":"21T23_40_50","el hermano":"21T23_41_01","la abuela":"21T23_41_24","el abuelo":"21T23_41_35","la tía":"21T23_41_46","el tío":"21T23_41_57","la prima":"21T23_42_25","el primo":"21T23_42_36","el bisabuelo":"21T23_42_47","la bisabuela":"21T23_42_58","el sobrino":"21T23_43_09","la sobrina":"21T23_43_20","los padres":"22T16_02_03","las madres":"21T23_44_27","los abuelos":"21T23_46_06","las abuelas":"21T23_46_17","los tíos":"21T23_46_28","las hermanas":"21T23_46_39","los primos":"21T23_46_50","mi tía":"21T23_47_24","mi prima":"21T23_47_33","mi abuela":"21T23_47_41","mi hermana":"21T23_47_49","mi tío":"21T23_47_57","mi primo":"21T23_48_08","mi abuelo":"21T23_48_19","mi hermano":"21T23_48_30","mis padres":"21T23_49_05","mis primos":"21T23_49_18","hermana":"21T23_49_31","hermano":"21T23_49_44","hermanas":"21T23_49_57","madre":"21T23_50_10","abuelo":"21T23_50_23","abuela":"21T23_50_36","abuelos":"21T23_51_11","padre":"21T23_51_24","padres":"21T23_51_37","madres":"21T23_51_50","hermanos":"21T23_52_03","tíos":"21T23_52_16","tías":"21T23_52_29","primos":"21T23_52_42","tío":"21T23_53_17","primo":"21T23_53_27","bisabuela":"21T23_53_37","tía":"21T23_53_48","sobrina":"21T23_53_58","prima":"21T23_54_08","sobrino":"21T23_54_18","rosa":"21T23_54_28","es":"21T23_55_05","mi":"21T23_55_16","diego":"21T23_55_27","carmen":"21T23_55_38","la":"21T23_55_50","hija":"21T23_56_01","de":"21T23_56_12","el hermano la hermana":"21T23_56_23","el abuelo y la abuela":"21T23_56_52","mi padre y mi madre son mis padres":"21T23_57_03","mi tío y mi tía son mis tíos":"21T23_57_15","el padre de mi padre es mi abuelo":"21T23_57_27","los padres de mi madre son mis abuelos":"21T23_57_38","la madre de mi abuela es mi bisabuela":"21T23_58_07","rosa es mi abuela":"21T23_58_18","diego es mi primo":"21T23_58_32","carmen es mi tía":"21T23_58_46","la hija de mi hermana es mi sobrina":"21T23_59_00","cómo se dice mother en español":"21T23_59_35","cómo se dice father en español":"21T23_59_49","qué significa la abuela":"22T00_00_03","qué significa el tío":"22T00_00_17","cuál es el femenino de el tío":"22T00_00_31","cómo se dice parents en español":"22T00_00_45","cómo se dice grandparents en español":"22T00_01_15","quién es la hermana de mi madre":"22T00_01_29","quién es el hermano de mi padre":"22T00_01_43","cómo se dice great-grandmother en español":"22T00_01_57","qué significa la sobrina":"22T00_02_11"}; const akey = s => String(s).toLowerCase().replace(/[¿?¡!.,\u201C\u201D\u0022\u2192]/g, " ").replace(/\s+/g, " ").trim(); const clip = new Audio(); clip.preload = "auto"; const clipSrc = ts => "audio/ElevenLabs_2026-12-" + ts + "_FF_ivc_s50_sim75_v4.mp3"; const speakTTS = speak; speak = function(text, rate){ const ts = AUDIO_TS[akey(text)]; if(!ts) return speakTTS(text, rate); try{ if(synth && (synth.speaking || synth.pending)) synth.cancel(); clip.pause(); clip.muted = false; clip.src = clipSrc(ts); clip.playbackRate = (rate && rate < 0.8) ? 0.75 : 1; const p = clip.play(); if(p && p.catch) p.catch(() => speakTTS(text, rate)); }catch(e){ speakTTS(text, rate); } }; document.addEventListener("touchend", function(){ try{ if(!clip.paused) return; clip.muted = true; clip.src = clipSrc("21T23_55_16"); const p = clip.play(); const done = () => { if(clip.muted){ clip.pause(); clip.muted = false; } }; if(p && p.then) p.then(done, done); else done(); }catch(e){} }, {once:true});
+  /* audios grabados (ElevenLabs, voz del Profe Fonseca): texto -> archivo en audio/ */ const AUDIO_TS = {"tengo dos hermanos un hermano y una hermana":"22T20_12_48","la madre":"21T23_37_28","el padre":"21T23_40_22","la hermana":"21T23_40_50","el hermano":"21T23_41_01","la abuela":"21T23_41_24","el abuelo":"21T23_41_35","la tía":"21T23_41_46","el tío":"21T23_41_57","la prima":"21T23_42_25","el primo":"21T23_42_36","el bisabuelo":"21T23_42_47","la bisabuela":"21T23_42_58","el sobrino":"21T23_43_09","la sobrina":"21T23_43_20","los padres":"22T16_02_03","las madres":"21T23_44_27","los abuelos":"21T23_46_06","las abuelas":"21T23_46_17","los tíos":"21T23_46_28","las hermanas":"21T23_46_39","los primos":"21T23_46_50","mi tía":"21T23_47_24","mi prima":"21T23_47_33","mi abuela":"21T23_47_41","mi hermana":"21T23_47_49","mi tío":"21T23_47_57","mi primo":"21T23_48_08","mi abuelo":"21T23_48_19","mi hermano":"21T23_48_30","mis padres":"21T23_49_05","mis primos":"21T23_49_18","hermana":"21T23_49_31","hermano":"21T23_49_44","hermanas":"21T23_49_57","madre":"21T23_50_10","abuelo":"21T23_50_23","abuela":"21T23_50_36","abuelos":"21T23_51_11","padre":"21T23_51_24","padres":"21T23_51_37","madres":"21T23_51_50","hermanos":"21T23_52_03","tíos":"21T23_52_16","tías":"21T23_52_29","primos":"21T23_52_42","tío":"21T23_53_17","primo":"21T23_53_27","bisabuela":"21T23_53_37","tía":"21T23_53_48","sobrina":"21T23_53_58","prima":"21T23_54_08","sobrino":"21T23_54_18","rosa":"21T23_54_28","es":"21T23_55_05","mi":"21T23_55_16","diego":"21T23_55_27","carmen":"21T23_55_38","la":"21T23_55_50","hija":"21T23_56_01","de":"21T23_56_12","el hermano la hermana":"21T23_56_23","el abuelo y la abuela":"21T23_56_52","mi padre y mi madre son mis padres":"21T23_57_03","mi tío y mi tía son mis tíos":"21T23_57_15","el padre de mi padre es mi abuelo":"21T23_57_27","los padres de mi madre son mis abuelos":"21T23_57_38","la madre de mi abuela es mi bisabuela":"21T23_58_07","rosa es mi abuela":"21T23_58_18","diego es mi primo":"21T23_58_32","carmen es mi tía":"21T23_58_46","la hija de mi hermana es mi sobrina":"21T23_59_00","cómo se dice mother en español":"21T23_59_35","cómo se dice father en español":"21T23_59_49","qué significa la abuela":"22T00_00_03","qué significa el tío":"22T00_00_17","cuál es el femenino de el tío":"22T00_00_31","cómo se dice parents en español":"22T00_00_45","cómo se dice grandparents en español":"22T00_01_15","quién es la hermana de mi madre":"22T00_01_29","quién es el hermano de mi padre":"22T00_01_43","cómo se dice great-grandmother en español":"22T00_01_57","qué significa la sobrina":"22T00_02_11"};   const akey = s => String(s).toLowerCase().replace(/[¿?¡!.,\u201C\u201D\u0022\u2192]/g, " ").replace(/\s+/g, " ").trim(); const clip = new Audio(); clip.preload = "auto"; const clipSrc = ts => "audio/ElevenLabs_2026-12-" + ts + "_FF_ivc_s50_sim75_v4.mp3"; const speakTTS = speak; speak = function(text, rate){ const key = akey(text), file = AUDIO_FILE[key], ts = AUDIO_TS[key]; if(!file && !ts) return speakTTS(text, rate); try{ if(synth && (synth.speaking || synth.pending)) synth.cancel(); clip.pause(); clip.muted = false; clip.src = file ? "audio/" + file : clipSrc(ts); clip.playbackRate = (rate && rate < 0.8) ? 0.75 : 1; const p = clip.play(); if(p && p.catch) p.catch(() => speakTTS(text, rate)); }catch(e){ speakTTS(text, rate); } }; document.addEventListener("touchend", function(){ try{ if(!clip.paused) return; clip.muted = true; clip.src = clipSrc("21T23_55_16"); const p = clip.play(); const done = () => { if(clip.muted){ clip.pause(); clip.muted = false; } }; if(p && p.then) p.then(done, done); else done(); }catch(e){} }, {once:true});
+Object.assign(AUDIO_TS, {
+  "yo tengo":"23T02_02_27",
+  "hermanas":"23T02_20_15",
+  "mi":"23T02_22_10",
+  "tú tienes":"23T02_02_41",
+  "él tiene":"23T02_02_56",
+  "ella tiene":"23T02_03_09",
+  "yo tengo dos hermanas y un hermano":"23T02_05_01",
+  "mi madre tiene una hermana":"23T02_05_19",
+  "mi tía tiene un perro":"23T02_05_33",
+  "mi padre no tiene hermanos":"23T02_05_45",
+  "tú tienes hermanos":"23T02_05_58",
+  "yo tengo un perro":"23T02_06_13",
+  "ella tiene un hermano":"23T02_06_26",
+  "él tiene una hermana":"23T02_06_38",
+  "mi hermano tiene un perro":"23T02_07_01",
+  "mi tía no tiene hermanos":"23T02_07_13"
+});
+const AUDIO_FILE = {
+  "yo":"Yo.mp3",
+  "tengo":"tengo.mp3",
+  "dos":"dos.mp3",
+  "y":"y.mp3",
+  "un":"un.mp3",
+  "tiene":"tiene.mp3",
+  "una":"una.mp3",
+  "él":"l.mp3",
+  "ella":"ella.mp3",
+  "tú":"T.mp3",
+  "tienes":"tienes.mp3",
+  "no":"no.mp3",
+  "perro":"perro.mp3",
+  "gato":"gato.mp3",
+  "mi":"mi.mp3",
+  "hermanas":"hermanas.mp3"
+};
 let lastU = null; function speak(text, rate){ if(!synth) return; try{ if(!esVoice) pickVoice(); const go = () => { const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : "es-ES"; if(esVoice) u.voice = esVoice; u.rate = rate || 0.9; u.volume = 1; lastU = u; try{ synth.resume(); }catch(e){} synth.speak(u); }; if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(go, 120); } else { go(); } }catch(e){} } let audioReady = false; function unlockAudio(){ if(audioReady || !synth) return; audioReady = true; try{ const w = new SpeechSynthesisUtterance(" "); w.volume = 0; synth.speak(w); }catch(e){} } document.addEventListener("touchend", unlockAudio, {once:true}); document.addEventListener("click", unlockAudio, {once:true});function spkBtn(text, cls, rate){
   const b = document.createElement("button");
   b.className = "spk " + (cls||""); b.type = "button";
@@ -505,7 +530,6 @@ const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 /* ---------- inicio ---------- */
 function renderHome(){
-  renderStats();
   $("#whoHome").textContent = data.name;
   $("#sumBtn").style.display = Object.keys(data.done).length ? "" : "none";
   const path = $("#path"); path.innerHTML = "";
@@ -539,8 +563,8 @@ function renderIntro(intro){
   resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
   $("#questionCount").textContent = "";
   const t = $("#task");
-  t.innerHTML = (intro.words ? `<h2 class="prompt">${intro.html.replace(/<\/?p>/g, "")}</h2>` : `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>`) + `
-    ${intro.words ? "" : `<div class="passage intro"><div>${intro.html}</div></div>`}
+  t.innerHTML = `<h2 class="prompt">${intro.title}</h2>` + `
+    <div class="passage intro"><div>${intro.html}</div></div>
     <div class="words" id="introWords"></div>
     <button class="btn" id="goStart">Empezar</button>`;
   const w = $("#introWords");
@@ -584,7 +608,7 @@ function renderItem(){
     if(reviewing){ k.innerHTML = `<span class="review">Repaso ${idx+1} de ${queue.length}</span>` + k.textContent; }
     else k.textContent = `${idx+1}. ${k.textContent}`;
   } simplify(it, t);
-} /* instrucciones cortas estilo Duolingo: un título y, si hace falta, una burbuja con la palabra o frase */ function simplify(it, t){ const k = t.querySelector(".kicker"), h = t.querySelector(".prompt"), q = it.q || ""; let title = null, bub = null, es = false, m; if((it.type === "choice" || it.type === "write") && (m = /^¿Quién es (.+?)\?\s*(?:Escribe la palabra\.?)?$/.exec(q))){ title = "¿Quién es?"; bub = m[1]; es = true; } else if(it.type === "choice"){ if((m = /^¿Cómo se dice “(.+)” en español\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; } else if((m = /^¿Qué significa “(.+)”\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; es = true; } else if((m = /^¿Cuál es el femenino de “(.+)”\?$/.exec(q))){ title = "Identifica la palabra femenina"; bub = m[1]; es = true; } else { title = "Answer the question"; bub = q; es = true; } } else if(it.type === "write"){ if((m = /^Escribe en español: (.+)$/.exec(q))){ title = "Escribe la palabra en español"; bub = m[1]; } else { title = "Type the answer"; bub = q.replace(/\s*Escribe la palabra\.?$/, ""); es = true; } } else if(it.type === "order"){ title = "Escribe la palabra en español"; bub = it.en; } else if(it.type === "fill"){ title = "Completa la frase"; } else if(it.type === "match"){ title = "Relaciona las palabras"; } else if(it.type === "listen"){ title = "¿Qué escuchas?"; } else if(it.type === "dictation"){ title = "¿Qué escuchas? Escribe"; } else if(it.type === "read"){ title = "Read and answer"; } else if(it.type === "tree"){ const tq = h ? h.textContent.trim() : q; const tm = /^Identifica a (.+?)\.?$/.exec(tq); title = "¿Quién es?"; bub = tm ? tm[1] : tq; } if(k){ const badge = k.querySelector(".review"); if(badge){ k.textContent = ""; k.appendChild(badge); } else k.remove(); } t.querySelectorAll(".listen-hint").forEach(x => x.remove()); if(!title) return; if(bub !== null && h){ h.textContent = title; const d = document.createElement("div"); d.className = "passage"; d.style.alignItems = "center"; if(es || it.image) d.appendChild(spkBtn(bub)); const s = document.createElement("span"); s.textContent = bub; d.appendChild(s); if(it.image){ const row = document.createElement("div"); row.className = "duo-prompt-row"; const img = document.createElement("img"); img.src = it.image; img.alt = bub; img.className = "question-image"; row.append(img, d); h.after(row); } else { d.style.display = "inline-flex"; h.after(d); } } else { const n = document.createElement("h2"); n.className = "prompt"; n.textContent = title; t.insertBefore(n, (k && k.isConnected) ? k.nextSibling : t.firstChild); if(it.type === "fill" && h){ h.style.fontSize = "1.25rem"; h.style.fontWeight = "700"; } } }
+} /* instrucciones cortas estilo Duolingo: un título y, si hace falta, una burbuja con la palabra o frase */ function simplify(it, t){ const k = t.querySelector(".kicker"), h = t.querySelector(".prompt"), q = it.q || ""; let title = null, bub = null, es = false, m; if(it.type === "choice"){ if((m = /^¿Cómo se dice “(.+)” en español\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; } else if((m = /^¿Qué significa “(.+)”\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; es = true; } else if((m = /^¿Cuál es el femenino de “(.+)”\?$/.exec(q))){ title = "Identifica la palabra femenina"; bub = m[1]; es = true; } else { title = "Responde la pregunta"; bub = q; es = true; } } else if(it.type === "write"){ if((m = /^Escribe en español: (.+)$/.exec(q))){ title = "Escribe la palabra en español"; bub = m[1]; } else if((m = /^Escribe la frase en español: (.+)$/.exec(q))){ title = "Escribe la frase en español"; bub = m[1]; } else { title = "Escribe la respuesta"; bub = q.replace(/\s*Escribe la palabra\.?$/, ""); es = true; } } else if(it.type === "order"){ title = "Arma la frase"; bub = it.en; } else if(it.type === "fill"){ title = "Completa la frase"; } else if(it.type === "match"){ title = "Relaciona las palabras"; } else if(it.type === "listen"){ title = "¿Qué escuchas?"; } else if(it.type === "dictation"){ title = "¿Qué escuchas? Escribe"; } else if(it.type === "read"){ title = "Read and answer"; } else if(it.type === "tree"){ const tq = h ? h.textContent.trim() : q; const tm = /^(?:Identifica a (.+?)\.?|¿Quién es (.+?)\?)$/.exec(tq); title = "¿Quién es?"; bub = tm ? (tm[1] || tm[2]) : tq; } if(k){ const badge = k.querySelector(".review"); if(badge){ k.textContent = ""; k.appendChild(badge); } else k.remove(); } t.querySelectorAll(".listen-hint").forEach(x => x.remove()); if(!title) return; if(bub !== null && h){ h.textContent = title; const d = document.createElement("div"); d.className = "passage"; d.style.alignItems = "center"; if(es || it.image) d.appendChild(spkBtn(bub)); const s = document.createElement("span"); s.textContent = bub; d.appendChild(s); if(it.image){ const row = document.createElement("div"); row.className = "duo-prompt-row"; const img = document.createElement("img"); img.src = it.image; img.alt = bub; img.className = "question-image"; row.append(img, d); h.after(row); } else { d.style.display = "inline-flex"; h.after(d); } } else { const n = document.createElement("h2"); n.className = "prompt"; n.textContent = title; t.insertBefore(n, (k && k.isConnected) ? k.nextSibling : t.firstChild); if(it.type === "fill" && h){ h.style.fontSize = "1.25rem"; h.style.fontWeight = "700"; } } }
 
 function renderTree(it, t){
   t.innerHTML = `<p class="kicker">Mira el árbol genealógico</p><h2 class="prompt">${it.q}</h2>`;
