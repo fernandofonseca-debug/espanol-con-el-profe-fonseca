@@ -333,10 +333,7 @@ const SECTIONS = [
       <p>Add <b>-s</b> for more than one. The masculine plural can include women:<br><b>los padres</b> = parents · <b>los abuelos</b> = grandparents · <b>los tíos</b> = aunt and uncle</p>` } },
   { title:"Escribir el vocabulario", emoji:"✏️",  sub:"escribe de memoria y dictados" },
   { title:"¿Quién es quién?",        emoji:"🌳",  sub:"relaciones: el padre de mi padre…" },
-  { title:"Escribir frases", emoji:"✏️", sub:"frases con bisabuelos, sobrinos y sobrinas",
-    intro:{ title:"Cuatro palabras más", html:`
-      <p><b>Bisabuelos</b> are the parents of your grandparents. <b>Sobrinos</b> are the children of your brother or sister. Tap to hear them.</p>`,
-      words:[["el bisabuelo","great-grandfather","👴"],["la bisabuela","great-grandmother","👵"],["el sobrino","nephew","👦"],["la sobrina","niece","👧"]] } }
+  { title:"Escribir frases", emoji:"✏️", sub:"Contenido por añadir" }
 ];
 const ITEMS = [
   /* Sección 1 · Vocabulario básico (1–10): solo reconocer */
@@ -424,27 +421,6 @@ const ITEMS = [
   { type:"write", q:"¿Quién es la madre de mi padre? Escribe la palabra.", answer:"mi abuela", accept:["abuela","la abuela"],
     note:"Your father’s mother is your abuela (grandmother)." },
 
-  /* Sección 5 · Armar frases y escribir (41–50) */
-  { type:"order", en:"My great-grandfather is the father of my grandfather.",
-    answer:"Mi bisabuelo es el padre de mi abuelo", extra:["bisabuela","madre"] },
-  { type:"order", en:"My great-grandmother is very nice.",
-    answer:"Mi bisabuela es muy simpática", extra:["bisabuelo","simpático"] },
-  { type:"order", en:"My nephew is the son of my sister.",
-    answer:"Mi sobrino es el hijo de mi hermana", extra:["sobrina","hermano"] },
-  { type:"order", en:"My niece is the daughter of my brother.",
-    answer:"Mi sobrina es la hija de mi hermano", extra:["sobrino","hermana"] },
-  { type:"order", en:"My great-grandparents are the parents of my grandmother.",
-    answer:"Mis bisabuelos son los padres de mi abuela", extra:["bisabuelas","madre"] },
-  { type:"write", q:"Escribe en español: nephew", answer:"sobrino", accept:["el sobrino","mi sobrino"],
-    note:"Nephew = sobrino. Niece = sobrina." },
-  { type:"write", q:"Escribe en español: niece", answer:"sobrina", accept:["la sobrina","mi sobrina"],
-    note:"Niece = sobrina. Nephew = sobrino." },
-  { type:"write", q:"Escribe en español: great-grandfather", answer:"bisabuelo", accept:["el bisabuelo","mi bisabuelo"],
-    note:"Great-grandfather = bisabuelo." },
-  { type:"write", q:"Escribe en español: great-grandmother", answer:"bisabuela", accept:["la bisabuela","mi bisabuela"],
-    note:"Great-grandmother = bisabuela." },
-  { type:"write", q:"Escribe en español: my cousins", answer:"mis primos", accept:["primos","los primos","mis primas"],
-    note:"My cousins = mis primos. Mis because primos is plural." }
 ];
 const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
 const XP_PER_ITEM = 10;
