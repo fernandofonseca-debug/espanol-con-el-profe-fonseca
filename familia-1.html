@@ -334,7 +334,7 @@ const SECTIONS = [
   { title:"Escribir el vocabulario", emoji:"✏️",  sub:"escribe de memoria y dictados" },
   { title:"¿Quién es quién?",        emoji:"🌳",  sub:"relaciones: el padre de mi padre…" },
   { title:"Escribir frases", emoji:"✏️", sub:"tener: yo tengo, tú tienes, él tiene, ella tiene",
-    intro:{ title:"El verbo tener", html:"<p>El verbo tener significa <b>to have</b>: posesión o una relación familiar.</p>",
+    intro:{ title:"Lee la información", html:"<p>The verb tener means “to have” and is used for possession or family relationships. Tap each form below to match it with its meaning before you start.</p>",
       words:[["yo tengo","I have","🙂"],["tú tienes","you have","🧒"],["él tiene","he has","👦"],["ella tiene","she has","👧"]] } }
 ];
 const ITEMS = [
@@ -578,8 +578,8 @@ function renderIntro(intro){
   resetFooter(); $("#foot").style.display = "none"; $("#prog").style.width = "0%";
   $("#questionCount").textContent = "";
   const t = $("#task");
-  t.innerHTML = (intro.words ? `<h2 class="prompt">${intro.html.replace(/<\/?p>/g, "")}</h2>` : `<p class="kicker">Antes de empezar</p><h2 class="prompt">${intro.title}</h2>`) + `
-    ${intro.words ? "" : `<div class="passage intro"><div>${intro.html}</div></div>`}
+  t.innerHTML = `<p class="kicker">${intro.title}</p>` + `
+    <div class="passage intro"><div>${intro.html}</div></div>
     <div class="words" id="introWords"></div>
     <button class="btn" id="goStart">Empezar</button>`;
   const w = $("#introWords");
