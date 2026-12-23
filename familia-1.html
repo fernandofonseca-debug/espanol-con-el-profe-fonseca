@@ -424,28 +424,26 @@ const ITEMS = [
     note:"Your father’s mother is your abuela (grandmother)." },
 
   /* Sección 5 · Escribir frases (41–50) */
-  { type:"write", q:"Escribe la frase en español: I have 2 sisters and one brother.", answer:"Tengo dos hermanas y un hermano.",
-    accept:["Tengo dos hermanas y un hermano"], note:"Tengo = I have. Use dos hermanas y un hermano." },
-  { type:"write", q:"Escribe la frase en español: My mother has a sister.", answer:"Mi madre tiene una hermana.",
-    accept:["Mi madre tiene una hermana"], note:"Tiene = has: Mi madre tiene una hermana." },
-  { type:"write", q:"Escribe la frase en español: My aunt has a dog.", answer:"Mi tía tiene un perro.",
-    accept:["Mi tía tiene un perro"], note:"My aunt = Mi tía. A dog = un perro." },
-  { type:"write", q:"Escribe la frase en español: My father does not have siblings.", answer:"Mi padre no tiene hermanos.",
-    accept:["Mi padre no tiene hermanos"], note:"No tiene = does not have. Hermanos can mean siblings in general." },
-  { type:"write", q:"Escribe la frase en español: Do you have siblings?", answer:"¿Tienes hermanos?",
-    accept:["Tienes hermanos","¿Tienes hermanos?"], note:"Tú tienes = you have. Ask: ¿Tienes hermanos?" },
-
-  /* Propuesta para completar el bloque */
-  { type:"write", q:"Escribe la frase en español: I have a dog.", answer:"Tengo un perro.",
-    accept:["Tengo un perro"], note:"I have = Tengo. A dog = un perro." },
-  { type:"write", q:"Escribe la frase en español: She has a brother.", answer:"Ella tiene un hermano.",
-    accept:["Ella tiene un hermano"], note:"She = Ella. Has = tiene." },
-  { type:"write", q:"Escribe la frase en español: He has a sister.", answer:"Él tiene una hermana.",
-    accept:["Él tiene una hermana","El tiene una hermana"], note:"He = Él. Has = tiene." },
-  { type:"write", q:"Escribe la frase en español: My brother has a dog.", answer:"Mi hermano tiene un perro.",
-    accept:["Mi hermano tiene un perro"], note:"My brother = Mi hermano. He has = tiene." },
-  { type:"write", q:"Escribe la frase en español: My aunt does not have siblings.", answer:"Mi tía no tiene hermanos.",
-    accept:["Mi tía no tiene hermanos"], note:"My aunt = Mi tía. No tiene = does not have." }
+  { type:"order", en:"I have 2 sisters and one brother.", answer:"Tengo dos hermanas y un hermano",
+    extra:["Tenemos","tres","primos"], note:"Tengo = I have. Use dos hermanas y un hermano." },
+  { type:"order", en:"My mother has a sister.", answer:"Mi madre tiene una hermana",
+    extra:["tengo","hermano"], note:"Tiene = has: Mi madre tiene una hermana." },
+  { type:"order", en:"My aunt has a dog.", answer:"Mi tía tiene un perro",
+    extra:["tengo","gato"], note:"My aunt = Mi tía. A dog = un perro." },
+  { type:"order", en:"My father does not have siblings.", answer:"Mi padre no tiene hermanos",
+    extra:["sí","tienen"], note:"No tiene = does not have. Hermanos can mean siblings." },
+  { type:"order", en:"Do you have siblings?", answer:"¿Tienes hermanos?",
+    extra:["Tengo","hermana"], note:"Tú tienes = you have. Ask: ¿Tienes hermanos?" },
+  { type:"order", en:"I have a dog.", answer:"Tengo un perro",
+    extra:["gato","tiene"], note:"I have = Tengo. A dog = un perro." },
+  { type:"order", en:"She has a brother.", answer:"Ella tiene un hermano",
+    extra:["él","hermana"], note:"She = Ella. Has = tiene." },
+  { type:"order", en:"He has a sister.", answer:"Él tiene una hermana",
+    extra:["ella","hermano"], note:"He = Él. Has = tiene." },
+  { type:"order", en:"My brother has a dog.", answer:"Mi hermano tiene un perro",
+    extra:["mi hermana","gato"], note:"My brother = Mi hermano. He has = tiene." },
+  { type:"order", en:"My aunt does not have siblings.", answer:"Mi tía no tiene hermanos",
+    extra:["sí","primos"], note:"My aunt = Mi tía. No tiene = does not have." }
 ];
 const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
 const XP_PER_ITEM = 10;
@@ -590,7 +588,7 @@ function renderItem(){
     if(reviewing){ k.innerHTML = `<span class="review">Repaso ${idx+1} de ${queue.length}</span>` + k.textContent; }
     else k.textContent = `${idx+1}. ${k.textContent}`;
   } simplify(it, t);
-} /* instrucciones cortas estilo Duolingo: un título y, si hace falta, una burbuja con la palabra o frase */ function simplify(it, t){ const k = t.querySelector(".kicker"), h = t.querySelector(".prompt"), q = it.q || ""; let title = null, bub = null, es = false, m; if(it.type === "choice"){ if((m = /^¿Cómo se dice “(.+)” en español\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; } else if((m = /^¿Qué significa “(.+)”\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; es = true; } else if((m = /^¿Cuál es el femenino de “(.+)”\?$/.exec(q))){ title = "Identifica la palabra femenina"; bub = m[1]; es = true; } else { title = "Responde la pregunta"; bub = q; es = true; } } else if(it.type === "write"){ if((m = /^Escribe en español: (.+)$/.exec(q))){ title = "Escribe la palabra en español"; bub = m[1]; } else if((m = /^Escribe la frase en español: (.+)$/.exec(q))){ title = "Escribe la frase en español"; bub = m[1]; } else { title = "Escribe la respuesta"; bub = q.replace(/\s*Escribe la palabra\.?$/, ""); es = true; } } else if(it.type === "order"){ title = "Escribe la palabra en español"; bub = it.en; } else if(it.type === "fill"){ title = "Completa la frase"; } else if(it.type === "match"){ title = "Relaciona las palabras"; } else if(it.type === "listen"){ title = "¿Qué escuchas?"; } else if(it.type === "dictation"){ title = "¿Qué escuchas? Escribe"; } else if(it.type === "read"){ title = "Read and answer"; } else if(it.type === "tree"){ const tq = h ? h.textContent.trim() : q; const tm = /^Identifica a (.+?)\.?$/.exec(tq); title = "¿Quién es?"; bub = tm ? tm[1] : tq; } if(k){ const badge = k.querySelector(".review"); if(badge){ k.textContent = ""; k.appendChild(badge); } else k.remove(); } t.querySelectorAll(".listen-hint").forEach(x => x.remove()); if(!title) return; if(bub !== null && h){ h.textContent = title; const d = document.createElement("div"); d.className = "passage"; d.style.alignItems = "center"; if(es || it.image) d.appendChild(spkBtn(bub)); const s = document.createElement("span"); s.textContent = bub; d.appendChild(s); if(it.image){ const row = document.createElement("div"); row.className = "duo-prompt-row"; const img = document.createElement("img"); img.src = it.image; img.alt = bub; img.className = "question-image"; row.append(img, d); h.after(row); } else { d.style.display = "inline-flex"; h.after(d); } } else { const n = document.createElement("h2"); n.className = "prompt"; n.textContent = title; t.insertBefore(n, (k && k.isConnected) ? k.nextSibling : t.firstChild); if(it.type === "fill" && h){ h.style.fontSize = "1.25rem"; h.style.fontWeight = "700"; } } }
+} /* instrucciones cortas estilo Duolingo: un título y, si hace falta, una burbuja con la palabra o frase */ function simplify(it, t){ const k = t.querySelector(".kicker"), h = t.querySelector(".prompt"), q = it.q || ""; let title = null, bub = null, es = false, m; if(it.type === "choice"){ if((m = /^¿Cómo se dice “(.+)” en español\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; } else if((m = /^¿Qué significa “(.+)”\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; es = true; } else if((m = /^¿Cuál es el femenino de “(.+)”\?$/.exec(q))){ title = "Identifica la palabra femenina"; bub = m[1]; es = true; } else { title = "Responde la pregunta"; bub = q; es = true; } } else if(it.type === "write"){ if((m = /^Escribe en español: (.+)$/.exec(q))){ title = "Escribe la palabra en español"; bub = m[1]; } else if((m = /^Escribe la frase en español: (.+)$/.exec(q))){ title = "Escribe la frase en español"; bub = m[1]; } else { title = "Escribe la respuesta"; bub = q.replace(/\s*Escribe la palabra\.?$/, ""); es = true; } } else if(it.type === "order"){ title = "Arma la frase"; bub = it.en; } else if(it.type === "fill"){ title = "Completa la frase"; } else if(it.type === "match"){ title = "Relaciona las palabras"; } else if(it.type === "listen"){ title = "¿Qué escuchas?"; } else if(it.type === "dictation"){ title = "¿Qué escuchas? Escribe"; } else if(it.type === "read"){ title = "Read and answer"; } else if(it.type === "tree"){ const tq = h ? h.textContent.trim() : q; const tm = /^Identifica a (.+?)\.?$/.exec(tq); title = "¿Quién es?"; bub = tm ? tm[1] : tq; } if(k){ const badge = k.querySelector(".review"); if(badge){ k.textContent = ""; k.appendChild(badge); } else k.remove(); } t.querySelectorAll(".listen-hint").forEach(x => x.remove()); if(!title) return; if(bub !== null && h){ h.textContent = title; const d = document.createElement("div"); d.className = "passage"; d.style.alignItems = "center"; if(es || it.image) d.appendChild(spkBtn(bub)); const s = document.createElement("span"); s.textContent = bub; d.appendChild(s); if(it.image){ const row = document.createElement("div"); row.className = "duo-prompt-row"; const img = document.createElement("img"); img.src = it.image; img.alt = bub; img.className = "question-image"; row.append(img, d); h.after(row); } else { d.style.display = "inline-flex"; h.after(d); } } else { const n = document.createElement("h2"); n.className = "prompt"; n.textContent = title; t.insertBefore(n, (k && k.isConnected) ? k.nextSibling : t.firstChild); if(it.type === "fill" && h){ h.style.fontSize = "1.25rem"; h.style.fontWeight = "700"; } } }
 
 function renderTree(it, t){
   t.innerHTML = `<p class="kicker">Mira el árbol genealógico</p><h2 class="prompt">${it.q}</h2>`;
