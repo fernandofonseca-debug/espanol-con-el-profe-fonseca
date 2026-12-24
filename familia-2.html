@@ -77,6 +77,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 .kicker{color:var(--muted);font-weight:700;font-size:.95rem;margin:0 0 .4rem}
 .prompt{font-size:1.75rem;font-weight:900;margin:0 0 1.5rem;line-height:1.2} @media(max-width:520px){.prompt{font-size:1.45rem}}
 .prompt .blank{display:inline-block;min-width:4ch;border-bottom:3px solid var(--cobalt);margin:0 .15em;vertical-align:bottom;text-align:center;color:var(--cobalt)}
+.vocab-hint{position:relative;display:inline;padding:0;border-bottom:2px dotted var(--cobalt);font:inherit;line-height:inherit;cursor:help}
+.vocab-hint .translation{display:none;position:absolute;bottom:calc(100% + .5rem);left:50%;transform:translateX(-50%);z-index:2;padding:.4rem .7rem;border:2px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);font-size:1rem;font-weight:700;white-space:nowrap;pointer-events:none}
+.vocab-hint:hover .translation,.vocab-hint:focus-visible .translation,.vocab-hint[aria-expanded="true"] .translation{display:block}
 .opts{display:grid;gap:.75rem}
 .opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.95rem 1.1rem;text-align:left;font-weight:700;font-size:1.1rem;box-shadow:var(--shadow);transition:transform .08s}
 .opt:hover{border-color:var(--cobalt)}
@@ -267,7 +270,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="familia-2-data.js"></script>
+<script src="familia-2-data.js?v=2"></script>
 <script>
 /* El contenido editable de la actividad está en familia-2-data.js. */
 const PASS_MARK = 70;
@@ -598,6 +601,22 @@ function renderChoice(it, t, kicker, pre){
 
 function renderFill(it, t){
   t.innerHTML = `<p class="kicker">Completa la frase</p><h2 class="prompt">${it.before} <span class="blank" id="blank">&nbsp;</span>${it.after}</h2><div class="opts"></div>`;
+  if(it.hint){
+    const position = it.before.indexOf(it.hint.word);
+    if(position < 0) throw new Error("La palabra de ayuda no aparece en la frase.");
+    const hint = document.createElement("button"), translation = document.createElement("span");
+    hint.type = "button"; hint.className = "vocab-hint"; hint.textContent = it.hint.word;
+    hint.setAttribute("aria-label", it.hint.word); hint.setAttribute("aria-expanded", "false"); hint.setAttribute("aria-describedby", "vocabTranslation");
+    translation.id = "vocabTranslation"; translation.className = "translation"; translation.lang = "en";
+    translation.setAttribute("role", "tooltip"); translation.textContent = it.hint.translation;
+    hint.appendChild(translation);
+    hint.onclick = ()=>hint.setAttribute("aria-expanded", hint.getAttribute("aria-expanded") === "true" ? "false" : "true");
+    hint.onblur = ()=>hint.setAttribute("aria-expanded", "false");
+    t.querySelector(".prompt").firstChild.replaceWith(
+      document.createTextNode(it.before.slice(0, position)), hint,
+      document.createTextNode(it.before.slice(position + it.hint.word.length) + " ")
+    );
+  }
   if(it.audio){
     const audio = document.createElement("div");
     audio.style.cssText = "text-align:center;margin:-.75rem 0 1.25rem";
@@ -675,7 +694,7 @@ function playFx(ok){ try{ const AC = window.AudioContext || window.webkitAudioCo
 function check(){
   const r = state.grade();
   const f = $("#foot"), fb = $("#fb"), c = $("#check");
-  document.querySelectorAll("#task button").forEach(b=>b.disabled = true);
+  document.querySelectorAll("#task button:not(.vocab-hint)").forEach(b=>b.disabled = true);
   if(!reviewing){ if(r.ok){ correct++; } else if(r.partial){ correct += r.partial; } }
   if(!r.ok) failed.push(queue[idx]);
   if(r.say) setTimeout(()=>speak(r.say), 450);

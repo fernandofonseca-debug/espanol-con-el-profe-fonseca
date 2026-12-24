@@ -30,7 +30,7 @@ const ITEMS = [
   {type:"fill", before:"El padre de mi padre es mi", after:".", options:["primo","abuelo","hijo"], answer:"abuelo", note:"The father of your father is your grandfather."},
   {type:"fill", before:"La hermana de mi madre es mi", after:".", options:["nieta","tía","madre"], answer:"tía", note:"The sister of your mother is your aunt."},
   {type:"fill", before:"El hermano de mi padre es mi", after:".", options:["tío","abuelo","esposo"], answer:"tío", note:"The brother of your father is your uncle."},
-  {type:"fill", before:"La otra hija de mi madre es mi", after:".", options:["hermana","abuela","tía"], answer:"hermana", note:"The other daughter of your mother is your sister."},
+  {type:"fill", before:"La otra hija de mi madre es mi", after:".", hint:{word:"otra", translation:"other"}, options:["hermana","abuela","tía"], answer:"hermana", note:"The other daughter of your mother is your sister."},
   {type:"fill", before:"El hijo de mi tío es mi", after:".", options:["primo","padre","abuelo"], answer:"primo", note:"The son of your uncle is your cousin."},
   {type:"order", en:"Rosa is my grandmother.", answer:"Rosa es mi abuela", extra:["primo","madre"], note:"Rosa es mi abuela means Rosa is my grandmother."},
   {type:"order", en:"My mother is called Ana.", answer:"Mi madre se llama Ana", extra:["nieto","padre"], note:"Se llama means is called."},
