@@ -260,6 +260,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Fecha</span><span id="rDate"></span></div>
     </div>
     <button class="btn" id="again">Repetir la sección</button>
+    <button class="btn" id="nextLesson" style="display:none">Continuar a la siguiente sección</button>
     <button class="btn ghost" id="homeBtn" style="max-width:22rem">Volver al inicio</button>
   </div>
 </section>
@@ -698,9 +699,11 @@ function next(){
   const p = $("#rPass"); p.textContent = acc >= PASS_MARK ? "Aprobado" : "No aprobado"; p.className = acc >= PASS_MARK ? "pass" : "fail";
   $("#rDate").textContent = d;
   $("#again").style.display = acc >= PASS_MARK ? "none" : "";
-  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK);
+  const nextLesson = LESSONS[L.num];
+  $("#nextLesson").style.display = acc >= PASS_MARK && nextLesson ? "" : "none";
+  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK || !!nextLesson);
   const allDone = LESSONS.every(l=>(data.done[l.id]||0) >= PASS_MARK);
-  if(acc >= PASS_MARK && allDone){ renderSummary(); return; }
+  if(acc >= PASS_MARK && allDone && !nextLesson){ renderSummary(); return; }
   show("end");
 }
 
@@ -732,6 +735,7 @@ $("#sumBtn").onclick = renderSummary;
 $("#sumHome").onclick = ()=>{ renderHome(); show("home"); };
 $("#quit").onclick = ()=>{ renderHome(); show("home"); };
 $("#again").onclick = ()=>startLesson(L);
+$("#nextLesson").onclick = ()=>startLesson(LESSONS[L.num]);
 $("#homeBtn").onclick = ()=>{ renderHome(); show("home"); };
 
 /* pantalla de nombre */
