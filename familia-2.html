@@ -196,9 +196,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 <section class="screen" id="locked">
   <div class="namebox">
-    <h1>Actividad 2: ¿Quién es quién?</h1>
-    <p>Primero aprueba las cinco secciones de la actividad 1 en este navegador.</p>
-    <a class="btn" href="familia-1.html" style="text-align:center;text-decoration:none">Ir a la actividad 1</a>
+    <h1>Bloque 2: ¿Quién es quién?</h1>
+    <p>Primero aprueba las cinco secciones del bloque 1 en este navegador.</p>
+    <a class="btn" href="familia-1.html" style="text-align:center;text-decoration:none">Ir al bloque 1</a>
   </div>
 </section>
 
@@ -206,12 +206,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 <section class="screen on" id="home">
   <div class="hero">
     <h1>Aprende español<br>con el Profe Fonseca</h1>
-    <p class="topic">Tema: <b>la familia</b></p><p>Actividad 2: ¿Quién es quién?</p>
+    <p class="topic">Tema: <b>la familia</b></p>
     <p class="who">Estudiante: <b id="whoHome"></b></p>
   </div>
+  <h2>Bloque 2: ¿Quién es quién?</h2>
   <div class="path" id="path"></div>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
-  <a href="familia-1.html" class="btn ghost" style="text-align:center;text-decoration:none">Volver a la actividad 1</a>
+  <a href="familia-1.html" class="btn ghost" style="text-align:center;text-decoration:none">Volver al bloque 1</a>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
 
@@ -234,7 +235,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="end">
     <div class="big" id="sumEmoji">📋</div>
     <h2>Resumen de calificaciones</h2>
-    <p id="sumSub">La familia — Actividad 2: ¿Quién es quién?</p>
+    <p id="sumSub">La familia — Bloque 2: ¿Quién es quién?</p>
     <div class="result" aria-label="Resumen de calificaciones" style="margin-top:1rem">
       <div class="row"><span>Estudiante</span><span id="sName"></span></div>
       <div id="sRows"></div>
@@ -260,7 +261,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Fecha</span><span id="rDate"></span></div>
     </div>
     <button class="btn" id="again">Repetir la sección</button>
-    <button class="btn" id="nextLesson" style="display:none">Continuar a la siguiente sección</button>
     <button class="btn ghost" id="homeBtn" style="max-width:22rem">Volver al inicio</button>
   </div>
 </section>
@@ -699,11 +699,9 @@ function next(){
   const p = $("#rPass"); p.textContent = acc >= PASS_MARK ? "Aprobado" : "No aprobado"; p.className = acc >= PASS_MARK ? "pass" : "fail";
   $("#rDate").textContent = d;
   $("#again").style.display = acc >= PASS_MARK ? "none" : "";
-  const nextLesson = LESSONS[L.num];
-  $("#nextLesson").style.display = acc >= PASS_MARK && nextLesson ? "" : "none";
-  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK || !!nextLesson);
+  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK);
   const allDone = LESSONS.every(l=>(data.done[l.id]||0) >= PASS_MARK);
-  if(acc >= PASS_MARK && allDone && !nextLesson){ renderSummary(); return; }
+  if(acc >= PASS_MARK && allDone){ renderSummary(); return; }
   show("end");
 }
 
@@ -735,7 +733,6 @@ $("#sumBtn").onclick = renderSummary;
 $("#sumHome").onclick = ()=>{ renderHome(); show("home"); };
 $("#quit").onclick = ()=>{ renderHome(); show("home"); };
 $("#again").onclick = ()=>startLesson(L);
-$("#nextLesson").onclick = ()=>startLesson(LESSONS[L.num]);
 $("#homeBtn").onclick = ()=>{ renderHome(); show("home"); };
 
 /* pantalla de nombre */

@@ -201,7 +201,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
     <p class="topic">Tema: <b>la familia</b></p>
     <p class="who">Estudiante: <b id="whoHome"></b></p>
   </div>
+  <h2>Bloque 1: Vocabulario</h2>
   <div class="path" id="path"></div>
+  <a class="btn sumbtn" id="nextBlockHome" href="familia-2.html" style="display:none;text-align:center;text-decoration:none">Ir al bloque 2</a>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
@@ -225,7 +227,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="end">
     <div class="big" id="sumEmoji">📋</div>
     <h2>Resumen de calificaciones</h2>
-    <p id="sumSub">La familia: vocabulario</p>
+    <p id="sumSub">La familia — Bloque 1: Vocabulario</p>
     <div class="result" aria-label="Resumen de calificaciones" style="margin-top:1rem">
       <div class="row"><span>Estudiante</span><span id="sName"></span></div>
       <div id="sRows"></div>
@@ -233,6 +235,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Resultado</span><span id="sPass"></span></div>
       <div class="row"><span>Fecha</span><span id="sDate"></span></div>
     </div>
+    <a class="btn" id="nextBlockSummary" href="familia-2.html" style="display:none;max-width:22rem;text-align:center;text-decoration:none">Ir al bloque 2</a>
     <button class="btn ghost" id="sumHome" style="max-width:22rem">Volver al inicio</button>
   </div>
 </section>
@@ -251,7 +254,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Fecha</span><span id="rDate"></span></div>
     </div>
     <button class="btn" id="again">Repetir la sección</button>
-    <button class="btn" id="nextLesson" style="display:none">Continuar a la siguiente sección</button>
     <button class="btn ghost" id="homeBtn" style="max-width:22rem">Volver al inicio</button>
   </div>
 </section>
@@ -550,12 +552,7 @@ function renderHome(){
     path.appendChild(b);
   });
   const completed = LESSONS.every(l => (data.done[l.id] || 0) >= PASS_MARK);
-  const next = document.createElement(completed ? "a" : "button");
-  next.className = "lesson";
-  if(completed){ next.href = "familia-2.html"; next.style.cssText = "color:inherit;text-decoration:none"; }
-  else { next.disabled = true; next.type = "button"; }
-  next.innerHTML = `<div class="ico ${completed ? "" : "locked"}">${completed ? "🌳" : "🔒"}</div><div><h2>Actividad 2: ¿Quién es quién?</h2><p>${completed ? "Continuar con la familia" : "Aprueba las cinco secciones para abrirla"}</p></div>`;
-  path.appendChild(next);
+  $("#nextBlockHome").style.display = completed ? "block" : "none";
 }
 
 /* ---------- lección ---------- */
@@ -849,11 +846,9 @@ function next(){
   const p = $("#rPass"); p.textContent = acc >= PASS_MARK ? "Aprobado" : "No aprobado"; p.className = acc >= PASS_MARK ? "pass" : "fail";
   $("#rDate").textContent = d;
   $("#again").style.display = acc >= PASS_MARK ? "none" : "";
-  const nextLesson = LESSONS[L.num];
-  $("#nextLesson").style.display = acc >= PASS_MARK && nextLesson ? "" : "none";
-  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK || !!nextLesson);
+  $("#homeBtn").classList.toggle("ghost", acc < PASS_MARK);
   const allDone = LESSONS.every(l=>(data.done[l.id]||0) >= PASS_MARK);
-  if(acc >= PASS_MARK && allDone && !nextLesson){ renderSummary(); return; }
+  if(acc >= PASS_MARK && allDone){ renderSummary(); return; }
   show("end");
 }
 
@@ -876,7 +871,8 @@ function renderSummary(){
   $("#sAvg").textContent = n ? `${Math.round(sum/n)} %` + (complete ? "" : ` (${n} de ${LESSONS.length})`) : "—";
   const p = $("#sPass");
   if(!complete){ p.textContent = "En progreso"; p.className = "pend"; }
-  else { p.textContent = allPass ? "Actividad aprobada" : "Actividad no aprobada"; p.className = allPass ? "pass" : "fail"; }
+  else { p.textContent = allPass ? "Bloque aprobado" : "Bloque no aprobado"; p.className = allPass ? "pass" : "fail"; }
+  $("#nextBlockSummary").style.display = complete && allPass ? "block" : "none";
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
   show("summary");
@@ -885,7 +881,6 @@ $("#sumBtn").onclick = renderSummary;
 $("#sumHome").onclick = ()=>{ renderHome(); show("home"); };
 $("#quit").onclick = ()=>{ renderHome(); show("home"); };
 $("#again").onclick = ()=>startLesson(L);
-$("#nextLesson").onclick = ()=>startLesson(LESSONS[L.num]);
 $("#homeBtn").onclick = ()=>{ renderHome(); show("home"); };
 
 /* pantalla de nombre */

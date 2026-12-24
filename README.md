@@ -23,4 +23,4 @@ Los datos de ejemplo y los cambios se guardan en el almacenamiento local del nav
 
 ## La familia
 
-La actividad 2, «¿Quién es quién?», se abre al aprobar las cinco secciones de la actividad 1 en el mismo navegador. Sus cinco secciones tienen diez ejercicios cada una y conservan sus calificaciones por separado. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
+El bloque 2, «¿Quién es quién?», se abre al aprobar las cinco secciones del bloque 1 en el mismo navegador. Sus cinco secciones tienen diez ejercicios cada una y conservan sus calificaciones por separado. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
