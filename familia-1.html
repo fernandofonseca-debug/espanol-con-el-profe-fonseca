@@ -203,7 +203,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   </div>
   <div class="path" id="path"></div>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
-  <p class="hint">Tus resultados se guardan en este navegador. Puedes copiar tu resumen para enviárselo al profesor.</p>
+  <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
 
 <!-- LECCIÓN -->
@@ -232,12 +232,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row total"><span>Promedio</span><span id="sAvg"></span></div>
       <div class="row"><span>Resultado</span><span id="sPass"></span></div>
       <div class="row"><span>Fecha</span><span id="sDate"></span></div>
-    </div>
-    <button class="btn" id="copySummary" type="button">Copiar resumen</button>
-    <p id="copyStatus" role="status" aria-live="polite"></p>
-    <div id="copyFallback" hidden style="width:100%;max-width:22rem">
-      <label for="summaryText">Selecciona y copia este resumen:</label>
-      <textarea class="typein" id="summaryText" rows="9" readonly></textarea>
     </div>
     <button class="btn ghost" id="sumHome" style="max-width:22rem">Volver al inicio</button>
   </div>
@@ -854,8 +848,6 @@ function next(){
 }
 
 function renderSummary(){
-  $("#copyStatus").textContent = "";
-  $("#copyFallback").hidden = true;
   $("#sName").textContent = data.name;
   const rows = $("#sRows"); rows.innerHTML = "";
   let sum = 0, n = 0, allPass = true, lastDate = "";
@@ -879,32 +871,6 @@ function renderSummary(){
   $("#sDate").textContent = lastDate || today();
   show("summary");
 }
-$("#copySummary").onclick = async ()=>{
-  const rows = Array.from($("#sRows").children, row =>
-    Array.from(row.children, cell => cell.textContent.trim()).join(": ")
-  );
-  const text = [
-    "Aprende español con el Profe Fonseca",
-    "Tema: la familia",
-    `Estudiante: ${$("#sName").textContent}`,
-    ...rows,
-    `Promedio: ${$("#sAvg").textContent}`,
-    `Resultado: ${$("#sPass").textContent}`,
-    `Fecha: ${$("#sDate").textContent}`
-  ].join("\n");
-  $("#copyFallback").hidden = true;
-  try{
-    if(!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Portapapeles no disponible");
-    await navigator.clipboard.writeText(text);
-    $("#copyStatus").textContent = "Resumen copiado. Ahora puedes enviárselo al profesor.";
-  }catch(e){
-    $("#summaryText").value = text;
-    $("#copyFallback").hidden = false;
-    $("#copyStatus").textContent = "No se pudo copiar automáticamente. Copia el texto de abajo.";
-    $("#summaryText").focus();
-    $("#summaryText").select();
-  }
-};
 $("#sumBtn").onclick = renderSummary;
 $("#sumHome").onclick = ()=>{ renderHome(); show("home"); };
 $("#quit").onclick = ()=>{ renderHome(); show("home"); };
