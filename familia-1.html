@@ -548,6 +548,13 @@ function renderHome(){
     if(!locked) b.addEventListener("click", ()=>startLesson(l));
     path.appendChild(b);
   });
+  const completed = LESSONS.every(l => (data.done[l.id] || 0) >= PASS_MARK);
+  const next = document.createElement(completed ? "a" : "button");
+  next.className = "lesson";
+  if(completed){ next.href = "familia-2.html"; next.style.cssText = "color:inherit;text-decoration:none"; }
+  else { next.disabled = true; next.type = "button"; }
+  next.innerHTML = `<div class="ico ${completed ? "" : "locked"}">${completed ? "🌳" : "🔒"}</div><div><h2>Actividad 2: ¿Quién es quién?</h2><p>${completed ? "Continuar con la familia" : "Aprueba las cinco secciones para abrirla"}</p></div>`;
+  path.appendChild(next);
 }
 
 /* ---------- lección ---------- */
