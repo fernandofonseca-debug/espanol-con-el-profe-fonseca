@@ -93,3 +93,21 @@ test("the tenth question asks for the relationship using the family tree", () =>
   assert.equal(item.answer, "la hija");
   assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
 });
+
+test("all newly uploaded recordings are mapped to existing audio files", () => {
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  const match = html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/);
+  assert.ok(match, "AUDIO_FILE mapping exists");
+  const audioFiles = vm.runInNewContext(`(${match[1].slice(0, -1)})`);
+  const expected = [
+    "S_tengo_una_hermana.mp3", "Qui_n_es_ella.mp3", "esposa.mp3",
+    "Ana_es_la_esposa_de_Luis.mp3", "l_es_mi_hijo.mp3", "Ella_es_mi_hermana.mp3",
+    "Rosa_y_Pedro_son_mis_abuelos.mp3", "son.mp3", "Ella_es_mi_madre.mp3",
+    "Ella_es_mi_abuela.mp3", "l_es_mi_t_o.mp3", "Luis_es_el_esposo_de_Ana.mp3",
+    "Sof_a_es_la_nieta_de_Rosa.mp3", "Yo_tengo_un_hijo.mp3", "Ella_es_mi_hija.mp3"
+  ];
+  for (const file of expected) {
+    assert.ok(Object.values(audioFiles).includes(file), `${file} is mapped`);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+  }
+});

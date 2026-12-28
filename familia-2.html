@@ -278,7 +278,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 </div>
 
 <script src="progreso-familia.js"></script>
-<script src="familia-2-data.js?v=5"></script>
+<script src="familia-2-data.js?v=7"></script>
 <script>
 /* El contenido editable de la actividad está en familia-2-data.js. */
 const PASS_MARK = 70;
@@ -358,6 +358,21 @@ Object.assign(AUDIO_TS, {
   "mi tía no tiene hermanos":"23T02_07_13"
 });
 const AUDIO_FILE = {
+  "sí tengo una hermana":"S_tengo_una_hermana.mp3",
+  "quién es ella":"Qui_n_es_ella.mp3",
+  "esposa":"esposa.mp3",
+  "ana es la esposa de luis":"Ana_es_la_esposa_de_Luis.mp3",
+  "él es mi hijo":"l_es_mi_hijo.mp3",
+  "ella es mi hermana":"Ella_es_mi_hermana.mp3",
+  "rosa y pedro son mis abuelos":"Rosa_y_Pedro_son_mis_abuelos.mp3",
+  "son":"son.mp3",
+  "ella es mi madre":"Ella_es_mi_madre.mp3",
+  "ella es mi abuela":"Ella_es_mi_abuela.mp3",
+  "él es mi tío":"l_es_mi_t_o.mp3",
+  "luis es el esposo de ana":"Luis_es_el_esposo_de_Ana.mp3",
+  "sofía es la nieta de rosa":"Sof_a_es_la_nieta_de_Rosa.mp3",
+  "yo tengo un hijo":"Yo_tengo_un_hijo.mp3",
+  "ella es mi hija":"Ella_es_mi_hija.mp3",
   "mi madre se llama ana":"Mi_madre_se_llama_Ana.mp3",
   "ana":"Ana.mp3",
   "llama":"llama.mp3",
@@ -592,6 +607,12 @@ function renderRead(it, t){
 function renderChoice(it, t, kicker, pre){
   t.innerHTML = `<p class="kicker">${kicker||"Elige la respuesta correcta"}</p>${pre||""}<h2 class="prompt"></h2><div class="opts"></div>`;
   const h = t.querySelector(".prompt"); h.appendChild(spkBtn(it.q)); h.appendChild(document.createTextNode(it.q));
+  if(it.audio){
+    const audioPrompt = document.createElement("div"); audioPrompt.className = "passage";
+    audioPrompt.appendChild(spkBtn(it.audio));
+    const instruction = document.createElement("span"); instruction.textContent = "Escucha la frase completa.";
+    audioPrompt.appendChild(instruction); h.after(audioPrompt);
+  }
   const box = t.querySelector(".opts");
   shuffle(it.options).forEach(o=>{
     const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
@@ -602,7 +623,7 @@ function renderChoice(it, t, kicker, pre){
     const ok = equiv(state.sel, it.answer);
     state.btn.classList.add(ok?"ok":"bad");
     if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
-    return {ok, sol: it.answer, note: it.note, say: it.english ? null : it.answer};
+    return {ok, sol: it.answer, note: it.note, say: it.audio || (it.english ? null : it.answer)};
   };
 }
 
