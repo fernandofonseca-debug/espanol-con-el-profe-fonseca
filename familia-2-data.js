@@ -73,7 +73,7 @@ const ITEMS = [
 { type:"choice", english:true, q:"¿Qué significa “también”?", options:["also","only","sometimes","never"], answer:"also",
   note:"También = also, too. Solamente = only." },
 { type:"order", en:"I only have one aunt.", answer:"Yo solamente tengo una tía", extra:["también","dos"] },
-{ type:"fill", before:"Yo tengo un primo y", after:" una prima.", options:["también","solamente","soy","sí"], answer:"también",
+{ type:"fill", before:"Yo tengo un primo y", after:" una prima.", noPromptAudio:true, options:["también","solamente","soy","sí"], answer:"también",
   note:"También = also: I have a cousin (boy) and also a cousin (girl)." },
 { type:"order_en", es:"Yo también tengo un primo.", answer:"I also have a cousin", extra:["only","brother"], newWord:"también",
   note:"También = also. It goes before the verb: yo también tengo." },
