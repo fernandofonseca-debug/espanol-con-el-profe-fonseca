@@ -101,8 +101,8 @@ const ITEMS = [
 { type:"dictation", audio:"Luis es el esposo de Ana.",
   note:"Luis es el esposo de Ana = Luis is the husband of Ana." },
 { type:"order", en:"I have a big family.", answer:"Yo tengo una familia grande", extra:["pequeña","es"] },
-{ type:"choice", q:"¿Quién es el hijo de mi tía Carmen?", options:["Diego","Luis","Pedro","Sofía"], answer:"Diego",
-  note:"Carmen is your aunt; her son Diego is your primo." },
+{ type:"choice", q:"¿Quién es el hijo de mi tía Carmen?", options:["Ella no tiene hijos.","Es Sofía.","Ella también tiene una hija.","Ella solamente tiene un perro."], answer:"Ella no tiene hijos.",
+  note:"Carmen has no children: Ella no tiene hijos." },
 { type:"chat", who:"Sofía", says:"¿Quién es Rosa?", options:["Es mi abuela, la madre de Ana.","Es mi hija, Sofía.","Sí, tengo una abuela."], answer:"Es mi abuela, la madre de Ana.",
   note:"¿Quién es…? → say who she is: Es mi abuela." },
 ];

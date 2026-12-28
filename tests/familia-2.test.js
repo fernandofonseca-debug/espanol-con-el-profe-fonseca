@@ -352,6 +352,19 @@ test("part four words, phrases, and chat options use the supplied recordings", (
   assert.ok(!items[39].options.includes("Yo también soy tía."));
 });
 
+test("the Carmen son question uses the four new answer choices", () => {
+  const items = vm.runInNewContext(contentScript + "\nITEMS");
+  const item = items[48];
+  assert.equal(item.q, "¿Quién es el hijo de mi tía Carmen?");
+  assert.equal(item.answer, "Ella no tiene hijos.");
+  assert.deepEqual(Array.from(item.options), [
+    "Ella no tiene hijos.",
+    "Es Sofía.",
+    "Ella también tiene una hija.",
+    "Ella solamente tiene un perro."
+  ]);
+});
+
 test("the chat options use their recorded audio", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[19]");
   assert.ok(item.options.includes("Mucho gusto."));
