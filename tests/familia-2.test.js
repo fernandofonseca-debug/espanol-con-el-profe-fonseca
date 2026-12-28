@@ -79,13 +79,18 @@ test("section two contains five exercises of ten valid questions", () => {
   }
 });
 
-test("both family sections use the shared progress and return button labels", () => {
-  for (const file of ["familia-1.html", "familia-2.html"]) {
-    const html = fs.readFileSync(path.join(root, file), "utf8");
+test("family activities and their parts use the requested navigation labels", () => {
+  const first = fs.readFileSync(path.join(root, "familia-1.html"), "utf8");
+  const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  for (const html of [first, second]) {
     assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
     assert.doesNotMatch(html, />Volver(?:\s|<)/);
-    assert.match(html, />Regresar(?: al inicio| a la sección 1)<\/(?:button|a)>/);
+    assert.match(html, /<h2>Parte \$\{l\.num\}: \$\{l\.title\}<\/h2>/);
   }
+  assert.match(first, /<h2>Actividad 1: Vocabulario<\/h2>/);
+  assert.match(second, /<h2>Actividad 2: Esta es mi familia<\/h2>/);
+  assert.match(first, /class="btn sumbtn" id="nextBlockHome"[^>]*>Ir a la actividad 2<\/a>/);
+  assert.match(second, /class="btn"[^>]*>Regresar a la Actividad 1<\/a>/);
 });
 
 test("the ninth question provides the complete sentence as audio", () => {

@@ -23,6 +23,6 @@ Los datos de ejemplo y los cambios se guardan en el almacenamiento local del nav
 
 ## La familia
 
-La sección 2, «Esta es mi familia», se abre al aprobar los cinco ejercicios de la sección 1 en el mismo navegador. Cada sección guarda sus calificaciones por separado en `profe-fonseca`. El avance anterior de la sección 1 se migra automáticamente; los resultados de la versión anterior de la sección 2 permanecen en `hola-es-2`, pero no se aplican a sus ejercicios nuevos. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
+La Actividad 2, «Esta es mi familia», se abre al aprobar las cinco partes de la Actividad 1 en el mismo navegador. Cada actividad guarda sus calificaciones por separado en `profe-fonseca`. El avance anterior de la Actividad 1 se migra automáticamente; los resultados de la versión anterior de la Actividad 2 permanecen en `hola-es-2`, pero no se aplican a sus partes nuevas. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
 
-Para comprobar la migración del progreso y el contenido de la sección 2, ejecuta `node --test tests/familia-2.test.js`.
+Para comprobar la migración del progreso y el contenido de la Actividad 2, ejecuta `node --test tests/familia-2.test.js`.

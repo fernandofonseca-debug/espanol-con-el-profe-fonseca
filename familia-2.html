@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aprende español con el Profe Fonseca</title>
-<meta name="claude:search" content="Aplicación web para practicar español nivel A1 con una actividad de vocabulario de la familia en cinco secciones progresivas tipo Duolingo. El estudiante escucha la pronunciación de palabras y frases, responde opción múltiple, completa frases, empareja palabras, ordena palabras para formar oraciones, escribe palabras y frases, responde sobre un árbol genealógico, hace dictados y ejercicios de comprensión auditiva, repasa al final las actividades que falló, gana puntos, mantiene una racha diaria y desbloquea cada sección al aprobar la anterior. Pantalla limpia en azul cobalto y amarillo azafrán, pensada para usarse en el móvil o en clase.">
+<meta name="claude:search" content="Aplicación web para practicar español nivel A1 con la Actividad 2 sobre la familia, organizada en cinco partes progresivas tipo Duolingo. El estudiante escucha la pronunciación de palabras y frases, responde opción múltiple, completa frases, empareja palabras, ordena palabras para formar oraciones, escribe palabras y frases, responde sobre un árbol genealógico, hace dictados y ejercicios de comprensión auditiva, repasa al final las actividades que falló, gana puntos, mantiene una racha diaria y desbloquea cada parte al aprobar la anterior. Pantalla limpia en azul cobalto y amarillo azafrán, pensada para usarse en el móvil o en clase.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -204,9 +204,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 <section class="screen" id="locked">
   <div class="namebox">
-    <h1>Sección 2: Esta es mi familia</h1>
-    <p>Primero aprueba la Sección 1</p>
-    <a class="btn" href="familia-1.html" style="text-align:center;text-decoration:none">Ir a la sección 1</a>
+    <h1>Actividad 2: Esta es mi familia</h1>
+    <p>Primero aprueba la Actividad 1</p>
+    <a class="btn" href="familia-1.html" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
   </div>
 </section>
 
@@ -217,11 +217,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
     <p class="topic">Tema: <b>la familia</b></p>
     <p class="who">Estudiante: <b id="whoHome"></b></p>
   </div>
-  <h2>Sección 2: Esta es mi familia</h2>
-  <p lang="en">Five exercises. Score 7 or more in each one to unlock the next. Tap the speaker to hear each sentence.</p>
+  <h2>Actividad 2: Esta es mi familia</h2>
+  <p lang="en">Five parts. Score 7 or more in each one to unlock the next. Tap the speaker to hear each sentence.</p>
   <div class="path" id="path"></div>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver 👀 mi progreso</button>
-  <a href="familia-1.html" class="btn ghost" style="text-align:center;text-decoration:none">Regresar a la sección 1</a>
+  <a href="familia-1.html" class="btn" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
 
@@ -244,14 +244,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="end">
     <div class="big" id="sumEmoji">📋</div>
     <h2>Resumen de calificaciones</h2>
-    <p id="sumSub">La familia — Sección 2: Esta es mi familia</p>
+    <p id="sumSub">La familia — Actividad 2: Esta es mi familia</p>
     <div class="result" aria-label="Resumen de calificaciones" style="margin-top:1rem">
       <div class="row"><span>Estudiante</span><span id="sName"></span></div>
       <div id="sRows"></div>
       <div class="row total"><span>Promedio</span><span id="sAvg"></span></div>
       <div class="row"><span>Resultado</span><span id="sPass"></span></div>
       <div class="row"><span>Fecha</span><span id="sDate"></span></div>
-      <div class="row"><span>Secciones aprobadas del tema</span><span id="sApproved"></span></div>
+      <div class="row"><span>Actividades aprobadas del tema</span><span id="sApproved"></span></div>
     </div>
     <button class="btn ghost" id="sumHome" style="max-width:22rem">Regresar al inicio</button>
   </div>
@@ -265,12 +265,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
     <p id="endSub"></p>
     <div class="result" aria-label="Resumen del resultado" style="margin-top:1rem">
       <div class="row"><span>Estudiante</span><span id="rName"></span></div>
-      <div class="row"><span>Ejercicio</span><span id="rSec"></span></div>
+      <div class="row"><span>Parte</span><span id="rSec"></span></div>
       <div class="row"><span>Aciertos</span><span id="rScore"></span></div>
       <div class="row"><span>Resultado</span><span id="rPass"></span></div>
       <div class="row"><span>Fecha</span><span id="rDate"></span></div>
     </div>
-    <button class="btn" id="again">Repetir el ejercicio</button>
+    <button class="btn" id="again">Repetir la parte</button>
     <button class="btn ghost" id="homeBtn" style="max-width:22rem">Regresar al inicio</button>
   </div>
 </section>
@@ -434,9 +434,9 @@ function renderHome(){
     const locked = empty || blocked;
     const b = document.createElement("button");
     b.className = "lesson"; if(locked) b.disabled = true;
-    const status = empty ? "Próximamente" : blocked ? `Aprueba el ejercicio ${prev.num} para abrirlo` : l.sub;
+    const status = empty ? "Próximamente" : blocked ? `Aprueba la Parte ${prev.num} para abrirla` : l.sub;
     b.innerHTML = `<div class="ico ${locked?"locked":""}">${locked?"🔒":l.emoji}</div>
-      <div><h2>Ejercicio ${l.num}: ${l.title}</h2><p>${status}</p></div>
+      <div><h2>Parte ${l.num}: ${l.title}</h2><p>${status}</p></div>
       ${data.done[l.id]?`<span class="done">✓ ${data.done[l.id]}%</span>`:""}`;
     if(!locked) b.addEventListener("click", ()=>startLesson(l));
     path.appendChild(b);
@@ -798,8 +798,8 @@ function next(){
   try { store.set(data); }
   catch(e) { Object.assign(data, previous); idx--; alert(e.message); return; }
   $("#endEmoji").textContent = acc === 100 ? "🏆" : acc >= PASS_MARK ? "🎉" : "💪";
-  $("#endTitle").textContent = acc === 100 ? "¡Perfecto!" : acc >= PASS_MARK ? "¡Ejercicio aprobado!" : "Buen intento";
-  $("#endSub").textContent = acc >= PASS_MARK ? `Ejercicio ${L.num}: ${L.title}` : `Ejercicio ${L.num}: ${L.title}. Necesitas ${PASS_MARK} % para aprobar. Repite el ejercicio.`;
+  $("#endTitle").textContent = acc === 100 ? "¡Perfecto!" : acc >= PASS_MARK ? "¡Parte aprobada!" : "Buen intento";
+  $("#endSub").textContent = acc >= PASS_MARK ? `Parte ${L.num}: ${L.title}` : `Parte ${L.num}: ${L.title}. Necesitas ${PASS_MARK} % para aprobar. Repite la parte.`;
   const d = today();
   $("#rName").textContent = data.name;
   $("#rSec").textContent = `${L.num} de ${LESSONS.length}`;
@@ -825,14 +825,14 @@ function renderSummary(){
     else { sum += v; n++; const ok = v >= PASS_MARK; if(!ok) allPass = false;
       right = `<span class="${ok?"pass":"fail"}">${v} % · ${ok?"Aprobado":"No aprobado"}</span>`;
       if((data.dates[l.id]||"") > lastDate) lastDate = data.dates[l.id]; }
-    r.innerHTML = `<span>Ejercicio ${l.num}</span>${right}`;
+    r.innerHTML = `<span>Parte ${l.num}</span>${right}`;
     rows.appendChild(r);
   });
   const complete = n === LESSONS.length;
   $("#sAvg").textContent = n ? `${Math.round(sum/n)} %` + (complete ? "" : ` (${n} de ${LESSONS.length})`) : "—";
   const p = $("#sPass");
   if(!complete){ p.textContent = "En progreso"; p.className = "pend"; }
-  else { p.textContent = allPass ? "Sección aprobada" : "Sección no aprobada"; p.className = allPass ? "pass" : "fail"; }
+  else { p.textContent = allPass ? "Actividad aprobada" : "Actividad no aprobada"; p.className = allPass ? "pass" : "fail"; }
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
   $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 5`;
@@ -853,7 +853,7 @@ nameBtn.onclick = ()=>{
   try { store.set(data); } catch(e) { alert(e.message); return; }
   renderHome(); show("home");
 };
-/* atajos para el profe: #s2-3 abre la sección 2 en la actividad 3 (#b2-3 también vale); #reset borra nombre y progreso */
+/* atajos para el profe: #s2-3 abre la Actividad 2 en la Parte 3 (#b2-3 también vale); #reset borra nombre y progreso */
 function jumpFromHash(){
   if(!unlocked) return false;
   if(location.hash === "#reset"){

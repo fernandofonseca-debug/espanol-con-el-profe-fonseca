@@ -23,7 +23,7 @@ const familySectionStatus = document.querySelector("#family-section-status");
 const familySectionLink = document.querySelector("#family-section-link");
 try {
   const unlocked = progresoFamilia.isApproved("familia-1");
-  familySectionStatus.textContent = unlocked ? "Cinco ejercicios sobre la familia." : "Bloqueada: primero aprueba la sección 1.";
+  familySectionStatus.textContent = unlocked ? "Cinco partes sobre la familia." : "Bloqueada: primero aprueba la Actividad 1.";
   familySectionLink.style.display = unlocked ? "inline-block" : "none";
 } catch (error) {
   console.error(error);
