@@ -159,9 +159,11 @@ test("order-in-English exercises do not duplicate their audio prompt", () => {
   const items = vm.runInNewContext(contentScript + "\nITEMS");
   assert.equal(items[13].es, "Diego es mi primo.");
   assert.equal(items[13].type, "order_en");
+  assert.equal(items[20].es, "Yo tengo una hermana.");
+  assert.equal(items[20].type, "order_en");
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   assert.match(html, /prompt\.appendChild\(spkBtn\(it\.es\)\)/);
-  assert.match(html, /if\(h\.nextElementSibling\?\.classList\.contains\("passage"\)\) return/);
+  assert.match(html, /if\(it\.type === "order_en" \|\| h\.nextElementSibling\?\.classList\.contains\("passage"\)\) return/);
 });
 
 test("the new recordings are used in both activities and the aunt dictation", () => {
