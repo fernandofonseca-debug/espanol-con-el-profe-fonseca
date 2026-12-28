@@ -99,7 +99,8 @@ test("the tenth question asks for the relationship using the family tree", () =>
   assert.equal(item.type, "fill");
   assert.equal(item.tree, true);
   assert.equal(`${item.before} ___${item.after}`, "Sofía es ___ de Ana.");
-  assert.equal(item.audio, "Sofía es la hija de Ana.");
+  assert.equal(item.audio, undefined);
+  assert.equal(item.suppressFx, true);
   assert.equal(item.answer, "la hija");
   assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
 });
