@@ -2,7 +2,11 @@
 
 Una app web adaptable a móviles para enseñar español con lecciones creadas por el docente.
 
-## Primera versión
+## Inicio
+
+La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus tres actividades; las Actividades 2 y 3 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
+
+## Prototipo docente
 
 - Panel docente con resumen del aula, estudiantes y actividad.
 - Crear, editar, publicar y filtrar lecciones con una pregunta de opción múltiple.

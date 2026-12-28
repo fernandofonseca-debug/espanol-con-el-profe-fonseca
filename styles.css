@@ -312,3 +312,50 @@ h1 { font: 800 clamp(24px, 3vw, 30px)/1.2 "Manrope", sans-serif; letter-spacing:
   .form-field.full { grid-column: auto; }
   .page-heading .primary-button { gap: 5px; padding: 0 8px; }
 }
+
+.topic-page { min-height: 100vh; display: flex; flex-direction: column; }
+.topic-brand { align-items: center; display: flex; gap: 11px; left: clamp(20px, 4vw, 56px); position: absolute; top: 28px; }
+.topic-brand-mark { align-items: center; background: var(--green); border-radius: 12px; color: #fff; display: flex; font: 800 24px "Manrope", sans-serif; height: 42px; justify-content: center; width: 42px; }
+.topic-brand-name { font: 800 15px/1.1 "Manrope", sans-serif; letter-spacing: -.5px; }
+.topic-brand-name span { color: var(--muted); display: block; font: 600 11px "DM Sans", sans-serif; letter-spacing: .2px; margin-top: 4px; }
+.topic-home { align-items: center; display: flex; flex: 1; flex-direction: column; justify-content: center; margin: 0 auto; max-width: 620px; padding: 100px 22px 65px; text-align: center; width: 100%; }
+.topic-eyebrow { color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: 1px; margin: 0 0 9px; text-transform: uppercase; }
+.topic-home h1 { font-size: clamp(30px, 5vw, 42px); letter-spacing: -1.5px; margin: 0 0 10px; }
+.topic-instructions { color: var(--muted); font-size: 16px; margin: 0 0 30px; }
+.topic-picker { text-align: left; width: 100%; }
+.topic-toggle { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); color: var(--ink); display: flex; gap: 15px; min-height: 86px; padding: 16px 19px; text-align: left; transition: border-color .18s ease, transform .18s ease; width: 100%; }
+.topic-toggle:hover { border-color: #b7c8bb; transform: translateY(-1px); }
+.topic-toggle:focus-visible, .activity-choice:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.topic-icon { align-items: center; background: var(--green-soft); border-radius: 12px; display: flex; flex: 0 0 52px; font-size: 28px; height: 52px; justify-content: center; }
+.topic-toggle-copy { display: grid; flex: 1; gap: 4px; }
+.topic-toggle-copy strong { font: 700 19px "Manrope", sans-serif; }
+.topic-toggle-copy small, .activity-copy small { color: var(--muted); font-size: 13px; }
+.topic-chevron { color: var(--green); font-size: 25px; line-height: 1; transition: transform .18s ease; }
+.topic-toggle[aria-expanded="true"] .topic-chevron { transform: rotate(180deg); }
+.topic-activities { display: grid; gap: 10px; margin-top: 12px; }
+.topic-activities[hidden] { display: none; }
+.activity-choice { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; color: var(--ink); display: flex; gap: 13px; min-height: 76px; padding: 13px 16px; text-align: left; transition: border-color .18s ease, background .18s ease; width: 100%; }
+.activity-choice:not(:disabled):hover { background: #fbfcf9; border-color: #b7c8bb; }
+.activity-choice:disabled { cursor: not-allowed; opacity: .7; }
+.activity-number { align-items: center; background: #f0f3ed; border-radius: 50%; color: #526057; display: flex; flex: 0 0 37px; font-weight: 700; height: 37px; justify-content: center; }
+.activity-choice:not(:disabled) .activity-number { background: var(--green-soft); color: var(--green-dark); }
+.activity-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.activity-copy strong { font-size: 15px; }
+.activity-action { color: var(--green-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.activity-choice:disabled .activity-action { color: var(--muted); font-size: 0; }
+.activity-choice:disabled .activity-action::after { content: "🔒"; font-size: 16px; }
+.topic-error { background: var(--rose-soft); border-radius: 10px; color: #9c4c5c; font-size: 13px; margin: 15px 0 0; padding: 11px 14px; width: 100%; }
+.topic-error[hidden] { display: none; }
+.topic-footer { color: #9aa39c; font-size: 12px; padding: 0 20px 20px; text-align: center; }
+@media (max-width: 520px) {
+  .topic-brand { left: 18px; top: 18px; }
+  .topic-home { padding: 90px 18px 45px; }
+  .topic-instructions { font-size: 14px; margin-bottom: 24px; }
+  .topic-toggle { min-height: 76px; padding: 13px; }
+  .topic-icon { flex-basis: 46px; font-size: 25px; height: 46px; }
+  .topic-toggle-copy strong { font-size: 17px; }
+  .activity-choice { gap: 10px; padding: 12px; }
+  .activity-copy strong { font-size: 13px; }
+  .activity-copy small { font-size: 11px; }
+  .activity-action { font-size: 11px; }
+}

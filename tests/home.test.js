@@ -1,0 +1,97 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+
+function element(dataset = {}, attributes = {}) {
+  return {
+    dataset,
+    attributes,
+    listeners: {},
+    disabled: false,
+    hidden: false,
+    textContent: "",
+    addEventListener(type, callback) { this.listeners[type] = callback; },
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
+}
+
+function loadHome(approved = [], failProgress = false) {
+  const topic = element({}, {"aria-expanded":"false", "aria-controls":"family-activities"});
+  const panel = element();
+  panel.hidden = true;
+  const activities = [
+    element({activityId:"familia-1", href:"familia-1.html"}),
+    element({activityId:"familia-2", href:"familia-2.html", requires:"familia-1", lockedLabel:"Bloqueada · Aprueba la Actividad 1"}),
+    element({activityId:"familia-3", href:"familia-3.html", requires:"familia-2", lockedLabel:"Bloqueada · Aprueba la Actividad 2"})
+  ];
+  const statuses = activities.map(button => element({activityStatus:button.dataset.activityId}));
+  const error = element();
+  const location = {href:""};
+  const document = {
+    querySelectorAll(selector) {
+      if (selector === "[data-topic-toggle]") return [topic];
+      if (selector === "[data-activity-id]") return activities;
+      if (selector === "[data-activity-status]") return statuses;
+      throw new Error(`Unexpected selector: ${selector}`);
+    },
+    getElementById(id) {
+      if (id === "family-activities") return panel;
+      if (id === "progress-error") return error;
+      throw new Error(`Unexpected element id: ${id}`);
+    }
+  };
+  const progresoFamilia = {
+    isApproved(id) {
+      if (failProgress) throw new Error("Progreso no disponible");
+      return approved.includes(id);
+    }
+  };
+  vm.runInNewContext(read("temas.js"), {document, progresoFamilia, window:{location}, console:{error(){}}});
+  return {topic, panel, activities, statuses, error, location};
+}
+
+test("the simplified home has one centered topic that expands all three activities", () => {
+  const html = read("index.html");
+  assert.match(html, /class="topic-home"/);
+  assert.match(html, /id="family-topic"[^>]*aria-expanded="false"/);
+  assert.match(html, /id="family-activities"[^>]*hidden/);
+  assert.doesNotMatch(html, /sidebar|role-switch|id="app"/);
+  for (const title of ["Actividad 1: Vocabulario", "Actividad 2: Esta es mi familia", "Actividad 3: Mi familia y tu familia"]) {
+    assert.ok(html.includes(title), title);
+  }
+  assert.match(read(".github/workflows/pages.yml"), /temas\.js/);
+  assert.match(read("styles.css"), /\.topic-home\s*\{[^}]*justify-content:\s*center/);
+});
+
+test("the family topic expands and activity buttons respect prerequisite approvals", () => {
+  const home = loadHome(["familia-1"]);
+  home.topic.listeners.click();
+  assert.equal(home.topic.attributes["aria-expanded"], "true");
+  assert.equal(home.panel.hidden, false);
+  assert.equal(home.activities[0].disabled, false);
+  assert.equal(home.activities[1].disabled, false);
+  assert.equal(home.activities[2].disabled, true);
+  assert.equal(home.statuses[0].textContent, "Aprobada · Puedes repetirla");
+  assert.equal(home.statuses[1].textContent, "Disponible");
+  assert.equal(home.statuses[2].textContent, "Bloqueada · Aprueba la Actividad 2");
+  home.activities[1].listeners.click();
+  assert.equal(home.location.href, "familia-2.html");
+  home.activities[2].listeners.click();
+  assert.equal(home.location.href, "familia-2.html");
+});
+
+test("progress failures are visible and do not disable the first activity", () => {
+  const home = loadHome([], true);
+  assert.equal(home.error.hidden, false);
+  assert.equal(home.error.textContent, "Progreso no disponible");
+  assert.equal(home.activities[0].disabled, false);
+  assert.equal(home.activities[1].disabled, true);
+  home.activities[0].listeners.click();
+  assert.equal(home.location.href, "familia-1.html");
+});

@@ -4,75 +4,75 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f8f3" />
-    <meta
-      name="description"
-      content="Profe Fonseca: Español. Aprende español a tu ritmo."
-    />
+    <meta name="description" content="Profe Fonseca: Español. Elige un tema y practica." />
     <title>Profe Fonseca: Español</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23237b58'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='42' font-weight='700' fill='white'%3E%C3%B1%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
     <script src="progreso-familia.js" defer></script>
-    <script src="app.js?v=2" defer></script>
+    <script src="temas.js?v=1" defer></script>
   </head>
-  <body>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Navegación principal">
-        <a class="brand" href="#" aria-label="Profe Fonseca: Español, inicio">
-          <span class="brand-mark" aria-hidden="true">ñ</span>
-          <span class="brand-name">Profe Fonseca<span>Español</span></span>
-        </a>
+  <body class="topic-page">
+    <header class="topic-brand" aria-label="Profe Fonseca: Español">
+      <span class="topic-brand-mark" aria-hidden="true">ñ</span>
+      <span class="topic-brand-name">Profe Fonseca<span>Español</span></span>
+    </header>
 
-        <div class="sidebar-label" id="nav-label">MENÚ PRINCIPAL</div>
-        <nav class="main-nav" id="main-nav" aria-labelledby="nav-label"></nav>
+    <main class="topic-home">
+      <p class="topic-eyebrow">Aprende español</p>
+      <h1>Elige un tema</h1>
+      <p class="topic-instructions">Toca un tema para ver sus actividades.</p>
 
-        <div class="sidebar-card">
-          <div class="sidebar-card-icon" aria-hidden="true">✦</div>
-          <p>Un poquito cada día hace una gran diferencia.</p>
-          <span>¡Vas muy bien!</span>
+      <section class="topic-picker" aria-label="Temas">
+        <button
+          class="topic-toggle"
+          id="family-topic"
+          type="button"
+          aria-expanded="false"
+          aria-controls="family-activities"
+          data-topic-toggle
+        >
+          <span class="topic-icon" aria-hidden="true">👪</span>
+          <span class="topic-toggle-copy">
+            <strong>La familia</strong>
+            <small>3 actividades</small>
+          </span>
+          <span class="topic-chevron" aria-hidden="true">⌄</span>
+        </button>
+
+        <div class="topic-activities" id="family-activities" aria-label="Actividades de la familia" hidden>
+          <button class="activity-choice" type="button" data-activity-id="familia-1" data-href="familia-1.html">
+            <span class="activity-number" aria-hidden="true">1</span>
+            <span class="activity-copy">
+              <strong>Actividad 1: Vocabulario</strong>
+              <small data-activity-status="familia-1">Disponible</small>
+            </span>
+            <span class="activity-action" aria-hidden="true">➡️ Ir</span>
+          </button>
+          <button class="activity-choice" type="button" data-activity-id="familia-2" data-href="familia-2.html" data-requires="familia-1" data-locked-label="Bloqueada · Aprueba la Actividad 1">
+            <span class="activity-number" aria-hidden="true">2</span>
+            <span class="activity-copy">
+              <strong>Actividad 2: Esta es mi familia</strong>
+              <small data-activity-status="familia-2">Bloqueada · Aprueba la Actividad 1</small>
+            </span>
+            <span class="activity-action" aria-hidden="true">➡️ Ir</span>
+          </button>
+          <button class="activity-choice" type="button" data-activity-id="familia-3" data-href="familia-3.html" data-requires="familia-2" data-locked-label="Bloqueada · Aprueba la Actividad 2">
+            <span class="activity-number" aria-hidden="true">3</span>
+            <span class="activity-copy">
+              <strong>Actividad 3: Mi familia y tu familia</strong>
+              <small data-activity-status="familia-3">Bloqueada · Aprueba la Actividad 2</small>
+            </span>
+            <span class="activity-action" aria-hidden="true">➡️ Ir</span>
+          </button>
         </div>
+      </section>
 
-        <div class="sidebar-profile">
-          <div class="avatar avatar-teacher" aria-hidden="true">PF</div>
-          <div class="profile-copy">
-            <strong id="profile-name">Profe Fonseca</strong>
-            <span id="profile-role">Docente</span>
-          </div>
-          <span class="profile-more" aria-hidden="true">···</span>
-        </div>
-      </aside>
+      <p class="topic-error" id="progress-error" role="alert" hidden></p>
+    </main>
 
-      <main class="main-content">
-        <header class="topbar">
-          <div class="breadcrumb"><span>Español</span><span aria-hidden="true">/</span><strong id="page-title">Inicio</strong></div>
-          <div class="topbar-actions">
-            <div class="role-switch" aria-label="Vista de la aplicación">
-              <button type="button" class="role-button active" data-role="teacher">Docente</button>
-              <button type="button" class="role-button" data-role="student">Estudiante</button>
-            </div>
-            <button type="button" class="icon-button notification-button" aria-label="Notificaciones">
-              <span aria-hidden="true">♧</span><i></i>
-            </button>
-          </div>
-        </header>
-        <section class="page-content" aria-label="La familia">
-          <article class="panel" style="padding:1rem">
-            <h2>Actividad 2: Esta es mi familia</h2>
-            <p id="family-section-status"></p>
-            <a id="family-section-link" class="primary-button" href="familia-2.html" style="display:none">➡️ Ir a la actividad 2</a>
-          </article>
-          <article class="panel" style="padding:1rem">
-            <h2>Actividad 3: Mi familia y tu familia</h2>
-            <p id="family-third-status"></p>
-            <a id="family-third-link" class="primary-button" href="familia-3.html" style="display:none">➡️ Ir a la actividad 3</a>
-          </article>
-        </section>
-        <div id="app" class="page-content" tabindex="-1"></div>
-      </main>
-    </div>
-    <div id="modal-root"></div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <footer class="topic-footer">Profe Fonseca: Español</footer>
   </body>
 </html>
