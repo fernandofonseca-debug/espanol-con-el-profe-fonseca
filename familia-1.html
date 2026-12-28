@@ -204,7 +204,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <h2>Sección 1: Vocabulario</h2>
   <div class="path" id="path"></div>
   <a class="btn sumbtn" id="nextBlockHome" href="familia-2.html" style="display:none;text-align:center;text-decoration:none">Ir a la sección 2</a>
-  <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
+  <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver 👀 mi progreso</button>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
 
@@ -237,7 +237,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Secciones aprobadas del tema</span><span id="sApproved"></span></div>
     </div>
     <a class="btn" id="nextBlockSummary" href="familia-2.html" style="display:none;max-width:22rem;text-align:center;text-decoration:none">Ir a la sección 2</a>
-    <button class="btn ghost" id="sumHome" style="max-width:22rem">Volver al inicio</button>
+    <button class="btn ghost" id="sumHome" style="max-width:22rem">Regresar al inicio</button>
   </div>
 </section>
 
@@ -255,7 +255,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Fecha</span><span id="rDate"></span></div>
     </div>
     <button class="btn" id="again">Repetir la sección</button>
-    <button class="btn ghost" id="homeBtn" style="max-width:22rem">Volver al inicio</button>
+    <button class="btn ghost" id="homeBtn" style="max-width:22rem">Regresar al inicio</button>
   </div>
 </section>
 
@@ -805,7 +805,7 @@ function renderOrder(it, t){
   });
   state.grade = ()=>({ok: equiv(chosen.join(" "), it.answer), sol: it.answer + ".", note: "Word order: subject first, then the verb, then the rest. Check that the verb matches the subject (es/tiene for one person, son/tienen for several).", say: it.answer});
 }
-function playFx(ok){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; const ac = playFx.ac || (playFx.ac = new AC()); if(ac.state === "suspended") ac.resume(); const notes = ok ? [[523.25,0],[659.25,0.09],[783.99,0.18]] : [[233.08,0],[185,0.15]]; notes.forEach(([f,t])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f; const s = ac.currentTime + t; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + (ok ? 0.28 : 0.35)); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.4); }); }catch(e){} } const MAX_LIVES = 4; let lives = MAX_LIVES; const HEART = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; function renderHearts(){ let h = $("#hearts"); if(!h){ h = document.createElement("div"); h.id = "hearts"; h.style.cssText = "display:flex;gap:.15rem;align-items:center"; $(".lhead").appendChild(h); } h.innerHTML = ""; for(let i = 0; i < MAX_LIVES; i++){ const s = document.createElement("span"); s.innerHTML = HEART; s.style.cssText = "display:grid;color:" + (i < lives ? "#FF4B4B" : "#37464F"); h.appendChild(s); } h.setAttribute("aria-label", "Vidas: " + lives); } function noLives(){ resetFooter(); $("#foot").style.display = "none"; $("#task").innerHTML = `<div class="interlude"><div class="big">💔</div><h2>Te quedaste sin vidas</h2><p>Out of hearts! Repite la sección para intentarlo otra vez. · Try the section again.</p><button class="btn" id="livesAgain" style="max-width:22rem">Repetir la sección</button><button class="btn ghost" id="livesHome" style="max-width:22rem">Volver al inicio</button></div>`; $("#livesAgain").onclick = ()=>startLesson(L); $("#livesHome").onclick = ()=>{ $("#foot").style.display = ""; renderHome(); show("home"); }; }
+function playFx(ok){ try{ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; const ac = playFx.ac || (playFx.ac = new AC()); if(ac.state === "suspended") ac.resume(); const notes = ok ? [[523.25,0],[659.25,0.09],[783.99,0.18]] : [[233.08,0],[185,0.15]]; notes.forEach(([f,t])=>{ const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f; const s = ac.currentTime + t; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + (ok ? 0.28 : 0.35)); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.4); }); }catch(e){} } const MAX_LIVES = 4; let lives = MAX_LIVES; const HEART = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; function renderHearts(){ let h = $("#hearts"); if(!h){ h = document.createElement("div"); h.id = "hearts"; h.style.cssText = "display:flex;gap:.15rem;align-items:center"; $(".lhead").appendChild(h); } h.innerHTML = ""; for(let i = 0; i < MAX_LIVES; i++){ const s = document.createElement("span"); s.innerHTML = HEART; s.style.cssText = "display:grid;color:" + (i < lives ? "#FF4B4B" : "#37464F"); h.appendChild(s); } h.setAttribute("aria-label", "Vidas: " + lives); } function noLives(){ resetFooter(); $("#foot").style.display = "none"; $("#task").innerHTML = `<div class="interlude"><div class="big">💔</div><h2>Te quedaste sin vidas</h2><p>Out of hearts! Repite la sección para intentarlo otra vez. · Try the section again.</p><button class="btn" id="livesAgain" style="max-width:22rem">Repetir la sección</button><button class="btn ghost" id="livesHome" style="max-width:22rem">Regresar al inicio</button></div>`; $("#livesAgain").onclick = ()=>startLesson(L); $("#livesHome").onclick = ()=>{ $("#foot").style.display = ""; renderHome(); show("home"); }; }
 function check(){
   const r = state.grade();
   const f = $("#foot"), fb = $("#fb"), c = $("#check");

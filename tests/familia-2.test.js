@@ -79,6 +79,15 @@ test("section two contains five exercises of ten valid questions", () => {
   }
 });
 
+test("both family sections use the shared progress and return button labels", () => {
+  for (const file of ["familia-1.html", "familia-2.html"]) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
+    assert.doesNotMatch(html, />Volver(?:\s|<)/);
+    assert.match(html, />Regresar(?: al inicio| a la sección 1)<\/(?:button|a)>/);
+  }
+});
+
 test("the ninth question provides the complete sentence as audio", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[8]");
   assert.equal(item.type, "fill");
