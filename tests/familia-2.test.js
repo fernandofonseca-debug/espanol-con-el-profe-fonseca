@@ -101,6 +101,7 @@ test("family activities and their parts use the requested navigation labels", ()
   assert.match(second, /activity-button--progress/);
   assert.match(fs.readFileSync(path.join(root, "activity-ui.css"), "utf8"), /activity-button--danger/);
   assert.doesNotMatch(second, /Five parts\./);
+  assert.match(fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8"), /activity-ui\.css [^\n]*dist\//);
 });
 
 test("activity two uses the same four-life limit as activity one", () => {
