@@ -378,6 +378,30 @@ test("the Rosa chat has the four new response choices", () => {
   ]);
 });
 
+test("part five phrases use the supplied recordings", () => {
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const expected = {
+    "yo también tengo una prima": "Yo_tambi_n_tengo_una_prima.mp3",
+    "sí solamente tengo una tía": "S_solamente_tengo_una_t_a.mp3",
+    "es mi abuela la madre de mi padre": "Es_mi_abuela_la_madre_de_mi_padre.mp3",
+    "quién es rosa": "Qui_n_es_Rosa.mp3",
+    "quién es el hijo de mi tía carmen": "Qui_n_es_el_hijo_de_mi_t_a_Carmen.mp3",
+    "yo tengo una familia grande": "Yo_tengo_una_familia_grande.mp3",
+    "grande": "grande.mp3",
+    "familia": "familia.mp3",
+    "pedro es mi abuelo": "Pedro_es_mi_abuelo.mp3",
+    "elena es la madre de mi abuela": "Elena_es_la_madre_de_mi_abuela.mp3",
+    "rosa es la madre de ana": "Rosa_es_la_madre_de_Ana.mp3",
+    "una familia pequeña": "Una_familia_peque_a.mp3",
+    "una familia grande": "Una_familia_grande.mp3"
+  };
+  for (const [phrase, file] of Object.entries(expected)) {
+    assert.equal(audioFiles[phrase], file, `${phrase} uses its supplied recording`);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+  }
+});
+
 test("the chat options use their recorded audio", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[19]");
   assert.ok(item.options.includes("Mucho gusto."));
