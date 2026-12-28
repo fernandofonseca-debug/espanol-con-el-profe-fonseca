@@ -84,3 +84,12 @@ test("the ninth question provides the complete sentence as audio", () => {
   assert.equal(item.type, "fill");
   assert.equal(item.audio, `${item.before} ${item.answer}${item.after}`);
 });
+
+test("the tenth question asks for the relationship using the family tree", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[9]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.tree, true);
+  assert.equal(`${item.before} ___${item.after}`, "Sofía es ___ de Ana.");
+  assert.equal(item.answer, "la hija");
+  assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
+});

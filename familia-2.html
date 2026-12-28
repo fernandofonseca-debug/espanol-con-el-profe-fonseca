@@ -278,7 +278,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 </div>
 
 <script src="progreso-familia.js"></script>
-<script src="familia-2-data.js?v=4"></script>
+<script src="familia-2-data.js?v=5"></script>
 <script>
 /* El contenido editable de la actividad está en familia-2-data.js. */
 const PASS_MARK = 70;
@@ -489,25 +489,28 @@ function renderItem(){
   if(heading && !reviewing) heading.prepend(document.createTextNode(`${idx+1}. `));
 } /* instrucciones cortas estilo Duolingo: un título y, si hace falta, una burbuja con la palabra o frase */ function simplify(it, t){ const k = t.querySelector(".kicker"), h = t.querySelector(".prompt"), q = it.q || ""; let title = null, bub = null, es = false, m; if(it.type === "choice"){ if((m = /^¿Cómo se dice “(.+)” en español\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; } else if((m = /^¿Qué significa “(.+)”\?$/.exec(q))){ title = "¿Qué significa?"; bub = m[1]; es = true; } else if((m = /^¿Cuál es el femenino de “(.+)”\?$/.exec(q))){ title = "Identifica la palabra femenina"; bub = m[1]; es = true; } else { title = "Responde la pregunta"; bub = q; es = true; } } else if(it.type === "write"){ if((m = /^Escribe en español: (.+)$/.exec(q))){ title = "Escribe la palabra en español"; bub = m[1]; } else if((m = /^Escribe la frase en español: (.+)$/.exec(q))){ title = "Escribe la frase en español"; bub = m[1]; } else { title = "Escribe la respuesta"; bub = q.replace(/\s*Escribe la palabra\.?$/, ""); es = true; } } else if(it.type === "order"){ title = "Arma la frase"; bub = it.en; } else if(it.type === "fill"){ title = "Completa la frase"; } else if(it.type === "match"){ title = "Relaciona las palabras"; } else if(it.type === "listen"){ title = "¿Qué escuchas?"; } else if(it.type === "dictation"){ title = "¿Qué escuchas? Escribe"; } else if(it.type === "read"){ title = "Lee y responde"; } else if(it.type === "tree"){ const tq = h ? h.textContent.trim() : q; const tm = /^(?:Identifica a (.+?)\.?|¿Quién es (.+?)\?)$/.exec(tq); title = "¿Quién es?"; bub = tm ? (tm[1] || tm[2]) : tq; es = true; } if(k){ const badge = k.querySelector(".review"); if(badge){ k.textContent = ""; k.appendChild(badge); } else k.remove(); } t.querySelectorAll(".listen-hint").forEach(x => x.remove()); if(!title) return; if(bub !== null && h){ h.textContent = title; const d = document.createElement("div"); d.className = "passage"; d.style.alignItems = "center"; if(es || it.image) d.appendChild(spkBtn(bub)); const s = document.createElement("span"); s.textContent = bub; d.appendChild(s); if(it.image){ const row = document.createElement("div"); row.className = "duo-prompt-row"; const img = document.createElement("img"); img.src = it.image; img.alt = bub; img.className = "question-image"; row.append(img, d); h.after(row); } else { d.style.display = "inline-flex"; h.after(d); } } else { const n = document.createElement("h2"); n.className = "prompt"; n.textContent = title; t.insertBefore(n, (k && k.isConnected) ? k.nextSibling : t.firstChild); if(it.type === "fill" && h){ h.style.fontSize = "1.25rem"; h.style.fontWeight = "700"; } } }
 
-function renderTree(it, t){
+function renderTree(it, t, viewOnly = false){
   t.innerHTML = `<p class="kicker">Mira el árbol genealógico</p><h2 class="prompt">${it.q}</h2>`;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS,"svg");
-  svg.setAttribute("viewBox","0 0 360 360"); svg.setAttribute("class","tree"); svg.setAttribute("role","group"); svg.setAttribute("aria-label","Árbol genealógico");
+  svg.setAttribute("viewBox","0 0 360 360"); svg.setAttribute("class","tree"); svg.setAttribute("role",viewOnly?"img":"group"); svg.setAttribute("aria-label",viewOnly?"Árbol genealógico: Elena es madre de Rosa. Rosa y Pedro son padres de Ana y Carmen. Ana y Luis son padres de Sofía y Yo. Carmen es madre de Diego.":"Árbol genealógico");
   TREE.edges.forEach(d=>{ const pth = document.createElementNS(NS,"path"); pth.setAttribute("d",d); pth.setAttribute("class","edge"); svg.appendChild(pth); });
   TREE.people.forEach(p=>{
-    const g = document.createElementNS(NS,"g"); g.setAttribute("class","node"+(p.me?" me":"")); g.setAttribute("tabindex","0"); g.setAttribute("role","button"); g.dataset.n = p.n;
+    const g = document.createElementNS(NS,"g"); g.setAttribute("class","node"+(p.me?" me":"")); if(!viewOnly){ g.setAttribute("tabindex","0"); g.setAttribute("role","button"); } g.dataset.n = p.n;
     g.setAttribute("aria-label", p.me ? "Yo" : p.n);
     const r = document.createElementNS(NS,"rect"); r.setAttribute("x",p.x-36); r.setAttribute("y",p.y); r.setAttribute("width",72); r.setAttribute("height",64); r.setAttribute("rx",14);
     const e = document.createElementNS(NS,"text"); e.setAttribute("x",p.x); e.setAttribute("y",p.y+32); e.setAttribute("class","emo"); e.textContent = p.e;
     const nm = document.createElementNS(NS,"text"); nm.setAttribute("x",p.x); nm.setAttribute("y",p.y+54); nm.setAttribute("class","nm"); nm.textContent = p.n;
     g.append(r,e,nm);
     const pick = ()=>{ if(state.locked) return; speak(p.n); svg.querySelectorAll(".node").forEach(x=>x.classList.remove("sel")); g.classList.add("sel"); state.sel = p.n; state.node = g; $("#check").disabled = false; };
-    g.addEventListener("click", pick);
-    g.addEventListener("keydown", ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(); } });
+    if(!viewOnly){
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(); } });
+    } else g.style.cursor = "default";
     svg.appendChild(g);
   });
   t.appendChild(svg);
+  if(viewOnly) return;
   state.grade = ()=>{
     state.locked = true;
     const ok = equiv(state.sel, it.answer);
@@ -627,6 +630,11 @@ function renderFill(it, t){
     audio.appendChild(spkBtn(it.audio, "big"));
     audio.insertAdjacentHTML("beforeend", '<p style="color:var(--muted);margin:0 0 1rem">Escucha y completa la frase.</p>');
     t.querySelector(".opts").before(audio);
+  }
+  if(it.tree){
+    const tree = document.createElement("div");
+    renderTree(it, tree, true);
+    t.querySelector(".opts").before(tree.querySelector(".tree"));
   }
   const box = t.querySelector(".opts"), blank = $("#blank");
   if(!it.audio) t.querySelector(".prompt").prepend(spkBtn(`${it.before} ... ${it.after}`, "sm"));
