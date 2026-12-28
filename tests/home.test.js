@@ -67,6 +67,9 @@ test("the simplified home has one centered topic that expands all three activiti
   }
   assert.match(read(".github/workflows/pages.yml"), /temas\.js/);
   assert.match(read("styles.css"), /\.topic-home\s*\{[^}]*justify-content:\s*center/);
+  assert.match(read("styles.css"), /\.topic-page\s*\{[^}]*background:\s*#131F24/);
+  assert.match(read("familia-3.html"), /--bg:#131F24/);
+  assert.match(html, /href="styles\.css\?v=3"/);
 });
 
 test("the family topic expands and activity buttons respect prerequisite approvals", () => {

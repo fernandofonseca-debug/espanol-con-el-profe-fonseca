@@ -313,13 +313,13 @@ h1 { font: 800 clamp(24px, 3vw, 30px)/1.2 "Manrope", sans-serif; letter-spacing:
   .page-heading .primary-button { gap: 5px; padding: 0 8px; }
 }
 
-.topic-page { min-height: 100vh; display: flex; flex-direction: column; }
+.topic-page { background: #131F24; color: #F1F7FB; min-height: 100vh; display: flex; flex-direction: column; }
 .topic-brand { align-items: center; display: flex; gap: 11px; left: clamp(20px, 4vw, 56px); position: absolute; top: 28px; }
 .topic-brand-mark { align-items: center; background: var(--green); border-radius: 12px; color: #fff; display: flex; font: 800 24px "Manrope", sans-serif; height: 42px; justify-content: center; width: 42px; }
 .topic-brand-name { font: 800 15px/1.1 "Manrope", sans-serif; letter-spacing: -.5px; }
 .topic-brand-name span { color: var(--muted); display: block; font: 600 11px "DM Sans", sans-serif; letter-spacing: .2px; margin-top: 4px; }
 .topic-home { align-items: center; display: flex; flex: 1; flex-direction: column; justify-content: center; margin: 0 auto; max-width: 620px; padding: 100px 22px 65px; text-align: center; width: 100%; }
-.topic-eyebrow { color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: 1px; margin: 0 0 9px; text-transform: uppercase; }
+.topic-eyebrow { color: #58CC02; font-size: 13px; font-weight: 700; letter-spacing: 1px; margin: 0 0 9px; text-transform: uppercase; }
 .topic-home h1 { font-size: clamp(30px, 5vw, 42px); letter-spacing: -1.5px; margin: 0 0 10px; }
 .topic-instructions { color: var(--muted); font-size: 16px; margin: 0 0 30px; }
 .topic-picker { text-align: left; width: 100%; }
