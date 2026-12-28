@@ -14,7 +14,7 @@ const SECTIONS = [
 const ITEMS = [
   {type:"fill", before:"Ana es", after:" hermana.", noPromptAudio:true, options:["mi","mis","tus","tengo"], answer:"mi", note:"Mi is used with one person: mi hermana."},
   {type:"fill", before:"Pedro y Rosa son", after:" abuelos.", noPromptAudio:true, options:["mis","mi","tu","tiene"], answer:"mis", note:"Mis is used with plural nouns: mis abuelos."},
-  {type:"order", en:"I have a sister.", answer:"Yo tengo una hermana", extra:["tiene","hermano"]},
+  {type:"order", en:"I only have one sister.", answer:"Yo solamente tengo una hermana", extra:["tiene","hermano"]},
   {type:"choice", english:true, q:"¿Qué significa “el novio”?", options:["boyfriend","girlfriend","husband","brother"], answer:"boyfriend", note:"El novio = boyfriend; la novia = girlfriend."},
   {type:"listen", audio:"la novia", options:["la novia","el novio","la sobrina","la nieta"], answer:"la novia", note:"La novia = girlfriend."},
   {type:"order_en", es:"Él es mi novio.", answer:"He is my boyfriend", extra:["girlfriend","brother"], note:"Él es mi novio = He is my boyfriend."},

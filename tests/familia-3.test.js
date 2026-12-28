@@ -61,3 +61,8 @@ test("fill exercises hide the sentence audio until the answer is checked", () =>
     assert.notEqual(item.noCheckAudio, true, item.before);
   }
 });
+
+test("the third exercise practices solamente", () => {
+  assert.equal(items[2].en, "I only have one sister.");
+  assert.equal(items[2].answer, "Yo solamente tengo una hermana");
+});
