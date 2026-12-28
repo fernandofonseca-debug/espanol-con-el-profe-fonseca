@@ -272,7 +272,7 @@ test("part three phrases and chat replies use the supplied recordings", () => {
     "yo tengo un hermano y una hermana": "Yo_tengo_un_hermano_y_una_hermana.mp3",
     "yo tengo dos primos": "Yo_tengo_dos_primos.mp3",
     "sí yo tengo un hijo": "S_yo_tengo_un_hijo.mp3",
-    "yo tengo un tío": "S_yo_tengo_un_t_o.mp3",
+    "yo tengo un tío": "Yo_tengo_un_t_o.mp3",
     "yo tengo dos hijas": "S_yo_tengo_dos_hijas.mp3",
     "mi tía tiene un hijo": "Mi_t_a_tiene_un_hijo.mp3",
     "mi abuela tiene tres nietos": "Mi_abuela_tiene_tres_nietos.mp3",
@@ -286,6 +286,39 @@ test("part three phrases and chat replies use the supplied recordings", () => {
     assert.equal(audioFiles[phrase], file, `${phrase} uses its supplied recording`);
     assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
   }
+});
+
+test("part four words, phrases, and chat options use the supplied recordings", () => {
+  const {sections, items} = vm.runInNewContext(contentScript + "\n({sections:SECTIONS, items:ITEMS})");
+  assert.equal(sections[3].title, "Solamente y también");
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const expected = {
+    "ella es mi esposa": "Ella_es_mi_esposa.mp3",
+    "sí solamente tengo una hija": "S_solamente_tengo_una_hija.mp3",
+    "yo también soy tío": "Yo_tambi_n_soy_t_o.mp3",
+    "tienes hijos": "Tienes_hijos.mp3",
+    "yo solamente tengo una abuela": "Yo_solamente_tengo_una_abuela.mp3",
+    "yo solamente tengo un hijo": "Yo_solamente_tengo_un_hijo.mp3",
+    "yo también tengo una hermana": "Yo_tambi_n_tengo_una_hermana.mp3",
+    "yo también tengo una tía": "Yo_tambi_n_tengo_una_t_a.mp3",
+    "yo solamente tengo un tío": "Yo_solamente_tengo_un_t_o.mp3",
+    "yo también tengo un tío": "Yo_tambi_n_tengo_un_t_o.mp3",
+    "yo tengo un tío": "Yo_tengo_un_t_o.mp3",
+    "yo también tengo un primo": "Yo_tambi_n_tengo_un_primo.mp3",
+    "yo tengo un primo y también una prima": "Yo_tengo_un_primo_y_tambi_n_una_prima.mp3",
+    "yo solamente tengo una tía": "Yo_solamente_tengo_una_t_a.mp3",
+    "yo solamente tengo un hermano": "Yo_solamente_tengo_un_hermano.mp3",
+    "también": "tambi_n.mp3",
+    "solamente": "solamente.mp3"
+  };
+  for (const [phrase, file] of Object.entries(expected)) {
+    assert.equal(audioFiles[phrase], file, `${phrase} uses its supplied recording`);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+  }
+  assert.ok(items[39].options.includes("Ella es mi esposa."));
+  assert.ok(items[39].options.includes("Yo también soy tío."));
+  assert.ok(!items[39].options.includes("Yo también soy tía."));
 });
 
 test("the chat options use their recorded audio", () => {

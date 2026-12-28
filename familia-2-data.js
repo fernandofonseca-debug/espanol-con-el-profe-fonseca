@@ -84,7 +84,7 @@ const ITEMS = [
 { type:"order", en:"I only have one son.", answer:"Yo solamente tengo un hijo", extra:["hija","también"] },
 { type:"dictation", audio:"Yo solamente tengo una abuela.",
   note:"Solamente tengo una abuela = I only have one grandmother." },
-{ type:"chat", who:"Carmen", says:"¿Tienes hijos?", options:["Sí, solamente tengo una hija.","Ella es mi esposa.","Yo también soy tía."], answer:"Sí, solamente tengo una hija.",
+{ type:"chat", who:"Carmen", says:"¿Tienes hijos?", options:["Sí, solamente tengo una hija.","Ella es mi esposa.","Yo también soy tío."], answer:"Sí, solamente tengo una hija.",
   note:"¿Tienes hijos? = Do you have children? Answer with tengo." },
 { type:"tree", q:"Identifica al esposo de Ana.", answer:"Luis",
   note:"Esposo = husband. Luis is next to Ana in the tree." },
