@@ -181,10 +181,15 @@ test("the new recordings are used in both activities and the aunt dictation", ()
     const html = fs.readFileSync(path.join(root, page), "utf8");
     const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
     for (const [phrase, file] of Object.entries(expected)) {
+      if (phrase === "ella es mi tía" && page === "familia-2.html") continue;
       assert.equal(audioFiles[phrase], file);
       assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
     }
   }
+  const secondActivityHtml = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  const secondActivityAudioFiles = vm.runInNewContext(`(${secondActivityHtml.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  assert.equal(secondActivityAudioFiles["ella es mi tía"], "Ella_es_mi_t_a_parte3.mp3");
+  assert.ok(fs.existsSync(path.join(root, "audio", "Ella_es_mi_t_a_parte3.mp3")));
 });
 
 test("all newly uploaded recordings are mapped to existing audio files", () => {
@@ -193,7 +198,7 @@ test("all newly uploaded recordings are mapped to existing audio files", () => {
   assert.ok(match, "AUDIO_FILE mapping exists");
   const audioFiles = vm.runInNewContext(`(${match[1].slice(0, -1)})`);
   const expected = [
-    "S_tengo_una_hermana.mp3", "Qui_n_es_ella.mp3", "esposa.mp3",
+    "S_tengo_una_hermana_parte3.mp3", "Qui_n_es_ella.mp3", "esposa.mp3",
     "Ana_es_la_esposa_de_Luis.mp3", "l_es_mi_hijo.mp3", "Ella_es_mi_hermana.mp3",
     "Rosa_y_Pedro_son_mis_abuelos.mp3", "son.mp3", "Ella_es_mi_madre.mp3",
     "Ella_es_mi_abuela.mp3", "l_es_mi_t_o.mp3", "Luis_es_el_esposo_de_Ana.mp3",
@@ -208,6 +213,33 @@ test("all newly uploaded recordings are mapped to existing audio files", () => {
   assert.equal(audioFiles.hijo, "hijo.mp3");
   assert.equal(audioFiles.esposo, "esposo.mp3");
   assert.equal(audioFiles["sofía es la hija de ana"], "Sof_a_es_la_hija_de_ana.mp3");
+});
+
+test("part three phrases and chat replies use the supplied recordings", () => {
+  const items = vm.runInNewContext(contentScript + "\nITEMS");
+  assert.deepEqual(Array.from(items.slice(20, 30), item => item.type), [
+    "order_en", "fill", "order", "choice", "write", "listen", "order", "fill", "dictation", "chat"
+  ]);
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const partThreeRecordings = {
+    "yo tengo una hermana": "Yo_tengo_una_hermana_parte3.mp3",
+    "yo tengo un hermano y una hermana": "Yo_tengo_un_hermano_y_una_hermana.mp3",
+    "yo tengo dos primos": "Yo_tengo_dos_primos.mp3",
+    "sí yo tengo un hijo": "S_yo_tengo_un_hijo.mp3",
+    "yo tengo un tío": "S_yo_tengo_un_t_o.mp3",
+    "yo tengo dos hijas": "S_yo_tengo_dos_hijas.mp3",
+    "mi tía tiene un hijo": "Mi_t_a_tiene_un_hijo.mp3",
+    "mi abuela tiene tres nietos": "Mi_abuela_tiene_tres_nietos.mp3",
+    "yo tengo una esposa": "Yo_tengo_una_esposa.mp3",
+    "ella es mi tía": "Ella_es_mi_t_a_parte3.mp3",
+    "sí tengo una hermana": "S_tengo_una_hermana_parte3.mp3",
+    "es la esposa de luis": "Es_la_esposa_de_Luis.mp3"
+  };
+  for (const [phrase, file] of Object.entries(partThreeRecordings)) {
+    assert.equal(audioFiles[phrase], file, `${phrase} uses its supplied recording`);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+  }
 });
 
 test("the chat options use their recorded audio", () => {
