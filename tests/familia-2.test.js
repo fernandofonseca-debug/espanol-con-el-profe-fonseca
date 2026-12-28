@@ -79,6 +79,21 @@ test("section two contains five exercises of ten valid questions", () => {
   }
 });
 
+test("the solamente and también part excludes en realidad", () => {
+  const {sections, items} = vm.runInNewContext(contentScript + "\n({sections:SECTIONS, items:ITEMS})");
+  const part = sections[3];
+  const questions = items.slice(30, 40);
+  assert.equal(part.title, "Solamente y también");
+  assert.equal(part.sub, "solamente, también");
+  assert.deepEqual(Array.from(part.intro.words, word => word[0]), ["solamente", "también"]);
+  assert.doesNotMatch(JSON.stringify({part, questions}), /en realidad|actually/i);
+  assert.equal(questions[4].es, "Yo también tengo un primo.");
+  assert.equal(questions[4].answer, "I also have a cousin");
+  assert.equal(questions[7].answer, "Yo solamente tengo un hijo");
+  assert.ok(questions.filter(item => JSON.stringify(item).includes("solamente")).length >= 4);
+  assert.ok(questions.filter(item => JSON.stringify(item).includes("también")).length >= 4);
+});
+
 test("family activities and their parts use the requested navigation labels", () => {
   const first = fs.readFileSync(path.join(root, "familia-1.html"), "utf8");
   const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
