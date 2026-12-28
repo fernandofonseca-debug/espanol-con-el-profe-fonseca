@@ -71,14 +71,14 @@
 }
 
 .activity-button.activity-button--progress {
-  background: transparent;
-  border-color: var(--line, #37464f);
-  box-shadow: 0 4px 0 var(--line, #37464f);
-  color: var(--cobalt, #1cb0f6);
+  background: rgba(255, 75, 75, 0.12);
+  border-color: #a85a63;
+  box-shadow: 0 4px 0 #793940;
+  color: #d98b92;
 }
 
 .activity-button.activity-button--progress:active {
-  box-shadow: 0 1px 0 var(--line, #37464f);
+  box-shadow: 0 1px 0 #793940;
 }
 
 .activity-button.activity-button--danger {

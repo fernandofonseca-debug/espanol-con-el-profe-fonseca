@@ -99,7 +99,7 @@ test("family activities and their parts use the requested navigation labels", ()
   const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   for (const html of [first, second]) {
     assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
-    assert.match(html, /href="activity-ui\.css"/);
+    assert.match(html, /href="activity-ui\.css(?:\?v=2)?"/);
     assert.ok(html.indexOf('id="sumBtn"') > html.indexOf("Tus resultados se guardan"));
     assert.doesNotMatch(html, />Volver(?:\s|<)/);
     assert.doesNotMatch(html, /Sección|sección|Arma la frase/);
@@ -115,6 +115,10 @@ test("family activities and their parts use the requested navigation labels", ()
   assert.match(first, /activity-button--progress/);
   assert.match(second, /activity-button--progress/);
   assert.match(fs.readFileSync(path.join(root, "activity-ui.css"), "utf8"), /activity-button--danger/);
+  const sharedCss = fs.readFileSync(path.join(root, "activity-ui.css"), "utf8");
+  assert.match(sharedCss, /\.activity-button\.activity-button--progress\s*\{[^}]*background:\s*rgba\(255,\s*75,\s*75,\s*0\.12\)/);
+  assert.match(first, /activity-ui\.css\?v=2/);
+  assert.match(second, /activity-ui\.css\?v=2/);
   assert.doesNotMatch(second, /Five parts\./);
   assert.match(fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8"), /activity-ui\.css [^\n]*dist\//);
 });
