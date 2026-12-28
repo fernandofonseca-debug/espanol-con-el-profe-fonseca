@@ -373,7 +373,7 @@ test("the Rosa chat has the four new response choices", () => {
   assert.equal(item.answer, "Es mi abuela, la madre de mi padre.");
   assert.deepEqual(Array.from(item.options), [
     "Es mi abuela, la madre de mi padre.",
-    "Sí, tengo solamente una tía.",
+    "Sí, solamente tengo una tía.",
     "Yo también tengo una prima."
   ]);
 });
