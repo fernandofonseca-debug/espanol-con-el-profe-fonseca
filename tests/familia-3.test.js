@@ -82,3 +82,22 @@ test("the first part's chat asks who she is", () => {
   assert.ok(item.options.includes(item.answer));
   assert.ok(item.options.includes("Él es mi novio."));
 });
+
+test("the first part uses the supplied recordings", () => {
+  const html = read("familia-3.html");
+  const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const recordings = {
+    "ella es mi novia":"Ella_es_mi_novia.mp3", "él es mi novio":"l_es_mi_novio.mp3",
+    "tienes novia":"Tienes_novia.mp3", "tienes novio":"Tienes_novio.mp3",
+    "tienes una hermana":"Tienes_una_hermana.mp3", "quién es ella":"Qui_n_es_ella-1.mp3",
+    "yo solamente tengo una hermana":"Yo_solamente_tengo_una_hermana.mp3",
+    "pedro y rosa son mis abuelos":"Pedro_y_Rosa_son_mis_abuelos.mp3",
+    "ana es mi hermana":"Ana_es_mi_hermana.mp3",
+    "tu":"tu.mp3", "mis":"mis.mp3", "tus":"tus.mp3",
+    "la novia":"la_novia.mp3", "el novio":"el_novio.mp3", "novia":"novia.mp3", "novio":"novio.mp3"
+  };
+  for (const [phrase, file] of Object.entries(recordings)) {
+    assert.equal(map[phrase], file);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
