@@ -84,13 +84,25 @@ test("family activities and their parts use the requested navigation labels", ()
   const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   for (const html of [first, second]) {
     assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
+    assert.ok(html.indexOf('id="sumBtn"') > html.indexOf("Tus resultados se guardan"));
     assert.doesNotMatch(html, />Volver(?:\s|<)/);
+    assert.doesNotMatch(html, /Sección|sección|Arma la frase/);
+    assert.match(html, /title = "Escribe la frase\."/);
     assert.match(html, /<h2>Parte \$\{l\.num\}: \$\{l\.title\}<\/h2>/);
   }
   assert.match(first, /<h2>Actividad 1: Vocabulario<\/h2>/);
   assert.match(second, /<h2>Actividad 2: Esta es mi familia<\/h2>/);
   assert.match(first, /class="btn sumbtn" id="nextBlockHome"[^>]*>Ir a la actividad 2<\/a>/);
   assert.match(second, /class="btn"[^>]*>Regresar a la Actividad 1<\/a>/);
+});
+
+test("activity two uses the same four-life limit as activity one", () => {
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /const MAX_LIVES = 4/);
+  assert.match(html, /lives = MAX_LIVES; renderHearts\(\)/);
+  assert.match(html, /function renderHearts\(\)/);
+  assert.match(html, /lives = Math\.max\(0, lives - 1\)/);
+  assert.match(html, /if\(lives === 0\) c\.onclick = noLives/);
 });
 
 test("the ninth question provides the complete sentence as audio", () => {
