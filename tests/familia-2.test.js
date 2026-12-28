@@ -155,6 +155,27 @@ test("phrase typing and word-order activities share the same instruction", () =>
   assert.match(html, /it\.type === "order"\) \{ title = "Escribe la frase\."/);
 });
 
+test("the new recordings are used in both activities and the aunt dictation", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[18]");
+  assert.equal(item.type, "dictation");
+  assert.equal(item.audio, "Ella es mi tía.");
+  const expected = {
+    "ella es mi tía": "Ella_es_mi_t_a.mp3",
+    "luis": "Luis.mp3",
+    "tienen": "tienen.mp3",
+    "somos": "somos.mp3",
+    "soy": "soy.mp3"
+  };
+  for (const page of ["familia-1.html", "familia-2.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+    for (const [phrase, file] of Object.entries(expected)) {
+      assert.equal(audioFiles[phrase], file);
+      assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+    }
+  }
+});
+
 test("all newly uploaded recordings are mapped to existing audio files", () => {
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   const match = html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/);
