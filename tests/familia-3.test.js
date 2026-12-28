@@ -88,7 +88,7 @@ test("the first part uses the supplied recordings", () => {
   const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
   const recordings = {
     "ella es mi novia":"Ella_es_mi_novia.mp3", "él es mi novio":"l_es_mi_novio.mp3",
-    "tienes novia":"Tienes_novia.mp3", "tienes novio":"Tienes_novio.mp3",
+    "tienes novia":"Tienes_novia.mp3", "tiene novia":"Tiene_novia.mp3", "tienes novio":"Tienes_novio.mp3",
     "tienes una hermana":"Tienes_una_hermana.mp3", "quién es ella":"Qui_n_es_ella-1.mp3",
     "yo solamente tengo una hermana":"Yo_solamente_tengo_una_hermana.mp3",
     "pedro y rosa son mis abuelos":"Pedro_y_Rosa_son_mis_abuelos.mp3",
