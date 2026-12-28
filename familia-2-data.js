@@ -86,7 +86,7 @@ const ITEMS = [
   note:"Solamente tengo una abuela = I only have one grandmother." },
 { type:"chat", who:"Carmen", says:"¿Tienes hijos?", options:["Sí, solamente tengo una hija.","Ella es mi esposa.","Yo también soy tío."], answer:"Sí, solamente tengo una hija.",
   note:"¿Tienes hijos? = Do you have children? Answer with tengo." },
-{ type:"tree", q:"Identifica al esposo de Ana.", answer:"Luis",
+{ type:"tree", q:"Identifica al esposo de Ana.", answer:"Luis", noPromptAudio:true,
   note:"Esposo = husband. Luis is next to Ana in the tree." },
 { type:"tree", q:"Identifica a Sofía, la nieta de Pedro.", answer:"Sofía",
   note:"Nieta = granddaughter. Pedro → Ana → Sofía." },

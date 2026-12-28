@@ -172,6 +172,16 @@ test("the tenth question asks for the relationship using the family tree", () =>
   assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
 });
 
+test("the first family-tree question hides its prompt audio", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[40]");
+  assert.equal(item.type, "tree");
+  assert.equal(item.q, "Identifica al esposo de Ana.");
+  assert.equal(item.answer, "Luis");
+  assert.equal(item.noPromptAudio, true);
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /if\(it\.noPromptAudio\) t\.querySelectorAll\("\.passage \.spk, \.prompt \.spk"\)\.forEach\(button => button\.remove\(\)\)/);
+});
+
 test("activity two part two question two is a fill-in with audio only after checking", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[11]");
   assert.equal(item.type, "fill");
