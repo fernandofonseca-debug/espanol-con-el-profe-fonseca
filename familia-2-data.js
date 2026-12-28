@@ -62,7 +62,7 @@ const ITEMS = [
 { type:"listen", audio:"Yo tengo dos hijas.", options:["Yo tengo dos hijas.","Yo tengo dos hijos.","Yo tengo una hija.","Yo tengo dos tías."], answer:"Yo tengo dos hijas.",
   note:"Dos hijas = two daughters. Listen for -as (feminine plural)." },
 { type:"order", en:"My aunt has a son.", answer:"Mi tía tiene un hijo", extra:["tengo","hija"] },
-{ type:"fill", before:"Mi abuela", after:" tres nietos.", options:["tiene","tengo","es","son"], answer:"tiene",
+{ type:"fill", before:"Mi abuela", after:" tres nietos.", noPromptAudio:true, options:["tiene","tengo","es","son"], answer:"tiene",
   note:"Mi abuela (she) tiene = my grandmother has. Tengo is only for yo." },
 { type:"dictation", audio:"Yo tengo una esposa.",
   note:"Yo tengo una esposa = I have a wife." },

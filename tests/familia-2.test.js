@@ -143,6 +143,15 @@ test("the fill prompt for having a brother and sister hides its audio button", (
   assert.equal(item.audio, undefined);
 });
 
+test("the fill prompt about grandmother's three grandchildren hides its audio button", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[27]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.before, "Mi abuela");
+  assert.equal(item.after, " tres nietos.");
+  assert.equal(item.noPromptAudio, true);
+  assert.equal(item.audio, undefined);
+});
+
 test("the tenth question asks for the relationship using the family tree", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[9]");
   assert.equal(item.type, "fill");
