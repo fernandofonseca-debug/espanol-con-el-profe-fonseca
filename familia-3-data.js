@@ -21,7 +21,7 @@ const ITEMS = [
   {type:"match", pairs:[["el novio","boyfriend"],["la novia","girlfriend"],["el esposo","husband"],["la esposa","wife"],["la hermana","sister"]]},
   {type:"fill", before:"Ella es mi", after:".", noPromptAudio:true, options:["novia","novio","padre","abuelo"], answer:"novia", note:"Ella and novia refer to a woman or girl."},
   {type:"write", q:"Escribe en español: She is my girlfriend.", answer:"Ella es mi novia", accept:["Es mi novia"], note:"She is my girlfriend = Ella es mi novia."},
-  {type:"chat", who:"Ana", says:"¿Quién es ella?", options:["Él es mi novio.","Sí, tengo una hermana.","Ella es mi novia."], answer:"Ella es mi novia.", note:"¿Quién es ella? asks who she is."},
+  {type:"chat", who:"Pedro", says:"¿Quién es ella?", options:["Él es mi novio.","Sí, tengo una hermana.","Ella es mi novia."], answer:"Ella es mi novia.", note:"¿Quién es ella? asks who she is."},
 
   {type:"choice", english:true, q:"¿Qué significa “el cuñado”?", options:["brother-in-law","sister-in-law","uncle","boyfriend"], answer:"brother-in-law", note:"El cuñado = brother-in-law."},
   {type:"listen", audio:"la cuñada", options:["la cuñada","el cuñado","la novia","la prima"], answer:"la cuñada", note:"La cuñada = sister-in-law."},

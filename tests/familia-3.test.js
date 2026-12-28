@@ -77,6 +77,7 @@ test("the fifth exercise asks students to identify the spoken question", () => {
 
 test("the first part's chat asks who she is", () => {
   const item = items[9];
+  assert.equal(item.who, "Pedro");
   assert.equal(item.says, "¿Quién es ella?");
   assert.equal(item.answer, "Ella es mi novia.");
   assert.ok(item.options.includes(item.answer));
