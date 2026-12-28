@@ -66,7 +66,7 @@ const ITEMS = [
   note:"Mi abuela (she) tiene = my grandmother has. Tengo is only for yo." },
 { type:"dictation", audio:"Yo tengo una esposa.",
   note:"Yo tengo una esposa = I have a wife." },
-{ type:"chat", who:"Diego", says:"¿Tienes hermanos?", options:["Sí, tengo una hermana.","Ella es mi tía.","Es la esposa de Luis."], answer:"Sí, tengo una hermana.",
+{ type:"chat", who:"Diego", says:"¿Tienes hermanos?", options:["Sí, tengo una hermana.","Yo también soy tío.","Es la esposa de Luis."], answer:"Sí, tengo una hermana.",
   note:"¿Tienes…? asks do you have…? Answer with tengo: Sí, tengo una hermana." },
 { type:"order_en", es:"Yo solamente tengo un hermano.", answer:"I only have one brother", extra:["also","two"], newWord:"solamente",
   note:"Solamente = only. It goes before the verb: solamente tengo." },

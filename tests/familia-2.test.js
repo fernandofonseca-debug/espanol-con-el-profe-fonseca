@@ -263,6 +263,8 @@ test("part three phrases and chat replies use the supplied recordings", () => {
     "order_en", "fill", "order", "choice", "write", "listen", "order", "fill", "dictation", "chat"
   ]);
   assert.equal(items[29].says, "¿Tienes hermanos?");
+  assert.ok(items[29].options.includes("Yo también soy tío."));
+  assert.ok(!items[29].options.includes("Ella es mi tía."));
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
   const partThreeRecordings = {
