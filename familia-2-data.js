@@ -103,6 +103,6 @@ const ITEMS = [
 { type:"order", en:"I have a big family.", answer:"Yo tengo una familia grande", extra:["pequeña","es"] },
 { type:"choice", q:"¿Quién es el hijo de mi tía Carmen?", options:["Ella no tiene hijos.","Es Sofía.","Ella también tiene una hija.","Ella solamente tiene un perro."], answer:"Ella no tiene hijos.",
   note:"Carmen has no children: Ella no tiene hijos." },
-{ type:"chat", who:"Sofía", says:"¿Quién es Rosa?", options:["Es mi abuela, la madre de Ana.","Es mi hija, Sofía.","Sí, tengo una abuela."], answer:"Es mi abuela, la madre de Ana.",
+{ type:"chat", who:"Sofía", says:"¿Quién es Rosa?", options:["Es mi abuela, la madre de mi padre.","Sí, tengo solamente una tía.","Yo también tengo una prima."], answer:"Es mi abuela, la madre de mi padre.",
   note:"¿Quién es…? → say who she is: Es mi abuela." },
 ];
