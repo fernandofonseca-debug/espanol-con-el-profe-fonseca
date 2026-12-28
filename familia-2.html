@@ -707,7 +707,7 @@ function renderFill(it, t){
     state.btn.classList.add(ok?"ok":"bad");
     if(!ok) [...t.querySelectorAll(".opt")].find(x=>x.firstChild.textContent===it.answer).classList.add("ok");
     const full = `${it.before} ${it.answer}${it.after}`;
-    return {ok, sol: full, note: it.note, say: full, suppressFx: it.suppressFx};
+    return {ok, sol: full, note: it.note, say: it.noCheckAudio ? null : full, suppressFx: it.suppressFx};
   };
 }
 

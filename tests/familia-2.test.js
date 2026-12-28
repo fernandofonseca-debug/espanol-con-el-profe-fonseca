@@ -190,6 +190,19 @@ test("the second family-tree question names the relationship and hides prompt au
   assert.equal(item.noPromptAudio, true);
 });
 
+test("part five question four asks about an uncle's wife without audio", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[43]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.before, "La esposa de mi tío es mi");
+  assert.equal(item.after, ".");
+  assert.deepEqual(Array.from(item.options), ["tía", "abuela", "prima", "sobrina"]);
+  assert.equal(item.answer, "tía");
+  assert.equal(item.noPromptAudio, true);
+  assert.equal(item.noCheckAudio, true);
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /say: it\.noCheckAudio \? null : full/);
+});
+
 test("activity two part two question two is a fill-in with audio only after checking", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[11]");
   assert.equal(item.type, "fill");
