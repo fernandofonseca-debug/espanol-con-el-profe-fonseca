@@ -132,6 +132,12 @@ test("activity two uses the same four-life limit as activity one", () => {
   assert.match(html, /if\(lives === 0\) c\.onclick = noLives/);
 });
 
+test("activity two navigation buttons have the same spacing as the parts", () => {
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /\.path\{[^}]*gap:1rem/);
+  assert.match(html, /#nextBlockHome \+ \.activity-button\{margin-top:1rem\}/);
+});
+
 test("the ninth question provides the complete sentence as audio", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[8]");
   assert.equal(item.type, "fill");
