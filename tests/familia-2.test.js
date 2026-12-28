@@ -143,6 +143,17 @@ test("activity two part two question two is a fill-in with audio only after chec
   assert.equal(audioFiles["ella es mi abuela"], "Ella_es_mi_abuela.mp3");
 });
 
+test("phrase typing and word-order activities share the same instruction", () => {
+  const items = vm.runInNewContext(contentScript + "\nITEMS");
+  assert.ok(items.some(item => item.type === "write"));
+  assert.ok(items.some(item => item.type === "order"));
+  assert.ok(items.some(item => item.type === "order_en"));
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /it\.type === "write"\)\{ title = "Escribe la frase\."/);
+  assert.match(html, /it\.type === "order_en"\)\{ title = "Escribe la frase\."/);
+  assert.match(html, /it\.type === "order"\) \{ title = "Escribe la frase\."/);
+});
+
 test("all newly uploaded recordings are mapped to existing audio files", () => {
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   const match = html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/);
