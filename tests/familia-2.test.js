@@ -78,3 +78,9 @@ test("section two contains five exercises of ten valid questions", () => {
     if (item.type === "chat") assert.ok(item.who && item.says && item.note);
   }
 });
+
+test("the ninth question provides the complete sentence as audio", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[8]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.audio, `${item.before} ${item.answer}${item.after}`);
+});

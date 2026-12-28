@@ -28,7 +28,7 @@ const ITEMS = [
 { type:"match", pairs:[["el hijo","son"],["la hija","daughter"],["el esposo","husband"],["la esposa","wife"],["el nieto","grandson"]] },
 { type:"order_en", es:"Sofía es la nieta de Rosa.", answer:"Sofía is the granddaughter of Rosa", extra:["grandmother","daughter"], newWord:"nieta",
   note:"Sofía is the daughter of Ana, and Ana is the daughter of Rosa: Sofía is the nieta of Rosa." },
-{ type:"fill", before:"Luis es el", after:" de Ana.", options:["esposo","hijo","nieto","abuelo"], answer:"esposo",
+{ type:"fill", before:"Luis es el", after:" de Ana.", audio:"Luis es el esposo de Ana.", options:["esposo","hijo","nieto","abuelo"], answer:"esposo",
   note:"Luis and Ana are married: Luis is the esposo (husband) of Ana." },
 { type:"tree", q:"Identifica a Sofía, la hija de Ana.", answer:"Sofía",
   note:"Hija = daughter. Sofía is the girl below Ana in the tree." },

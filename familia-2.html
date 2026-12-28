@@ -278,7 +278,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 </div>
 
 <script src="progreso-familia.js"></script>
-<script src="familia-2-data.js?v=3"></script>
+<script src="familia-2-data.js?v=4"></script>
 <script>
 /* El contenido editable de la actividad está en familia-2-data.js. */
 const PASS_MARK = 70;
@@ -625,10 +625,11 @@ function renderFill(it, t){
     const audio = document.createElement("div");
     audio.style.cssText = "text-align:center;margin:-.75rem 0 1.25rem";
     audio.appendChild(spkBtn(it.audio, "big"));
+    audio.insertAdjacentHTML("beforeend", '<p style="color:var(--muted);margin:0 0 1rem">Escucha y completa la frase.</p>');
     t.querySelector(".opts").before(audio);
   }
   const box = t.querySelector(".opts"), blank = $("#blank");
-  t.querySelector(".prompt").prepend(spkBtn(`${it.before} ... ${it.after}`, "sm"));
+  if(!it.audio) t.querySelector(".prompt").prepend(spkBtn(`${it.before} ... ${it.after}`, "sm"));
   shuffle(it.options).forEach(o=>{
     const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
     b.onclick = ()=>{ box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); blank.textContent = o; state.sel = o; state.btn = b; $("#check").disabled = false; };
