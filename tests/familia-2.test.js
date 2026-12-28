@@ -198,3 +198,20 @@ test("all newly uploaded recordings are mapped to existing audio files", () => {
   assert.equal(audioFiles.esposo, "esposo.mp3");
   assert.equal(audioFiles["sofía es la hija de ana"], "Sof_a_es_la_hija_de_ana.mp3");
 });
+
+test("the chat options use their recorded audio", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[19]");
+  assert.ok(item.options.includes("Mucho gusto."));
+  assert.ok(item.options.includes("Es mi hermana, Sofía."));
+  for (const page of ["familia-1.html", "familia-2.html"]) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+    for (const [phrase, file] of Object.entries({
+      "mucho gusto": "Mucho_gusto.mp3",
+      "es mi hermana sofía": "Es_mi_hermana_Sof_a.mp3"
+    })) {
+      assert.equal(audioFiles[phrase], file);
+      assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
+    }
+  }
+});
