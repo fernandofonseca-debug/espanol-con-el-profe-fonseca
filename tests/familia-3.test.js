@@ -51,3 +51,13 @@ test("third activity requires completion of the second and keeps its scores sepa
   assert.match(html, /section\("familia-3"\)/);
   assert.match(read(".github/workflows/pages.yml"), /familia-3\.html familia-3-data\.js/);
 });
+
+test("fill exercises hide the sentence audio until the answer is checked", () => {
+  const fills = items.filter(item => item.type === "fill");
+  assert.ok(fills.length);
+  for (const item of fills) {
+    assert.equal(item.noPromptAudio, true, item.before);
+    assert.equal(item.audio, undefined, item.before);
+    assert.notEqual(item.noCheckAudio, true, item.before);
+  }
+});
