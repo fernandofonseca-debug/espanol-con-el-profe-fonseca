@@ -253,6 +253,7 @@ test("part three phrases and chat replies use the supplied recordings", () => {
   assert.deepEqual(Array.from(items.slice(20, 30), item => item.type), [
     "order_en", "fill", "order", "choice", "write", "listen", "order", "fill", "dictation", "chat"
   ]);
+  assert.equal(items[29].says, "¿Tienes hermanos?");
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
   const partThreeRecordings = {
@@ -265,6 +266,7 @@ test("part three phrases and chat replies use the supplied recordings", () => {
     "mi tía tiene un hijo": "Mi_t_a_tiene_un_hijo.mp3",
     "mi abuela tiene tres nietos": "Mi_abuela_tiene_tres_nietos.mp3",
     "yo tengo una esposa": "Yo_tengo_una_esposa.mp3",
+    "tienes hermanos": "Tienes_hermanos.mp3",
     "ella es mi tía": "Ella_es_mi_t_a_parte3.mp3",
     "sí tengo una hermana": "S_tengo_una_hermana_parte3.mp3",
     "es la esposa de luis": "Es_la_esposa_de_Luis.mp3"
