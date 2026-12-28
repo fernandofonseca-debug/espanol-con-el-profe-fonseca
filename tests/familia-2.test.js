@@ -84,16 +84,23 @@ test("family activities and their parts use the requested navigation labels", ()
   const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   for (const html of [first, second]) {
     assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
+    assert.match(html, /href="activity-ui\.css"/);
     assert.ok(html.indexOf('id="sumBtn"') > html.indexOf("Tus resultados se guardan"));
     assert.doesNotMatch(html, />Volver(?:\s|<)/);
     assert.doesNotMatch(html, /Sección|sección|Arma la frase/);
     assert.match(html, /title = "Escribe la frase\."/);
+    assert.match(html, /activity-header/);
+    assert.match(html, /activity-title/);
     assert.match(html, /<h2>Parte \$\{l\.num\}: \$\{l\.title\}<\/h2>/);
   }
-  assert.match(first, /<h2>Actividad 1: Vocabulario<\/h2>/);
-  assert.match(second, /<h2>Actividad 2: Esta es mi familia<\/h2>/);
-  assert.match(first, /class="btn sumbtn" id="nextBlockHome"[^>]*>Ir a la actividad 2<\/a>/);
-  assert.match(second, /class="btn"[^>]*>Regresar a la Actividad 1<\/a>/);
+  assert.match(first, /<h2 class="activity-title">Actividad 1: Vocabulario<\/h2>/);
+  assert.match(second, /<h2 class="activity-title">Actividad 2: Esta es mi familia<\/h2>/);
+  assert.match(first, /class="btn activity-button activity-button--primary sumbtn" id="nextBlockHome"[^>]*>Ir a la actividad 2<\/a>/);
+  assert.match(second, /class="btn activity-button activity-button--primary"[^>]*>Regresar a la Actividad 1<\/a>/);
+  assert.match(first, /activity-button--progress/);
+  assert.match(second, /activity-button--progress/);
+  assert.match(fs.readFileSync(path.join(root, "activity-ui.css"), "utf8"), /activity-button--danger/);
+  assert.doesNotMatch(second, /Five parts\./);
 });
 
 test("activity two uses the same four-life limit as activity one", () => {

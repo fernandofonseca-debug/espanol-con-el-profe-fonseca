@@ -187,6 +187,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   .btn.ghost{background:transparent;color:var(--cobalt);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)} .opt.sel,.wordcard.sel{border-color:var(--cobalt);background:#1C3240;color:var(--cobalt)} .footer.ok .fb small,.footer.bad .fb small{color:var(--ink)} .opt.ok,.wordcard.ok{border-color:var(--ok);background:#202F36;color:var(--ok)} .opt.bad{border-color:var(--bad);background:#202F36;color:var(--bad)}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="activity-ui.css">
 </head>
 <body>
 <div class="app">
@@ -206,23 +207,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="namebox">
     <h1>Actividad 2: Esta es mi familia</h1>
     <p>Primero aprueba la Actividad 1</p>
-    <a class="btn" href="familia-1.html" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
+    <a class="btn activity-button activity-button--primary" href="familia-1.html" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
   </div>
 </section>
 
 <!-- INICIO -->
 <section class="screen on" id="home">
-  <div class="hero">
+  <div class="hero activity-header">
     <h1>Aprende español<br>con el Profe Fonseca</h1>
     <p class="topic">Tema: <b>la familia</b></p>
-    <p class="who">Estudiante: <b id="whoHome"></b></p>
+    <p class="who student">Estudiante: <b id="whoHome"></b></p>
   </div>
-  <h2>Actividad 2: Esta es mi familia</h2>
-  <p lang="en">Five parts. Score 7 or more in each one to unlock the next. Tap the speaker to hear each sentence.</p>
+  <h2 class="activity-title">Actividad 2: Esta es mi familia</h2>
   <div class="path" id="path"></div>
-  <a href="familia-1.html" class="btn" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
+  <a href="familia-1.html" class="btn activity-button activity-button--primary" style="text-align:center;text-decoration:none">Regresar a la Actividad 1</a>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
-  <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver 👀 mi progreso</button>
+  <button class="btn ghost activity-button activity-button--progress sumbtn" id="sumBtn" style="display:none">Ver 👀 mi progreso</button>
 </section>
 
 <!-- LECCIÓN -->

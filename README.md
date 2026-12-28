@@ -25,4 +25,6 @@ Los datos de ejemplo y los cambios se guardan en el almacenamiento local del nav
 
 La Actividad 2, «Esta es mi familia», se abre al aprobar las cinco partes de la Actividad 1 en el mismo navegador. Cada actividad guarda sus calificaciones por separado en `profe-fonseca`. El avance anterior de la Actividad 1 se migra automáticamente; los resultados de la versión anterior de la Actividad 2 permanecen en `hola-es-2`, pero no se aplican a sus partes nuevas. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
 
+Las páginas de actividades reutilizan el encabezado (`activity-header`, `activity-title`) y los botones de `activity-ui.css`. Para nuevas actividades, incluye esa hoja de estilos y usa `activity-button--primary`, `activity-button--progress` o `activity-button--danger` según corresponda.
+
 Para comprobar la migración del progreso y el contenido de la Actividad 2, ejecuta `node --test tests/familia-2.test.js`.
