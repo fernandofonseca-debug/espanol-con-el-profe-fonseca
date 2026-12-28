@@ -1,0 +1,80 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const progressScript = fs.readFileSync(path.join(root, "progreso-familia.js"), "utf8");
+const contentScript = fs.readFileSync(path.join(root, "familia-2-data.js"), "utf8");
+
+function storage(initial = {}) {
+  const entries = new Map(Object.entries(initial));
+  return {
+    getItem: key => entries.has(key) ? entries.get(key) : null,
+    setItem: (key, value) => entries.set(key, value)
+  };
+}
+
+function progress(localStorage) {
+  return vm.runInNewContext(progressScript + "\nprogresoFamilia", {localStorage, console:{error(){}}});
+}
+
+test("migrates the first section without applying obsolete section-two scores", () => {
+  const old = {name:"Estudiante", xp:40, done:{s1:70,s2:80,s3:90,s4:100,s5:70}, dates:{s1:"2026-12-01"}};
+  const priorSecond = JSON.stringify({done:{s1:100}});
+  const local = storage({"hola-es":JSON.stringify(old), "hola-es-2":priorSecond});
+  const api = progress(local);
+  assert.equal(api.isApproved("familia-1"), true);
+  assert.equal(api.approvedCount(), 1);
+  assert.equal(api.section("familia-2").name, "Estudiante");
+  assert.equal(api.section("familia-2").done.s1, undefined);
+  assert.equal(local.getItem("hola-es-2"), priorSecond);
+});
+
+test("saving either section preserves the other section and shared identity", () => {
+  const local = storage();
+  const api = progress(local);
+  const first = api.section("familia-1");
+  first.name = "Estudiante";
+  first.done.s1 = 80;
+  api.saveSection("familia-1", first);
+  const second = api.section("familia-2");
+  second.done.s1 = 70;
+  api.saveSection("familia-2", second);
+  first.done.s2 = 90;
+  api.saveSection("familia-1", first);
+  const saved = JSON.parse(local.getItem("profe-fonseca"));
+  assert.equal(saved.name, "Estudiante");
+  assert.equal(saved.done["familia-1"].s2, 90);
+  assert.equal(saved.done["familia-2"].s1, 70);
+});
+
+test("storage errors are surfaced instead of resetting saved progress", () => {
+  const local = storage({"profe-fonseca":"not-json"});
+  const api = progress(local);
+  assert.throws(() => api.section("familia-1"), /No se pudo leer/);
+  assert.equal(local.getItem("profe-fonseca"), "not-json");
+});
+
+test("failed migration does not remove legacy progress", () => {
+  const legacy = JSON.stringify({name:"Estudiante", done:{s1:80}});
+  const local = {
+    getItem: key => key === "hola-es" ? legacy : null,
+    setItem() { throw new Error("storage unavailable"); }
+  };
+  assert.throws(() => progress(local).section("familia-1"), /No se pudo leer o guardar/);
+  assert.equal(local.getItem("hola-es"), legacy);
+});
+
+test("section two contains five exercises of ten valid questions", () => {
+  const result = vm.runInNewContext(contentScript + "\n({sections:SECTIONS, items:ITEMS})");
+  assert.equal(result.sections.length, 5);
+  assert.equal(result.items.length, 50);
+  assert.deepEqual(Array.from(result.items.slice(0, 3), item => item.type), ["order_en", "choice", "order_en"]);
+  for (const item of result.items) {
+    if (item.options) assert.ok(item.options.includes(item.answer));
+    if (item.type === "order_en" && item.newWord) assert.ok(item.es.includes(item.newWord));
+    if (item.type === "chat") assert.ok(item.who && item.says && item.note);
+  }
+});

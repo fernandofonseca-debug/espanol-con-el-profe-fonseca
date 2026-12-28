@@ -19,6 +19,16 @@ const app = document.querySelector("#app");
 const nav = document.querySelector("#main-nav");
 const modalRoot = document.querySelector("#modal-root");
 const toast = document.querySelector("#toast");
+const familySectionStatus = document.querySelector("#family-section-status");
+const familySectionLink = document.querySelector("#family-section-link");
+try {
+  const unlocked = progresoFamilia.isApproved("familia-1");
+  familySectionStatus.textContent = unlocked ? "Cinco ejercicios sobre la familia." : "Bloqueada: primero aprueba la sección 1.";
+  familySectionLink.style.display = unlocked ? "inline-block" : "none";
+} catch (error) {
+  console.error(error);
+  familySectionStatus.textContent = error.message;
+}
 const pageTitle = document.querySelector("#page-title");
 let role = "teacher";
 let currentPage = "Inicio";

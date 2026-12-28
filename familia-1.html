@@ -201,9 +201,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
     <p class="topic">Tema: <b>la familia</b></p>
     <p class="who">Estudiante: <b id="whoHome"></b></p>
   </div>
-  <h2>Bloque 1: Vocabulario</h2>
+  <h2>Sección 1: Vocabulario</h2>
   <div class="path" id="path"></div>
-  <a class="btn sumbtn" id="nextBlockHome" href="familia-2.html" style="display:none;text-align:center;text-decoration:none">Ir al bloque 2</a>
+  <a class="btn sumbtn" id="nextBlockHome" href="familia-2.html" style="display:none;text-align:center;text-decoration:none">Ir a la sección 2</a>
   <button class="btn ghost sumbtn" id="sumBtn" style="display:none">Ver mi resumen de calificaciones</button>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
 </section>
@@ -227,15 +227,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <div class="end">
     <div class="big" id="sumEmoji">📋</div>
     <h2>Resumen de calificaciones</h2>
-    <p id="sumSub">La familia — Bloque 1: Vocabulario</p>
+    <p id="sumSub">La familia — Sección 1: Vocabulario</p>
     <div class="result" aria-label="Resumen de calificaciones" style="margin-top:1rem">
       <div class="row"><span>Estudiante</span><span id="sName"></span></div>
       <div id="sRows"></div>
       <div class="row total"><span>Promedio</span><span id="sAvg"></span></div>
       <div class="row"><span>Resultado</span><span id="sPass"></span></div>
       <div class="row"><span>Fecha</span><span id="sDate"></span></div>
+      <div class="row"><span>Secciones aprobadas del tema</span><span id="sApproved"></span></div>
     </div>
-    <a class="btn" id="nextBlockSummary" href="familia-2.html" style="display:none;max-width:22rem;text-align:center;text-decoration:none">Ir al bloque 2</a>
+    <a class="btn" id="nextBlockSummary" href="familia-2.html" style="display:none;max-width:22rem;text-align:center;text-decoration:none">Ir a la sección 2</a>
     <button class="btn ghost" id="sumHome" style="max-width:22rem">Volver al inicio</button>
   </div>
 </section>
@@ -260,6 +261,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
+<script src="progreso-familia.js"></script>
 <script>
 /* ============================================================
    CONTENIDO. La familia: vocabulario, en 5 secciones de 10 actividades.
@@ -443,8 +445,8 @@ const XP_PER_ITEM = 10;
 
 /* ---------- almacenamiento (solo comodidad local) ---------- */
 const store = {
-  get(){ try{ return JSON.parse(localStorage.getItem("hola-es")||"{}"); }catch(e){ return {}; } },
-  set(v){ try{ localStorage.setItem("hola-es", JSON.stringify(v)); }catch(e){} }
+  get(){ try{ return progresoFamilia.section("familia-1"); }catch(e){ alert(e.message); throw e; } },
+  set(v){ progresoFamilia.saveSection("familia-1", v); }
 };
 let data = Object.assign({xp:0, streak:0, last:null, done:{}, dates:{}, name:""}, store.get());
 if(!data.dates) data.dates = {};
@@ -833,9 +835,11 @@ function next(){
   $("#prog").style.width = "100%";
   const acc = Math.round(correct / L.items.length * 100);
   const gained = correct * XP_PER_ITEM;
+  const previous = {xp:data.xp, streak:data.streak, last:data.last, done:{...data.done}, dates:{...data.dates}};
   data.xp += gained; bumpStreak();
   if(acc >= (data.done[L.id]||0)){ data.done[L.id] = acc; data.dates[L.id] = today(); }
-  store.set(data);
+  try { store.set(data); }
+  catch(e) { Object.assign(data, previous); idx--; alert(e.message); return; }
   $("#endEmoji").textContent = acc === 100 ? "🏆" : acc >= PASS_MARK ? "🎉" : "💪";
   $("#endTitle").textContent = acc === 100 ? "¡Perfecto!" : acc >= PASS_MARK ? "¡Sección aprobada!" : "Buen intento";
   $("#endSub").textContent = acc >= PASS_MARK ? `Sección ${L.num}: ${L.title}` : `Sección ${L.num}: ${L.title}. Necesitas ${PASS_MARK} puntos para aprobar. Repite la sección.`;
@@ -875,6 +879,7 @@ function renderSummary(){
   $("#nextBlockSummary").style.display = complete && allPass ? "block" : "none";
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
+  $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 5`;
   show("summary");
 }
 $("#sumBtn").onclick = renderSummary;
@@ -889,12 +894,13 @@ nameIn.addEventListener("input", ()=>{ nameBtn.disabled = nameIn.value.trim().le
 nameIn.addEventListener("keydown", e=>{ if(e.key==="Enter" && !nameBtn.disabled) nameBtn.click(); });
 nameBtn.onclick = ()=>{
   data.name = nameIn.value.trim().replace(/\s+/g," ");
-  store.set(data); renderHome(); show("home");
+  try { store.set(data); } catch(e) { alert(e.message); return; }
+  renderHome(); show("home");
 };
 /* atajos para el profe: #s2-3 abre la sección 2 en la actividad 3 (#b2-3 también vale); #reset borra nombre y progreso */
 function jumpFromHash(){
   if(location.hash === "#reset"){
-    try{ localStorage.removeItem("hola-es"); }catch(e){}
+    try{ progresoFamilia.saveSection("familia-1", {...data, done:{}, dates:{}}); }catch(e){ alert(e.message); return true; }
     data = {xp:0, streak:0, last:null, done:{}, dates:{}, name:""};
     nameIn.value = ""; nameBtn.disabled = true;
     show("name"); setTimeout(()=>nameIn.focus(), 50);
