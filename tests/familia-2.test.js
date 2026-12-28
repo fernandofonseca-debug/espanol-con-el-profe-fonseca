@@ -97,8 +97,13 @@ test("the solamente and también part excludes en realidad", () => {
 test("family activities and their parts use the requested navigation labels", () => {
   const first = fs.readFileSync(path.join(root, "familia-1.html"), "utf8");
   const second = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
-  for (const html of [first, second]) {
-    assert.match(html, /id="sumBtn"[^>]*>Ver 👀 mi progreso<\/button>/);
+  const third = fs.readFileSync(path.join(root, "familia-3.html"), "utf8");
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const html of [first, second, third]) {
+    assert.match(html, /id="sumBtn"[^>]*>👀 Ver mi progreso<\/button>/);
+    assert.doesNotMatch(html, />Ver 👀 mi progreso/);
+    assert.doesNotMatch(html, />(?!➡️\s)Ir a la actividad/);
+    assert.doesNotMatch(html, />(?!⬅️\s)Regresar/);
     assert.match(html, /href="activity-ui\.css(?:\?v=2)?"/);
     assert.ok(html.indexOf('id="sumBtn"') > html.indexOf("Tus resultados se guardan"));
     assert.doesNotMatch(html, />Volver(?:\s|<)/);
@@ -110,8 +115,9 @@ test("family activities and their parts use the requested navigation labels", ()
   }
   assert.match(first, /<h2 class="activity-title">Actividad 1: Vocabulario<\/h2>/);
   assert.match(second, /<h2 class="activity-title">Actividad 2: Esta es mi familia<\/h2>/);
-  assert.match(first, /class="btn activity-button activity-button--primary sumbtn" id="nextBlockHome"[^>]*>Ir a la actividad 2<\/a>/);
-  assert.match(second, /class="btn activity-button activity-button--primary"[^>]*>Regresar a la Actividad 1<\/a>/);
+  assert.match(first, /class="btn activity-button activity-button--primary sumbtn" id="nextBlockHome"[^>]*>➡️ Ir a la actividad 2<\/a>/);
+  assert.match(second, /class="btn activity-button activity-button--primary"[^>]*>⬅️ Regresar a la Actividad 1<\/a>/);
+  assert.doesNotMatch(home, />(?!➡️\s)Ir a la actividad/);
   assert.match(first, /activity-button--progress/);
   assert.match(second, /activity-button--progress/);
   assert.match(fs.readFileSync(path.join(root, "activity-ui.css"), "utf8"), /activity-button--danger/);
