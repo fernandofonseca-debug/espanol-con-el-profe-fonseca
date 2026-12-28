@@ -16,7 +16,7 @@ const ITEMS = [
   {type:"fill", before:"Pedro y Rosa son", after:" abuelos.", noPromptAudio:true, options:["mis","mi","tu","tiene"], answer:"mis", note:"Mis is used with plural nouns: mis abuelos."},
   {type:"order", en:"I only have one sister.", answer:"Yo solamente tengo una hermana", extra:["tiene","hermano"]},
   {type:"choice", english:true, q:"¿Qué significa “el novio”?", options:["boyfriend","girlfriend","husband","brother"], answer:"boyfriend", note:"El novio = boyfriend; la novia = girlfriend."},
-  {type:"listen", audio:"la novia", options:["la novia","el novio","la sobrina","la nieta"], answer:"la novia", note:"La novia = girlfriend."},
+  {type:"listen", audio:"¿Tienes novia?", options:["¿Tienes novia?","¿Tienes novio?","¿Tiene novia?","¿Tienes una hermana?"], answer:"¿Tienes novia?", note:"¿Tienes novia? = Do you have a girlfriend?"},
   {type:"order_en", es:"Él es mi novio.", answer:"He is my boyfriend", extra:["girlfriend","brother"], note:"Él es mi novio = He is my boyfriend."},
   {type:"match", pairs:[["el novio","boyfriend"],["la novia","girlfriend"],["el esposo","husband"],["la esposa","wife"],["la hermana","sister"]]},
   {type:"fill", before:"Ella es mi", after:".", noPromptAudio:true, options:["novia","novio","padre","abuelo"], answer:"novia", note:"Ella and novia refer to a woman or girl."},

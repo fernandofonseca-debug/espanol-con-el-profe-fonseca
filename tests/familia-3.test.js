@@ -66,3 +66,11 @@ test("the third exercise practices solamente", () => {
   assert.equal(items[2].en, "I only have one sister.");
   assert.equal(items[2].answer, "Yo solamente tengo una hermana");
 });
+
+test("the fifth exercise asks students to identify the spoken question", () => {
+  const item = items[4];
+  assert.equal(item.type, "listen");
+  assert.equal(item.audio, "¿Tienes novia?");
+  assert.equal(item.answer, item.audio);
+  assert.ok(item.options.includes(item.answer));
+});
