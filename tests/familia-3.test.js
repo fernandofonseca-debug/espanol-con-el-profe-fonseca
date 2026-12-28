@@ -80,4 +80,5 @@ test("the first part's chat asks who she is", () => {
   assert.equal(item.says, "¿Quién es ella?");
   assert.equal(item.answer, "Ella es mi novia.");
   assert.ok(item.options.includes(item.answer));
+  assert.ok(item.options.includes("Él es mi novio."));
 });
