@@ -1,0 +1,53 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const {sections, items} = vm.runInNewContext(read("familia-3-data.js") + "\n({sections:SECTIONS, items:ITEMS})");
+
+test("activity three has five progressive parts of ten answerable exercises", () => {
+  assert.equal(sections.length, 5);
+  assert.equal(items.length, 50);
+  for (const item of items) {
+    if (item.options) assert.ok(item.options.includes(item.answer));
+    if (item.type === "match") {
+      assert.equal(new Set(item.pairs.map(pair => pair[0])).size, item.pairs.length);
+      assert.equal(new Set(item.pairs.map(pair => pair[1])).size, item.pairs.length);
+    }
+    if (item.type === "write") assert.ok(item.q && item.answer);
+  }
+  for (const term of ["novio", "novia", "cuñado", "cuñada", "suegro", "suegra", "tienes"]) {
+    assert.ok(sections.some(section => JSON.stringify(section).includes(term)), term);
+  }
+  const integrated = JSON.stringify(items.slice(40));
+  assert.match(integrated, /también/);
+  assert.match(integrated, /solamente/);
+  assert.ok(items.slice(40).filter(item => item.type === "write" || item.type === "dictation").length >= 4);
+  assert.doesNotMatch(JSON.stringify({sections, items}), /en realidad/i);
+});
+
+test("third activity requires completion of the second and keeps its scores separate", () => {
+  const saved = new Map();
+  const localStorage = {getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value)};
+  const progress = vm.runInNewContext(read("progreso-familia.js") + "\nprogresoFamilia", {localStorage, console});
+  const second = progress.section("familia-2");
+  Object.assign(second.done, {s1:70, s2:70, s3:70, s4:70, s5:69});
+  progress.saveSection("familia-2", second);
+  assert.equal(progress.isApproved("familia-2"), false);
+  second.done.s5 = 70;
+  progress.saveSection("familia-2", second);
+  assert.equal(progress.isApproved("familia-2"), true);
+  const third = progress.section("familia-3");
+  assert.equal(Object.keys(third.done).length, 0);
+  third.done.s1 = 90;
+  progress.saveSection("familia-3", third);
+  assert.equal(progress.section("familia-2").done.s5, 70);
+  assert.equal(progress.section("familia-3").done.s1, 90);
+  const html = read("familia-3.html");
+  assert.match(html, /isApproved\("familia-2"\)/);
+  assert.match(html, /section\("familia-3"\)/);
+  assert.match(read(".github/workflows/pages.yml"), /familia-3\.html familia-3-data\.js/);
+});

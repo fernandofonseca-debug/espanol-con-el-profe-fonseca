@@ -21,13 +21,19 @@ const modalRoot = document.querySelector("#modal-root");
 const toast = document.querySelector("#toast");
 const familySectionStatus = document.querySelector("#family-section-status");
 const familySectionLink = document.querySelector("#family-section-link");
+const familyThirdStatus = document.querySelector("#family-third-status");
+const familyThirdLink = document.querySelector("#family-third-link");
 try {
   const unlocked = progresoFamilia.isApproved("familia-1");
   familySectionStatus.textContent = unlocked ? "Cinco partes sobre la familia." : "Bloqueada: primero aprueba la Actividad 1.";
   familySectionLink.style.display = unlocked ? "inline-block" : "none";
+  const thirdUnlocked = progresoFamilia.isApproved("familia-2");
+  familyThirdStatus.textContent = thirdUnlocked ? "Cinco partes sobre la familia." : "Bloqueada: primero aprueba la Actividad 2.";
+  familyThirdLink.style.display = thirdUnlocked ? "inline-block" : "none";
 } catch (error) {
   console.error(error);
   familySectionStatus.textContent = error.message;
+  familyThirdStatus.textContent = error.message;
 }
 const pageTitle = document.querySelector("#page-title");
 let role = "teacher";
