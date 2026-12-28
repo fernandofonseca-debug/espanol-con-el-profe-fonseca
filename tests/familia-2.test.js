@@ -134,6 +134,15 @@ test("the ninth question provides the complete sentence as audio", () => {
   assert.equal(item.audio, `${item.before} ${item.answer}${item.after}`);
 });
 
+test("the fill prompt for having a brother and sister hides its audio button", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[21]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.before, "Yo");
+  assert.equal(item.after, " un hermano y una hermana.");
+  assert.equal(item.noPromptAudio, true);
+  assert.equal(item.audio, undefined);
+});
+
 test("the tenth question asks for the relationship using the family tree", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[9]");
   assert.equal(item.type, "fill");

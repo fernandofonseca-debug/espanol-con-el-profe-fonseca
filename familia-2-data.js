@@ -52,7 +52,7 @@ const ITEMS = [
   note:"¿Quién es…? asks who someone is. The answer says who she is: Es mi hermana, Sofía." },
 { type:"order_en", es:"Yo tengo una hermana.", answer:"I have a sister", extra:["brother","am"],
   note:"Tengo = I have. Una hermana = a sister." },
-{ type:"fill", before:"Yo", after:" un hermano y una hermana.", options:["tengo","tiene","es","soy"], answer:"tengo",
+{ type:"fill", before:"Yo", after:" un hermano y una hermana.", noPromptAudio:true, options:["tengo","tiene","es","soy"], answer:"tengo",
   note:"Yo tengo = I have. Tiene is for he / she." },
 { type:"order", en:"I have two cousins.", answer:"Yo tengo dos primos", extra:["tres","hermanos"] },
 { type:"choice", english:true, q:"¿Qué significa “Sí, yo tengo un hijo”?", options:["Yes, I have a son.","Yes, I have a daughter.","Yes, he is my son.","Yes, I have an uncle."], answer:"Yes, I have a son.",
