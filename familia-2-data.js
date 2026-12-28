@@ -30,7 +30,7 @@ const ITEMS = [
   note:"Sofía is the daughter of Ana, and Ana is the daughter of Rosa: Sofía is the nieta of Rosa." },
 { type:"fill", before:"Luis es el", after:" de Ana.", audio:"Luis es el esposo de Ana.", options:["esposo","hijo","nieto","abuelo"], answer:"esposo",
   note:"Luis and Ana are married: Luis is the esposo (husband) of Ana." },
-{ type:"fill", before:"Sofía es", after:" de Ana.", tree:true,
+{ type:"fill", before:"Sofía es", after:" de Ana.", audio:"Sofía es la hija de Ana.", tree:true,
   options:["la hija","la madre","la hermana","la esposa"], answer:"la hija",
   note:"Sofía is the daughter of Ana. Hija means daughter." },
 { type:"order", en:"He is my uncle.", answer:"Él es mi tío", extra:["tía","hermano"] },

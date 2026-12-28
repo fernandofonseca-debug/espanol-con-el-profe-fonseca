@@ -90,6 +90,7 @@ test("the tenth question asks for the relationship using the family tree", () =>
   assert.equal(item.type, "fill");
   assert.equal(item.tree, true);
   assert.equal(`${item.before} ___${item.after}`, "Sofía es ___ de Ana.");
+  assert.equal(item.audio, "Sofía es la hija de Ana.");
   assert.equal(item.answer, "la hija");
   assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
 });
@@ -104,10 +105,15 @@ test("all newly uploaded recordings are mapped to existing audio files", () => {
     "Ana_es_la_esposa_de_Luis.mp3", "l_es_mi_hijo.mp3", "Ella_es_mi_hermana.mp3",
     "Rosa_y_Pedro_son_mis_abuelos.mp3", "son.mp3", "Ella_es_mi_madre.mp3",
     "Ella_es_mi_abuela.mp3", "l_es_mi_t_o.mp3", "Luis_es_el_esposo_de_Ana.mp3",
-    "Sof_a_es_la_nieta_de_Rosa.mp3", "Yo_tengo_un_hijo.mp3", "Ella_es_mi_hija.mp3"
+    "Sof_a_es_la_nieta_de_Rosa.mp3", "Yo_tengo_un_hijo.mp3", "Ella_es_mi_hija.mp3",
+    "nieto.mp3", "hijo.mp3", "esposo.mp3", "Sofia_es_la_hija_de_Ana.mp3"
   ];
   for (const file of expected) {
     assert.ok(Object.values(audioFiles).includes(file), `${file} is mapped`);
     assert.ok(fs.existsSync(path.join(root, "audio", file)), `${file} exists`);
   }
+  assert.equal(audioFiles.nieto, "nieto.mp3");
+  assert.equal(audioFiles.hijo, "hijo.mp3");
+  assert.equal(audioFiles.esposo, "esposo.mp3");
+  assert.equal(audioFiles["sofía es la hija de ana"], "Sofia_es_la_hija_de_Ana.mp3");
 });
