@@ -34,7 +34,7 @@ const ITEMS = [
   options:["la hija","la madre","la hermana","la esposa"], answer:"la hija",
   note:"Sofía is the daughter of Ana. Hija means daughter." },
 { type:"order", en:"He is my uncle.", answer:"Él es mi tío", extra:["tía","hermano"] },
-{ type:"choice", q:"Completa: Ella ___ mi abuela.", audio:"Ella es mi abuela.", options:["es","son","tiene","soy"], answer:"es",
+{ type:"fill", before:"Ella", after:" mi abuela.", noPromptAudio:true, options:["es","son","tiene","soy"], answer:"es",
   note:"Es = is (he / she / it). Son = are (they). Use es for one person." },
 { type:"order", en:"She is my mother.", answer:"Ella es mi madre", extra:["hermana","tiene"] },
 { type:"order_en", es:"Diego es mi primo.", answer:"Diego is my cousin", extra:["brother","uncle"],

@@ -129,6 +129,20 @@ test("the tenth question asks for the relationship using the family tree", () =>
   assert.deepEqual(Array.from(item.options), ["la hija", "la madre", "la hermana", "la esposa"]);
 });
 
+test("activity two part two question two is a fill-in with audio only after checking", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[11]");
+  assert.equal(item.type, "fill");
+  assert.equal(item.before, "Ella");
+  assert.equal(item.after, " mi abuela.");
+  assert.equal(item.answer, "es");
+  assert.equal(item.audio, undefined);
+  assert.equal(item.noPromptAudio, true);
+  const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
+  assert.match(html, /!it\.audio && !it\.tree && !it\.noPromptAudio/);
+  const audioFiles = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  assert.equal(audioFiles["ella es mi abuela"], "Ella_es_mi_abuela.mp3");
+});
+
 test("all newly uploaded recordings are mapped to existing audio files", () => {
   const html = fs.readFileSync(path.join(root, "familia-2.html"), "utf8");
   const match = html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/);

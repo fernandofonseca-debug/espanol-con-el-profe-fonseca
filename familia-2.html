@@ -278,7 +278,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 </div>
 
 <script src="progreso-familia.js"></script>
-<script src="familia-2-data.js?v=9"></script>
+<script src="familia-2-data.js?v=10"></script>
 <script>
 /* El contenido editable de la actividad está en familia-2-data.js. */
 const PASS_MARK = 70;
@@ -660,7 +660,7 @@ function renderFill(it, t){
     t.querySelector(".opts").before(tree.querySelector(".tree"));
   }
   const box = t.querySelector(".opts"), blank = $("#blank");
-  if(!it.audio && !it.tree) t.querySelector(".prompt").prepend(spkBtn(`${it.before} ... ${it.after}`, "sm"));
+  if(!it.audio && !it.tree && !it.noPromptAudio) t.querySelector(".prompt").prepend(spkBtn(`${it.before} ... ${it.after}`, "sm"));
   shuffle(it.options).forEach(o=>{
     const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
     b.onclick = ()=>{ box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); blank.textContent = o; state.sel = o; state.btn = b; $("#check").disabled = false; };
