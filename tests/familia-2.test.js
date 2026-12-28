@@ -182,6 +182,14 @@ test("the first family-tree question hides its prompt audio", () => {
   assert.match(html, /if\(it\.noPromptAudio\) t\.querySelectorAll\("\.passage \.spk, \.prompt \.spk"\)\.forEach\(button => button\.remove\(\)\)/);
 });
 
+test("the second family-tree question names the relationship and hides prompt audio", () => {
+  const item = vm.runInNewContext(contentScript + "\nITEMS[41]");
+  assert.equal(item.type, "tree");
+  assert.equal(item.q, "La nieta de Pedro.");
+  assert.equal(item.answer, "Sofía");
+  assert.equal(item.noPromptAudio, true);
+});
+
 test("activity two part two question two is a fill-in with audio only after checking", () => {
   const item = vm.runInNewContext(contentScript + "\nITEMS[11]");
   assert.equal(item.type, "fill");

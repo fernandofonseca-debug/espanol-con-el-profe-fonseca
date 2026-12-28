@@ -88,7 +88,7 @@ const ITEMS = [
   note:"¿Tienes hijos? = Do you have children? Answer with tengo." },
 { type:"tree", q:"Identifica al esposo de Ana.", answer:"Luis", noPromptAudio:true,
   note:"Esposo = husband. Luis is next to Ana in the tree." },
-{ type:"tree", q:"Identifica a Sofía, la nieta de Pedro.", answer:"Sofía",
+{ type:"tree", q:"La nieta de Pedro.", answer:"Sofía", noPromptAudio:true,
   note:"Nieta = granddaughter. Pedro → Ana → Sofía." },
 { type:"order", en:"Rosa is the mother of Ana.", answer:"Rosa es la madre de Ana", extra:["hija","abuela"] },
 { type:"fill", before:"Carmen es la", after:" de Rosa.", options:["hija","nieta","esposa","hermana"], answer:"hija",
