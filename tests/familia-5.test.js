@@ -29,3 +29,26 @@ test("activity five requires activity four, keeps its own scores and is publishe
   assert.match(read("familia-4.html"), /id="nextBlockSummary" href="familia-5\.html"/);
   assert.match(read(".github/workflows/pages.yml"), /familia-5\.html familia-5-data\.js/);
 });
+
+test("activity five part one maps all thirteen supplied friend recordings", () => {
+  const html = read("familia-5.html");
+  for (const file of [
+    "¿Quién es Pedro.mp3",
+    "Ana es mi mejor amiga.mp3",
+    "el amigo.mp3",
+    "Él es mi mejor amigo.mp3",
+    "el mejor amigo.mp3",
+    "Es mi mejor amiga.mp3",
+    "Es mi mejor amigo.mp3",
+    "la amiga.mp3",
+    "la mejor amiga.mp3",
+    "Luis es mi amigo.mp3",
+    "Son mis amigos.mp3",
+    "Yo también tengo una amiga.mp3",
+    "Yo tengo un amigo.mp3"
+  ]) {
+    assert.ok(html.includes(`"${file}"`), file);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
