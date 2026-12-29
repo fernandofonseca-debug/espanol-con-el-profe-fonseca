@@ -92,3 +92,16 @@ test("activity five maps all sixteen uploaded part two recordings", () => {
   }
 });
 
+test("activity five includes the last uploaded part two recordings", () => {
+  const html = read("familia-5.html");
+  for (const file of [
+    "Mi esposa y yo tenemos un perro. Nuestro perro se llama Max..mp3",
+    "mi madre.mp3",
+    "nuestros gatos.mp3",
+    "nuestros hijos.mp3",
+    "pequeño.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
