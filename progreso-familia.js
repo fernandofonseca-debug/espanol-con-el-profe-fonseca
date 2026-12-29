@@ -44,7 +44,7 @@ const progresoFamilia = (() => {
   }
   function approvedCount() {
     const shared = read();
-    return [1,2,3,4,5].filter(n => [1,2,3,4,5].every(i => Number(shared.done[`familia-${n}`]?.[`s${i}`]) >= 70)).length;
+    return [1,2,3,4,5,6].filter(n => [1,2,3,4,5].every(i => Number(shared.done[`familia-${n}`]?.[`s${i}`]) >= 70)).length;
   }
   function isApproved(id) {
     const scores = read().done[id] || {};

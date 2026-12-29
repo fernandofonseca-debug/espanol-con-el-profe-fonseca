@@ -30,7 +30,8 @@ function loadHome(approved = [], failProgress = false) {
     element({activityId:"familia-2", href:"familia-2.html", requires:"familia-1", lockedLabel:"Bloqueada · Aprueba la Actividad 1"}),
     element({activityId:"familia-3", href:"familia-3.html", requires:"familia-2", lockedLabel:"Bloqueada · Aprueba la Actividad 2"}),
     element({activityId:"familia-4", href:"familia-4.html", requires:"familia-3", lockedLabel:"Bloqueada · Aprueba la Actividad 3"}),
-    element({activityId:"familia-5", href:"familia-5.html", requires:"familia-4", lockedLabel:"Bloqueada · Aprueba la Actividad 4"})
+    element({activityId:"familia-5", href:"familia-5.html", requires:"familia-4", lockedLabel:"Bloqueada · Aprueba la Actividad 4"}),
+    element({activityId:"familia-6", href:"familia-6.html", requires:"familia-5", lockedLabel:"Bloqueada · Aprueba la Actividad 5"})
   ];
   const statuses = activities.map(button => element({activityStatus:button.dataset.activityId}));
   const error = element();
@@ -58,13 +59,13 @@ function loadHome(approved = [], failProgress = false) {
   return {topic, panel, activities, statuses, error, location};
 }
 
-test("the simplified home has one centered topic that expands all five activities", () => {
+test("the simplified home has one centered topic that expands all six activities", () => {
   const html = read("index.html");
   assert.match(html, /class="topic-home"/);
   assert.match(html, /id="family-topic"[^>]*aria-expanded="false"/);
   assert.match(html, /id="family-activities"[^>]*hidden/);
   assert.doesNotMatch(html, /sidebar|role-switch|id="app"/);
-  for (const title of ["Actividad 1: Vocabulario", "Actividad 2: Esta es mi familia", "Actividad 3: Mi familia y tu familia", "Actividad 4: Nuestras mascotas", "Actividad 5: Familia y amigos"]) {
+  for (const title of ["Actividad 1: Vocabulario", "Actividad 2: Esta es mi familia", "Actividad 3: Mi familia y tu familia", "Actividad 4: Nuestras mascotas", "Actividad 5: Familia y amigos", "Actividad 6: Repaso de la familia"]) {
     assert.ok(html.includes(title), title);
   }
   assert.match(read(".github/workflows/pages.yml"), /temas\.js/);
@@ -89,6 +90,16 @@ test("the family topic expands and activity buttons respect prerequisite approva
   assert.equal(home.location.href, "familia-2.html");
   home.activities[2].listeners.click();
   assert.equal(home.location.href, "familia-2.html");
+});
+
+test("activity six unlocks only after activity five is approved", () => {
+  const locked = loadHome(["familia-4"]);
+  assert.equal(locked.activities[5].disabled, true);
+  assert.equal(locked.statuses[5].textContent, "Bloqueada · Aprueba la Actividad 5");
+  const unlocked = loadHome(["familia-5"]);
+  assert.equal(unlocked.activities[5].disabled, false);
+  unlocked.activities[5].listeners.click();
+  assert.equal(unlocked.location.href, "familia-6.html");
 });
 
 test("progress failures are visible and do not disable the first activity", () => {

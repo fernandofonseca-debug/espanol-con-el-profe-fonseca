@@ -282,7 +282,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="progreso-familia.js"></script>
+<script src="progreso-familia.js?v=2"></script>
 <script src="familia-4-data.js?v=1"></script>
 <script>
 /* El contenido editable de la actividad está en familia-4-data.js. */
@@ -1076,7 +1076,7 @@ function renderSummary(){
   else { p.textContent = allPass ? "Actividad aprobada" : "Actividad no aprobada"; p.className = allPass ? "pass" : "fail"; }
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
-  $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 5`;
+  $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 6`;
   $("#nextBlockSummary").style.display = complete && allPass ? "" : "none";
   show("summary");
 }

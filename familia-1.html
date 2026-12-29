@@ -262,7 +262,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="progreso-familia.js"></script>
+<script src="progreso-familia.js?v=2"></script>
 <script>
 /* ============================================================
    CONTENIDO. Actividad 1: vocabulario de la familia, en 5 partes de 10 actividades.
@@ -887,7 +887,7 @@ function renderSummary(){
   $("#nextBlockSummary").style.display = complete && allPass ? "block" : "none";
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
-  $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 5`;
+  $("#sApproved").textContent = `${progresoFamilia.approvedCount()} de 6`;
   show("summary");
 }
 $("#sumBtn").onclick = renderSummary;
