@@ -103,6 +103,26 @@ test("the first part uses the supplied recordings", () => {
   }
 });
 
+test("the third part uses the supplied recordings", () => {
+  const html = read("familia-3.html");
+  const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const recordings = {
+    "el suegro":"el_suegro.mp3", "la suegra":"la_suegra.mp3",
+    "qué significa el suegro":"Qu_significa_el_suegro.mp3",
+    "la madre de mi esposa es mi suegra":"La_madre_de_mi_esposa_es_mi_suegra.mp3",
+    "el padre de mi esposo es mi suegro":"El_padre_de_mi_esposo_es_mi_suegro.mp3",
+    "mi suegra tiene una hija":"Mi_suegra_tiene_una_hija.mp3",
+    "él es mi suegro":"l_es_mi_suegro.mp3",
+    "mi suegra tiene dos hijos":"Mi_suegra_tiene_dos_hijos.mp3",
+    "mi cuñado también tiene una hija":"Mi_cu_ado_tambi_n_tiene_una_hija.mp3",
+    "mi suegro tiene un hijo":"Mi_suegro_tiene_un_hijo.mp3"
+  };
+  for (const [phrase, file] of Object.entries(recordings)) {
+    assert.equal(map[phrase], file);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
 test("the second part uses the supplied recordings", () => {
   const html = read("familia-3.html");
   const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
