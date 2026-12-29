@@ -150,3 +150,27 @@ test("activity five maps all fourteen uploaded part four recordings", () => {
   }
 });
 
+test("activity five maps all seventeen uploaded part five recordings", () => {
+  for (const file of [
+    "Mi familia solamente tiene una mascota.mp3",
+    "Mi mejor amiga solamente tiene un perro.mp3",
+    "Mi mejor amiga tiene dos hermanos y sus hermanos también son.mp3",
+    "Mi mejor amiga tiene solamente un perro.mp3",
+    "Mi mejor amigo solamente tiene un perro.mp3",
+    "Mi mejor amigo tiene solamente un perro.mp3",
+    "Mis abuelos solamente tienen un gato y su gato es grande.mp3",
+    "Mis amigos también tienen perros.mp3",
+    "No tengo mascotas.mp3",
+    "Nuestra familia es grande y también tenemos dos gatos.mp3",
+    "Nuestra hija solamente tiene una amiga.mp3",
+    "Nuestros amigos también tienen dos hijos.mp3",
+    "Sí, nuestra perro se llama Max.mp3",
+    "Sí, nuestro perro se llama Max.mp3",
+    "También mis amigos tienen perros.mp3",
+    "¿Tus padres tienen un perro.mp3",
+    "¿Tú y tu familia tienen mascotas.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
