@@ -123,6 +123,37 @@ test("the third part uses the supplied recordings", () => {
   }
 });
 
+test("the fourth part uses the supplied recordings", () => {
+  const html = read("familia-3.html");
+  const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const recordings = {
+    "tu madre es de méxico":"Tu_madre_es_de_M_xico.mp3",
+    "tus hermanos":"tus_hermanos.mp3",
+    "tus hermanos estudian en la universidad":"Tus_hermanos_estudian_en_la_universidad.mp3",
+    "¿es ella tu hermana?":"Es_ella_tu_hermana.mp3",
+    "¿son ellos tus hermanos?":"Son_ellos_tus_hermanos.mp3",
+    "qué significa tienes":"Qu_significa_tienes.mp3",
+    "¿tú tienes un cuñado?":"T_tienes_un_cu_ado.mp3",
+    "¿tienes una novia?":"Tienes_una_novia.mp3",
+    "sí, tengo una novia.":"S_tengo_una_novia.mp3",
+    "sí, tiene una novia.":"S_tiene_una_novia.mp3",
+    "es tu hermana.":"es_tu_hermana.mp3",
+    "tus suegros son mis abuelos":"tus_suegros_son_mis_abuelos.mp3",
+    "suegros":"suegros.mp3",
+    "¿tienes un hermano?":"Tienes_un_hermano.mp3",
+    "¿tienes una cuñada?":"Tienes_una_cu_ada.mp3",
+    "¿tienes un cuñado?":"Tienes_un_cu_ado.mp3",
+    "¿tiene una cuñada?":"Tiene_una_cu_ada.mp3",
+    "sí, solamente tengo una hermana.":"S_solamente_tengo_una_hermana.mp3",
+    "es mi suegro.":"Es_mi_suegro.mp3",
+    "mi hermano tiene una hija.":"Mi_hermano_tiene_una_hija.mp3"
+  };
+  for (const [phrase, file] of Object.entries(recordings)) {
+    assert.equal(map[phrase], file);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
 test("the second part uses the supplied recordings", () => {
   const html = read("familia-3.html");
   const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
