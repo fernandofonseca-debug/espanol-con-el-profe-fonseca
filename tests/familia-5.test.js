@@ -105,3 +105,27 @@ test("activity five includes the last uploaded part two recordings", () => {
   }
 });
 
+test("activity five maps all sixteen uploaded part three recordings", () => {
+  const html = read("familia-5.html");
+  for (const file of [
+    "No tengo hermanos.mp3",
+    "No tengo mascotas.mp3",
+    "No tengo primos.mp3",
+    "Sí, es mi hermana.mp3",
+    "Sí, tengo un mejor amigo.mp3",
+    "Sí, tienes un mejor amigo.mp3",
+    "Yo no tengo novio.mp3",
+    "Yo no tengo un perro.mp3",
+    "no tengo.mp3",
+    "¿Tienes hermanos.mp3",
+    "¿Tienes mascotas.mp3",
+    "¿Tienes un mejor amigo.mp3",
+    "¿Tienes una mascota.mp3",
+    "¿Tú tienes mascotas.mp3",
+    "¿Tú tienes un mejor amigo.mp3",
+    "¿Tú tienes una mejor amiga.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
