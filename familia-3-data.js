@@ -7,7 +7,7 @@ const SECTIONS = [
   {title:"Mi suegro y mi suegra", emoji:"👨‍👩‍👧", sub:"suegro, suegra, tiene",
     intro:{title:"Palabras nuevas", html:"<p>Tap each word to hear it. Then start.</p>", words:[["el suegro","father-in-law","👨"],["la suegra","mother-in-law","👩"]]}},
   {title:"Tu familia", emoji:"💬", sub:"tu, tus, tienes",
-    intro:{title:"Palabras nuevas", html:"<p>Use tu with one person and tus with more than one. Tienes means you have.</p>", examples:["Tu madre es de México.","Tus hermanos estudian en la universidad."], words:[["tu hermano","your brother","👦"],["tus hermanos","your siblings","👫"],["tienes","you have","💬"]]}},
+    intro:{title:"Palabras nuevas", html:"<p>Use tu with one person and tus with more than one.</p>", examples:["Tu madre es de México.","Tus hermanos estudian en la universidad."], words:[["tu hermano","your brother","👦"],["tus hermanos","your siblings","👫"]]}},
   {title:"Hablamos de la familia", emoji:"🌳", sub:"mi, mis, tu, tus, tengo, tienes, tiene"}
 ];
 
