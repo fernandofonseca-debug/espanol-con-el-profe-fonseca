@@ -60,3 +60,11 @@ test("activity five maps amigo and amiga to the uploaded recordings", () => {
   assert.ok(fs.existsSync(path.join(root, "audio", "amiga.mp3")));
 });
 
+test("activity five maps mejor and amigos to the uploaded recordings", () => {
+  const html = read("familia-5.html");
+  assert.ok(html.includes('"mejor":"mejor.mp3"'));
+  assert.ok(html.includes('"amigos":"amigos.mp3"'));
+  assert.ok(fs.existsSync(path.join(root, "audio", "mejor.mp3")));
+  assert.ok(fs.existsSync(path.join(root, "audio", "amigos.mp3")));
+});
+
