@@ -20,6 +20,14 @@ test("activity five has five parts with 5 to 9 sentences to build or write", () 
   assert.doesNotMatch(JSON.stringify({sections, items}), /vosotr|vuestr|tenéis|Sección/i);
 });
 
+test("part five question seven accepts nosotros without removing existing answers", () => {
+  const item = items[46];
+  assert.equal(item.type, "write");
+  assert.equal(item.answer, "Nuestra familia es grande y también tenemos dos gatos");
+  assert.ok(item.accept.includes("Nuestra familia es grande y tenemos también dos gatos"));
+  assert.ok(item.accept.includes("Nuestra familia es grande y nosotros también tenemos dos gatos"));
+});
+
 test("activity five requires activity four, keeps its own scores and is published", () => {
   const html = read("familia-5.html");
   assert.match(html, /isApproved\("familia-4"\)/);
