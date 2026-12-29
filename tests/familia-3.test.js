@@ -149,8 +149,9 @@ test("the fourth part uses the supplied recordings", () => {
     "es mi suegro.":"Es_mi_suegro.mp3",
     "mi hermano tiene una hija.":"Mi_hermano_tiene_una_hija.mp3"
   };
+  const normalize = text => text.toLowerCase().replace(/[¿?¡!.,\u201C\u201D\u0022\u2192]/g, " ").replace(/\s+/g, " ").trim();
   for (const [phrase, file] of Object.entries(recordings)) {
-    assert.equal(map[phrase], file);
+    assert.equal(map[normalize(phrase)], file);
     assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
   }
 });
