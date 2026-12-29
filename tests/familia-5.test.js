@@ -129,3 +129,24 @@ test("activity five maps all sixteen uploaded part three recordings", () => {
   }
 });
 
+test("activity five maps all fourteen uploaded part four recordings", () => {
+  for (const file of [
+    "Él es mi mejor amigo y su perro es grande.mp3",
+    "Mi mejor amiga tiene dos hermanas.mp3",
+    "Mi mejor amigo tiene un perro y sus padres tienen un gato.mp3",
+    "Mi mejor amigo tiene una familia grande.mp3",
+    "Mi mejor amigo tiene una hermana.mp3",
+    "Sí, sus gatos son pequeños.mp3",
+    "Su familia es pequeña.mp3",
+    "Su hermana se llama Ana.mp3",
+    "Su madre es mi amiga.mp3",
+    "Sus gatos son pequeños.mp3",
+    "Sus hermanos son mis amigos.mp3",
+    "su familia.mp3",
+    "sus hermanos.mp3",
+    "¿Tu mejor amiga tiene mascotas.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
