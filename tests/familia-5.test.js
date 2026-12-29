@@ -187,3 +187,23 @@ test("activity five maps the remaining six uploaded part four recordings", () =>
   }
 });
 
+test("part five recordings resolve using the player's normalized keys", () => {
+  const html = read("familia-5.html");
+  const keyExpression = html.match(/const akey = (.*?); const clip/)[1];
+  const audioObject = html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\});/)[1];
+  const {key, audio} = vm.runInNewContext(`({key: ${keyExpression}, audio: ${audioObject}})`);
+  const recordings = [
+    ["Mi mejor amiga tiene dos hermanos y sus hermanos también son mis amigos.", "familia5-p5-mejor-amiga-hermanos.mp3"],
+    ["No, no tienes mascotas.", "familia5-p5-no-tienes-mascotas.mp3"],
+    ["Sí, nuestra perro se llama Max.", "familia5-p5-nuestra-perro.mp3"],
+    ["Sí, nuestro perro se llama Max.", "familia5-p5-nuestro-perro.mp3"],
+    ["mascota", "familia5-p5-mascota.mp3"],
+    ["¿Tus padres tienen un perro?", "familia5-p5-tus-padres.mp3"],
+    ["¿Tú y tu familia tienen mascotas?", "familia5-p5-tu-familia.mp3"]
+  ];
+  for (const [phrase, file] of recordings) {
+    assert.equal(audio[key(phrase)], file, phrase);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
