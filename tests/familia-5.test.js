@@ -52,3 +52,11 @@ test("activity five part one maps all thirteen supplied friend recordings", () =
   }
 });
 
+test("activity five maps amigo and amiga to the uploaded recordings", () => {
+  const html = read("familia-5.html");
+  assert.ok(html.includes('"amigo":"amigo.mp3"'));
+  assert.ok(html.includes('"amiga":"amiga.mp3"'));
+  assert.ok(fs.existsSync(path.join(root, "audio", "amigo.mp3")));
+  assert.ok(fs.existsSync(path.join(root, "audio", "amiga.mp3")));
+});
+
