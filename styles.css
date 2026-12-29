@@ -334,13 +334,14 @@ h1 { font: 800 clamp(24px, 3vw, 30px)/1.2 "Manrope", sans-serif; letter-spacing:
 .topic-toggle[aria-expanded="true"] .topic-chevron { transform: rotate(180deg); }
 .topic-activities { display: grid; gap: 10px; margin-top: 12px; }
 .topic-activities[hidden] { display: none; }
-.activity-choice { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; color: var(--ink); display: flex; gap: 13px; min-height: 76px; padding: 13px 16px; text-align: left; transition: border-color .18s ease, background .18s ease; width: 100%; }
-.activity-choice:not(:disabled):hover { background: #fbfcf9; border-color: #b7c8bb; }
+.activity-choice { align-items: center; background: rgb(255 255 255 / 90%); border: 1px solid var(--line); border-radius: 13px; color: var(--ink); display: flex; gap: 13px; min-height: 76px; padding: 13px 16px; text-align: left; transition: border-color .18s ease, background .18s ease; width: 100%; }
+.activity-choice:not(:disabled):hover { background: rgb(255 255 255 / 96%); border-color: #b7c8bb; }
 .activity-choice:disabled { cursor: not-allowed; opacity: .7; }
 .activity-number { align-items: center; background: #f0f3ed; border-radius: 50%; color: #526057; display: flex; flex: 0 0 37px; font-weight: 700; height: 37px; justify-content: center; }
 .activity-choice:not(:disabled) .activity-number { background: var(--green-soft); color: var(--green-dark); }
 .activity-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
 .activity-copy strong { font-size: 15px; }
+.activity-copy small { color: #536057; }
 .activity-action { color: var(--green-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .activity-choice:disabled .activity-action { color: var(--muted); font-size: 0; }
 .activity-choice:disabled .activity-action::after { content: "🔒"; font-size: 16px; }
