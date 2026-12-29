@@ -174,3 +174,16 @@ test("activity five maps all seventeen uploaded part five recordings", () => {
   }
 });
 
+test("activity five maps the remaining six uploaded part four recordings", () => {
+  for (const file of [
+    "Mi mejor amigo tiene una hermana. Su hermana se llama Ana..mp3",
+    "Sí, mis hermanos son pequeños..mp3",
+    "Sí, su gatos son pequeños..mp3",
+    "Sí, sus gatos son pequeños..mp3",
+    "pequeña.mp3",
+    "¿Tu mejor amiga tiene mascotas?.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
