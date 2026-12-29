@@ -162,6 +162,29 @@ test("the fourth part uses the supplied recordings", () => {
   }
 });
 
+test("the fifth part uses the supplied recordings", () => {
+  const html = read("familia-3.html");
+  const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
+  const normalize = vm.runInNewContext(html.match(/const akey = (.*?); const clip/)[1]);
+  const recordings = {
+    "Yo tengo una hermana. Ella tiene un esposo.":"Yo_tengo_una_hermana._Ella_tiene_un_esposo.mp3",
+    "Yo tengo una cuñada. ¿Y tú?":"Yo_tengo_una_cu_ada._Y_t.mp3",
+    "Yo también tengo una cuñada.":"Yo_tambi_n_tengo_una_cu_ada.mp3",
+    "Es mi suegra.":"Es_mi_suegra.mp3",
+    "Ella tiene un cuñado.":"Ella_tiene_un_cu_ado.mp3",
+    "¿Son ellos tus suegros?":"Son_ellos_tus_suegros.mp3",
+    "Mi cuñada tiene una hija.":"Mi_cu_ada_tiene_una_hija.mp3",
+    "Mi cuñada tiene un hijo.":"Mi_cu_ada_tiene_un_hijo.mp3",
+    "Mi cuñada tiene una hermana.":"Mi_cu_ada_tiene_una_hermana.mp3",
+    "¿Tienes una suegra?":"Tienes_una_suegra.mp3",
+    "¿Quién es la madre de tu esposo?":"Qui_n_es_la_madre_de_tu_esposo.mp3"
+  };
+  for (const [phrase, file] of Object.entries(recordings)) {
+    assert.equal(map[normalize(phrase)], file);
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
 test("the second part uses the supplied recordings", () => {
   const html = read("familia-3.html");
   const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);
