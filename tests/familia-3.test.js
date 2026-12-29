@@ -84,6 +84,12 @@ test("the first part's chat asks who she is", () => {
   assert.ok(item.options.includes("Él es mi novio."));
 });
 
+test("the part four girlfriend question is asked by Diego", () => {
+  const item = items.slice(30, 40).find(item => item.type === "chat" && item.says === "¿Tienes una novia?");
+  assert.ok(item);
+  assert.equal(item.who, "Diego");
+});
+
 test("the first part uses the supplied recordings", () => {
   const html = read("familia-3.html");
   const map = vm.runInNewContext(`(${html.match(/const AUDIO_FILE = (\{[\s\S]*?\n\};)/)[1].slice(0, -1)})`);

@@ -50,7 +50,7 @@ const ITEMS = [
   {type:"choice", english:true, q:"¿Qué significa “tienes”?", options:["you have","I have","he has","we have"], answer:"you have", note:"Tú tienes = you have; yo tengo = I have."},
   {type:"order_en", es:"¿Tienes una hermana?", answer:"Do you have a sister", extra:["brother","has"], note:"¿Tienes...? = Do you have...?"},
   {type:"fill", before:"¿Tú", after:" un cuñado?", noPromptAudio:true, options:["tienes","tengo","tiene","es"], answer:"tienes", note:"With tú, use tienes."},
-  {type:"chat", who:"Ana", says:"¿Tienes una novia?", options:["Sí, tengo una novia.","Sí, tiene una novia.","Es tu hermana."], answer:"Sí, tengo una novia.", note:"Answer ¿Tienes...? with (yo) tengo."},
+  {type:"chat", who:"Diego", says:"¿Tienes una novia?", options:["Sí, tengo una novia.","Sí, tiene una novia.","Es tu hermana."], answer:"Sí, tengo una novia.", note:"Answer ¿Tienes...? with (yo) tengo."},
   {type:"order", en:"Your in-laws are my grandparents.", answer:"Tus suegros son mis abuelos", extra:["tu","mi"], note:"Tus and mis go with plural nouns."},
   {type:"write", q:"Escribe en español: Do you have a brother?", answer:"¿Tienes un hermano?", accept:["¿Tú tienes un hermano?"], note:"Do you have...? = ¿Tienes...?"},
   {type:"listen", audio:"¿Tienes una cuñada?", options:["¿Tienes una cuñada?","¿Tienes un cuñado?","¿Tiene una cuñada?","¿Tienes una hermana?"], answer:"¿Tienes una cuñada?", note:"Listen for tienes and cuñada."},
