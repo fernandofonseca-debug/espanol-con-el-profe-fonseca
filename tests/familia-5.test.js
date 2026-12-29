@@ -1,0 +1,31 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const {sections, items} = vm.runInNewContext(read("familia-5-data.js") + "\n({sections:SECTIONS, items:ITEMS})");
+
+test("activity five has five parts with 5 to 9 sentences to build or write", () => {
+  assert.equal(sections.length, 5);
+  assert.equal(items.length, 50);
+  const production = [0,1,2,3,4].map(part => items.slice(part * 10, part * 10 + 10)
+    .filter(item => ["order","order_en","write","dictation"].includes(item.type)).length);
+  assert.deepEqual(production, [5,6,7,8,9]);
+  for (const item of items) {
+    if (item.options) assert.ok(item.options.includes(item.answer), item.answer);
+  }
+  assert.doesNotMatch(JSON.stringify({sections, items}), /vosotr|vuestr|tenéis|Sección/i);
+});
+
+test("activity five requires activity four, keeps its own scores and is published", () => {
+  const html = read("familia-5.html");
+  assert.match(html, /isApproved\("familia-4"\)/);
+  assert.match(html, /section\("familia-5"\)/);
+  assert.doesNotMatch(html, /section\("familia-4"|familia-4-data/);
+  assert.match(read("familia-4.html"), /id="nextBlockHome" href="familia-5\.html"/);
+  assert.match(read("familia-4.html"), /id="nextBlockSummary" href="familia-5\.html"/);
+  assert.match(read(".github/workflows/pages.yml"), /familia-5\.html familia-5-data\.js/);
+});

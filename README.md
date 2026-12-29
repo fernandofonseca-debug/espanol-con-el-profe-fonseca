@@ -4,7 +4,7 @@ Una app web adaptable a móviles para enseñar español con lecciones creadas po
 
 ## Inicio
 
-La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus cuatro actividades; las Actividades 2, 3 y 4 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
+La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus cinco actividades; las Actividades 2 a 5 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
 
 ## Prototipo docente
 
@@ -32,6 +32,8 @@ La Actividad 2, «Esta es mi familia», se abre al aprobar las cinco partes de l
 La Actividad 3, «Mi familia y tu familia», se desbloquea al aprobar las cinco partes de la Actividad 2. Su contenido se edita en `familia-3-data.js` y su progreso se guarda por separado. Las frases sin grabación utilizan la voz en español del dispositivo.
 
 La Actividad 4, «Nuestras mascotas», se desbloquea al aprobar la Actividad 3. Su contenido y las tablas de posesivos y del verbo tener se editan en `familia-4-data.js`.
+
+La Actividad 5, «Familia y amigos», es el repaso final del tema y se desbloquea al aprobar la Actividad 4. Su contenido se edita en `familia-5-data.js`.
 
 Las páginas de actividades reutilizan el encabezado (`activity-header`, `activity-title`) y los botones de `activity-ui.css`. Para nuevas actividades, incluye esa hoja de estilos y usa `activity-button--primary`, `activity-button--progress` o `activity-button--danger` según corresponda.
 
