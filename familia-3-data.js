@@ -57,7 +57,7 @@ const ITEMS = [
   {type:"chat", who:"Diego", says:"¿Tienes hermanos?", options:["Sí, solamente tengo una hermana.","Es mi suegro.","Mi hermano tiene una hija."], answer:"Sí, solamente tengo una hermana.", note:"Solamente = only. Answer tienes with tengo."},
 
   {type:"fill", before:"Yo tengo una hermana. Ella", after:" un esposo.", noPromptAudio:true, options:["tiene","tengo","tienes","soy"], answer:"tiene", note:"Ella tiene = she has."},
-  {type:"chat", who:"Sofía", says:"Yo tengo una cuñada. ¿Y tú?", options:["Yo también tengo una cuñada.","Es mi suegra.","Ella tiene un cuñado."], answer:"Yo también tengo una cuñada.", note:"También = also. Use tengo to talk about yourself."},
+  {type:"chat", who:"Diego", says:"Yo tengo una cuñada. ¿Y tú?", options:["Yo también tengo una cuñada.","Es mi suegra.","Ella tiene un cuñado."], answer:"Yo también tengo una cuñada.", note:"También = also. Use tengo to talk about yourself."},
   {type:"order", en:"I only have one sister-in-law.", answer:"Yo solamente tengo una cuñada", extra:["también","cuñado"], note:"Solamente = only."},
   {type:"write", q:"Escribe en español: My father-in-law has a son.", answer:"Mi suegro tiene un hijo", note:"My father-in-law = mi suegro; has = tiene."},
   {type:"fill", before:"¿Son ellos", after:" suegros?", noPromptAudio:true, options:["tus","tu","mi","tienes"], answer:"tus", note:"Suegros is plural, so use tus."},
@@ -65,5 +65,5 @@ const ITEMS = [
   {type:"listen", audio:"Mi cuñada tiene una hija.", options:["Mi cuñada tiene una hija.","Mi cuñada tiene un hijo.","Mi suegra tiene una hija.","Mi cuñada tiene una hermana."], answer:"Mi cuñada tiene una hija.", note:"Cuñada = sister-in-law; hija = daughter."},
   {type:"write", q:"Escribe en español: Do you have a mother-in-law?", answer:"¿Tienes una suegra?", accept:["¿Tú tienes una suegra?"], note:"Do you have = ¿tienes?; mother-in-law = suegra."},
   {type:"dictation", audio:"Yo solamente tengo una hermana.", note:"Yo solamente tengo una hermana = I only have one sister."},
-  {type:"chat", who:"Ana", says:"¿Quién es la madre de tu esposo?", options:["Es mi suegra.","Es mi cuñada.","Yo también tengo un hermano."], answer:"Es mi suegra.", note:"Your husband's mother is your mother-in-law: suegra."}
+  {type:"chat", who:"Diego", says:"¿Quién es la madre de tu esposo?", options:["Es mi suegra.","Es mi cuñada.","Yo también tengo un hermano."], answer:"Es mi suegra.", note:"Your husband's mother is your mother-in-law: suegra."}
 ];

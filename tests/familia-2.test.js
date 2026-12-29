@@ -384,7 +384,7 @@ test("the Carmen son question uses the four new answer choices", () => {
 test("the Rosa chat has the four new response choices", () => {
   const items = vm.runInNewContext(contentScript + "\nITEMS");
   const item = items[49];
-  assert.equal(item.who, "Sofía");
+  assert.equal(item.who, "Diego");
   assert.equal(item.says, "¿Quién es Rosa?");
   assert.equal(item.answer, "Es mi abuela, la madre de mi padre.");
   assert.deepEqual(Array.from(item.options), [
