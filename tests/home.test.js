@@ -82,7 +82,11 @@ test("upcoming topics are ordered and expand independently without activities", 
     ['Verbos "-er" / "-ir"', "verbs-activities"],
     ['Expresiones con "tener"', "tener-activities"],
     ["Los pasatiempos", "hobbies-activities"],
-    ['El verbo "ir a"', "ir-a-activities"]
+    ['El verbo "ir a"', "ir-a-activities"],
+    ["Verbos de cambio radical", "stem-changing-activities"],
+    ['El verbo "gustar"', "gustar-activities"],
+    ['Verbos irregulares "yo"', "irregular-yo-activities"],
+    ["Presente progresivo", "present-progressive-activities"]
   ];
   let previous = html.indexOf("La familia");
   for (const [title, panelId] of topics) {

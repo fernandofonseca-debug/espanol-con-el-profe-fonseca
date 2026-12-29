@@ -6,7 +6,7 @@ Una app web adaptable a móviles para enseñar español con lecciones creadas po
 
 La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus seis actividades; las Actividades 2 a 6 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
 
-Los temas «Adjetivos descriptivos», «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos» y «El verbo "ir a"» aparecen como próximos; todavía no tienen actividades.
+Los temas «Adjetivos descriptivos», «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
 
 ## Prototipo docente
 
