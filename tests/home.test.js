@@ -59,7 +59,7 @@ function loadHome(approved = [], failProgress = false) {
   return {topic, panel, activities, statuses, error, location};
 }
 
-test("the simplified home has one centered topic that expands all six activities", () => {
+test("the centered home includes the family topic and all six activities", () => {
   const html = read("index.html");
   assert.match(html, /class="topic-home"/);
   assert.match(html, /id="family-topic"[^>]*aria-expanded="false"/);
@@ -72,7 +72,47 @@ test("the simplified home has one centered topic that expands all six activities
   assert.match(read("styles.css"), /\.topic-home\s*\{[^}]*justify-content:\s*center/);
   assert.match(read("styles.css"), /\.topic-page\s*\{[^}]*background:\s*#131F24/);
   assert.match(read("familia-3.html"), /--bg:#131F24/);
-  assert.match(html, /href="styles\.css\?v=5"/);
+  assert.match(html, /href="styles\.css\?v=6"/);
+});
+
+test("upcoming topics are ordered and expand independently without activities", () => {
+  const html = read("index.html");
+  const topics = [
+    ["Adjetivos descriptivos", "adjectives-activities"],
+    ['Verbos "-er" / "-ir"', "verbs-activities"],
+    ['Expresiones con "tener"', "tener-activities"],
+    ["Los pasatiempos", "hobbies-activities"],
+    ['El verbo "ir a"', "ir-a-activities"]
+  ];
+  let previous = html.indexOf("La familia");
+  for (const [title, panelId] of topics) {
+    const position = html.indexOf(title);
+    assert.ok(position > previous, title);
+    previous = position;
+    assert.match(html, new RegExp(`aria-controls="${panelId}" data-topic-toggle`));
+    assert.match(html, new RegExp(`id="${panelId}" hidden><p class="topic-coming-soon">`));
+  }
+  assert.equal((html.match(/data-activity-id=/g) || []).length, 6);
+
+  const allTopics = [["La familia", "family-activities"], ...topics];
+  const toggles = allTopics.map(([, id]) => element({}, {"aria-expanded":"false", "aria-controls":id}));
+  const panels = Object.fromEntries(allTopics.map(([, id]) => [id, {...element(), hidden:true}]));
+  const document = {
+    querySelectorAll: selector => selector === "[data-topic-toggle]" ? toggles : [],
+    getElementById: id => panels[id] || element()
+  };
+  vm.runInNewContext(read("temas.js"), {document, progresoFamilia:{}, window:{location:{}}, console});
+  toggles[0].listeners.click();
+  for (let i = 1; i < toggles.length; i++) {
+    const panel = panels[allTopics[i][1]];
+    toggles[i].listeners.click();
+    assert.equal(toggles[i].attributes["aria-expanded"], "true");
+    assert.equal(panel.hidden, false);
+    assert.equal(panels["family-activities"].hidden, false);
+    toggles[i].listeners.click();
+    assert.equal(toggles[i].attributes["aria-expanded"], "false");
+    assert.equal(panel.hidden, true);
+  }
 });
 
 test("the family topic expands and activity buttons respect prerequisite approvals", () => {
