@@ -68,3 +68,27 @@ test("activity five maps mejor and amigos to the uploaded recordings", () => {
   assert.ok(fs.existsSync(path.join(root, "audio", "amigos.mp3")));
 });
 
+test("activity five maps all sixteen uploaded part two recordings", () => {
+  const html = read("familia-5.html");
+  for (const file of [
+    "Ana es nuestra amiga.mp3",
+    "Nuestra familia es grande.mp3",
+    "Nuestra hija tiene una amiga.mp3",
+    "Nuestras amigas también tienen mascotas.mp3",
+    "Nuestros amigos tienen dos gatos.mp3",
+    "Nuestros gatos son pequeños.mp3",
+    "nuestra familia.mp3",
+    "nuestra hija.mp3",
+    "nuestra.mp3",
+    "nuestras amigas.mp3",
+    "nuestras.mp3",
+    "nuestro hijo.mp3",
+    "nuestro perro.mp3",
+    "nuestro.mp3",
+    "nuestros perros.mp3",
+    "nuestros.mp3"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, "audio", file)), file);
+  }
+});
+
