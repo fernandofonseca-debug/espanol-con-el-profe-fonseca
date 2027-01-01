@@ -39,10 +39,9 @@ test("los borradores incluyen el vocabulario solicitado", () => {
   ]) assert.ok(vocabulary.includes(word), word);
 });
 
-test("la vista previa se enlaza y sus archivos se incluyen en Pages", () => {
+test("los borradores y sus archivos se incluyen en Pages", () => {
   const root = path.join(__dirname, "..");
   const read = file => fs.readFileSync(path.join(root, file), "utf8");
-  assert.match(read("index.html"), /href="adjetivos-vista\.html"/);
   assert.match(read("adjetivos-vista.html"), /Vista previa de borrador/);
   assert.match(read("adjetivos-vista.html"), /no son jugables/);
   const workflow = read(".github/workflows/pages.yml");

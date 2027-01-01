@@ -1,0 +1,410 @@
+"use strict";
+
+const root = document.getElementById("app");
+const parameter = new URLSearchParams(location.search).get("actividad");
+const number = /^[1-5]$/.test(parameter || "") ? Number(parameter) : 0;
+const activity = ADJETIVOS_BORRADOR[number - 1];
+const activityId = `adjetivos-${number}`;
+const PASS_MARK = 70;
+let data;
+let session;
+let tooltipNumber = 0;
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function button(text, onClick, className = "activity-button activity-button--primary") {
+  const element = node("button", text, className);
+  element.type = "button";
+  element.addEventListener("click", onClick);
+  return element;
+}
+
+function link(text, href) {
+  const element = node("a", text, "activity-button activity-button--primary");
+  element.href = href;
+  return element;
+}
+
+function show(...elements) {
+  root.replaceChildren(...elements);
+  window.scrollTo(0, 0);
+}
+
+function header() {
+  const element = node("header", undefined, "activity-header");
+  const title = node("h1");
+  title.append("Aprende español", document.createElement("br"), "con el Profe Fonseca");
+  const topic = node("p", undefined, "topic");
+  topic.append("Tema: ", node("b", "adjetivos descriptivos"));
+  const student = node("p", undefined, "student");
+  student.append("Estudiante: ", node("b", data.name));
+  element.append(title, topic, student);
+  return element;
+}
+
+function nav(includeNext) {
+  const element = node("nav", undefined, "navigation");
+  if (includeNext && number < 5) element.append(link(`➡️ Ir a la actividad ${number + 1}`, `adjetivos.html?actividad=${number + 1}`));
+  if (number > 1) element.append(link(`⬅️ Regresar a la Actividad ${number - 1}`, `adjetivos.html?actividad=${number - 1}`));
+  element.append(link("⬅️ Regresar a los temas", "index.html"));
+  return element;
+}
+
+function save(next) {
+  try {
+    progresoFamilia.saveSection(activityId, next);
+    data = next;
+    return true;
+  } catch (error) {
+    alert(error.message);
+    return false;
+  }
+}
+
+function renderName() {
+  const title = node("h1", "¿Cómo te llamas?");
+  const label = node("label", "Escribe tu nombre", "muted");
+  const input = node("input", undefined, "input");
+  input.autocomplete = "name";
+  input.maxLength = 100;
+  input.id = "student-name";
+  label.htmlFor = input.id;
+  const submit = button("Continuar", () => {
+    const name = input.value.trim().replace(/\s+/g, " ");
+    if (name.length >= 3 && save({...data, name})) renderHome();
+  });
+  submit.disabled = true;
+  input.addEventListener("input", () => { submit.disabled = input.value.trim().length < 3; });
+  input.addEventListener("keydown", event => { if (event.key === "Enter" && !submit.disabled) submit.click(); });
+  const actions = node("div", undefined, "navigation");
+  actions.append(submit, link("⬅️ Regresar a los temas", "index.html"));
+  show(title, label, input, actions);
+  input.focus();
+}
+
+function renderHome() {
+  const title = node("h2", `Actividad ${number}: ${activity.title}`, "activity-title");
+  const path = node("div", undefined, "path");
+  activity.parts.forEach((part, index) => {
+    const score = data.done[`s${index + 1}`];
+    const unlocked = index === 0 || Number(data.done[`s${index}`]) >= PASS_MARK;
+    const control = button("", () => renderIntro(index), "part");
+    control.disabled = !unlocked;
+    control.append(node("strong", `Parte ${index + 1}: ${part.title}`),
+      node("small", unlocked ? (score === undefined ? "Disponible" : `${score} % · ${score >= PASS_MARK ? "Aprobada" : "No aprobada"}`) : `Bloqueada · Aprueba la Parte ${index}`));
+    path.append(control);
+  });
+  const done = activity.parts.every((_, index) => Number(data.done[`s${index + 1}`]) >= PASS_MARK);
+  const progress = button("Ver 👀 mi progreso", renderSummary, "activity-button activity-button--progress");
+  show(header(), title, path, nav(done), node("p", "Tus resultados se guardan en este navegador.", "muted"), progress);
+}
+
+function plural(word) {
+  if (word === "joven") return "jóvenes";
+  if (word === "fácil") return "fáciles";
+  if (word === "difícil") return "difíciles";
+  if (word === "marrón") return "marrones";
+  if (word === "café") return "cafés";
+  return /[aeiouáéíóú]$/i.test(word) ? `${word}s` : `${word}es`;
+}
+
+function variants(term) {
+  if (term === "café/marrón") return ["café", "cafés", "marrón", "marrones"];
+  if (term.endsWith("/as")) {
+    const masculine = term.slice(0, -3);
+    return [masculine, `${masculine.slice(0, -2)}as`];
+  }
+  if (term.endsWith("/a")) {
+    const masculine = term.slice(0, -2);
+    const feminine = masculine.endsWith("o") ? `${masculine.slice(0, -1)}a` : `${masculine}a`;
+    return [masculine, feminine, plural(masculine), plural(feminine)];
+  }
+  if (/^(grande|importante|irrelevante|inteligente|interesante|fácil|difícil|joven|azul|verde|gris)$/.test(term)) return [term, plural(term)];
+  return [term.replace(/[¿?]/g, "")];
+}
+
+function vocabulary(part) {
+  return part.vocabulary.split("; ").map(entry => {
+    const separator = entry.indexOf(" = ");
+    return separator < 0 ? null : {term:entry.slice(0, separator), meaning:entry.slice(separator + 3)};
+  }).filter(Boolean);
+}
+
+function hint(text, meaning) {
+  const control = node("button", undefined, "vocab-hint");
+  control.type = "button";
+  control.setAttribute("aria-expanded", "false");
+  const description = node("span", meaning, "translation");
+  description.id = `meaning-${++tooltipNumber}`;
+  description.setAttribute("role", "tooltip");
+  control.setAttribute("aria-describedby", description.id);
+  control.append(document.createTextNode(text), description);
+  control.addEventListener("click", () => control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true")));
+  return control;
+}
+
+function annotate(text, part) {
+  const container = node("div", undefined, "passage");
+  const entries = vocabulary(part).flatMap(({term, meaning}) => variants(term).map(form => ({form, meaning})));
+  if (!entries.length) {
+    container.textContent = text;
+    return container;
+  }
+  entries.sort((a, b) => b.form.length - a.form.length);
+  const escaped = entries.map(({form}) => form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`(^|[^\\p{L}])(${escaped.join("|")})(?=$|[^\\p{L}])`, "giu");
+  let start = 0;
+  let match;
+  while ((match = pattern.exec(text))) {
+    const offset = match.index + match[1].length;
+    container.append(document.createTextNode(text.slice(start, offset)));
+    const found = entries.find(entry => entry.form.toLocaleLowerCase("es") === match[2].toLocaleLowerCase("es"));
+    container.append(hint(match[2], found.meaning));
+    start = offset + match[2].length;
+  }
+  container.append(document.createTextNode(text.slice(start)));
+  return container;
+}
+
+function renderIntro(index) {
+  const part = activity.parts[index];
+  const title = node("h2", `Parte ${index + 1}: ${part.title}`, "activity-title");
+  const entries = vocabulary(part);
+  const intro = node("div");
+  if (entries.length) {
+    intro.append(node("h3", "Palabras nuevas"), node("p", "Acerca el cursor o toca una palabra para ver su significado.", "muted"));
+    const words = node("div", undefined, "vocab-list");
+    entries.forEach(entry => words.append(hint(entry.term, entry.meaning)));
+    intro.append(words);
+  } else {
+    intro.append(node("p", part.vocabulary));
+  }
+  const actions = node("div", undefined, "navigation");
+  actions.append(button("Empezar", () => startPart(index)), button("⬅️ Regresar al inicio", renderHome));
+  show(header(), title, intro, actions);
+}
+
+function startPart(index) {
+  session = {partIndex:index, index:0, correct:0, lives:4, failed:[], reviewing:false, queue:activity.parts[index].items};
+  renderQuestion();
+}
+
+function normalize(text) {
+  return text.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[.,!?¿¡]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function shuffled(array) {
+  const result = [...array];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function translationFor(item, part) {
+  const pair = part.sentences.find(([spanish]) => spanish === item.audio);
+  if (!pair) throw new Error("Falta la traducción de una frase.");
+  return pair[1];
+}
+
+function clarifyGender(english, spanish) {
+  const notes = [];
+  if (/\bfriends?\b/i.test(english) && !/\((?:female|male)/i.test(english)) {
+    if (/\bamigas?\b/i.test(spanish)) notes.push("female friend");
+    if (/\bamigos\b/i.test(spanish)) notes.push("male or mixed friends");
+    else if (/\bamigo\b/i.test(spanish)) notes.push("male friend");
+  }
+  if (/\bcousins?\b/i.test(english)) {
+    if (/\bprimas?\b/i.test(spanish)) notes.push("female cousin");
+    if (/\bprimos\b/i.test(spanish)) notes.push("male or mixed cousins");
+    else if (/\bprimo\b/i.test(spanish)) notes.push("male cousin");
+  }
+  return notes.length ? `${english} (${notes.join("; ")})` : english;
+}
+
+function alternatives(answer) {
+  const forms = [answer];
+  if (answer.includes("marrón")) forms.push(answer.replace("marrón", "café"));
+  if (answer.includes("cafés")) forms.push(answer.replace("cafés", "marrones"));
+  return forms;
+}
+
+function renderQuestion() {
+  const part = activity.parts[session.partIndex];
+  const item = session.queue[session.index];
+  const type = item.type === "listen" ? "choice" : item.type === "dictation" ? "write" : item.type;
+  const bar = node("div", undefined, "question-header");
+  const quit = button("×", renderHome, "");
+  quit.setAttribute("aria-label", "Regresar al inicio");
+  const count = node("strong", `${session.reviewing ? "Repaso · " : ""}Pregunta ${session.index + 1} de ${session.queue.length}`);
+  const hearts = node("span", "♥".repeat(session.lives) + "♡".repeat(4 - session.lives), "hearts");
+  hearts.setAttribute("aria-label", `Vidas: ${session.lives}`);
+  bar.append(quit, count, hearts);
+  const title = node("h2", type === "choice" ? "¿Qué significa?" : "Escribe la frase", "prompt");
+  const source = type === "choice" ? item.es || item.audio : clarifyGender(item.en || translationFor(item, part), item.answer);
+  const prompt = type === "choice" ? annotate(source, part) : node("p", source, "passage");
+  const work = node("div");
+  const feedback = node("div", undefined, "feedback");
+  feedback.setAttribute("aria-live", "polite");
+  const actions = node("div", undefined, "actions");
+  let response = "";
+  const check = button("Comprobar", grade);
+  check.disabled = true;
+
+  if (type === "choice") {
+    const choices = node("div", undefined, "options");
+    shuffled(item.options).forEach(option => {
+      const control = button(option, () => {
+        choices.querySelectorAll("button").forEach(candidate => candidate.classList.remove("selected"));
+        control.classList.add("selected");
+        response = option;
+        check.disabled = false;
+      }, "option");
+      choices.append(control);
+    });
+    work.append(choices);
+  } else if (type === "order") {
+    const chosen = node("div", undefined, "chosen");
+    chosen.setAttribute("aria-label", "Frase seleccionada");
+    const bank = node("div", undefined, "bank");
+    const tokens = shuffled(item.answer.split(/\s+/).map((word, index) => ({word, index})));
+    const selected = [];
+    function renderTokens() {
+      chosen.replaceChildren();
+      bank.replaceChildren();
+      selected.forEach(token => chosen.append(button(token.word, () => {
+        selected.splice(selected.indexOf(token), 1);
+        renderTokens();
+      }, "word")));
+      tokens.filter(token => !selected.includes(token)).forEach(token => bank.append(button(token.word, () => {
+        selected.push(token);
+        renderTokens();
+      }, "word")));
+      response = selected.map(token => token.word).join(" ");
+      check.disabled = !selected.length;
+    }
+    renderTokens();
+    work.append(chosen, bank);
+  } else if (type === "write") {
+    const input = node("input", undefined, "input");
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Escribe la frase en español");
+    input.addEventListener("input", () => { response = input.value; check.disabled = !response.trim(); });
+    input.addEventListener("keydown", event => { if (event.key === "Enter" && !check.disabled) check.click(); });
+    work.append(input);
+  } else {
+    throw new Error(`Tipo de ejercicio desconocido: ${item.type}`);
+  }
+
+  function grade() {
+    const ok = alternatives(item.answer).some(answer => normalize(answer) === normalize(response));
+    if (!session.reviewing) {
+      if (ok) session.correct++;
+      else {
+        session.lives--;
+        session.failed.push(item);
+      }
+    }
+    hearts.textContent = "♥".repeat(session.lives) + "♡".repeat(4 - session.lives);
+    hearts.setAttribute("aria-label", `Vidas: ${session.lives}`);
+    work.querySelectorAll("button, input").forEach(control => { control.disabled = true; });
+    feedback.className = `feedback ${ok ? "good" : "bad"}`;
+    feedback.replaceChildren(node("span", ok ? "¡Correcto!" : "Respuesta correcta:"));
+    if (!ok) {
+      if (type === "choice") feedback.append(node("span", ` ${item.answer}`));
+      else feedback.append(annotate(item.answer, part));
+    }
+    check.textContent = "Continuar";
+    check.removeEventListener("click", grade);
+    check.addEventListener("click", () => {
+      if (!session.reviewing && session.lives === 0) { renderNoLives(); return; }
+      session.index++;
+      if (session.index < session.queue.length) { renderQuestion(); return; }
+      if (!session.reviewing && session.failed.length) { renderReview(); return; }
+      finishPart();
+    }, {once:true});
+    check.disabled = false;
+  }
+  actions.append(check);
+  show(bar, title, prompt, work, feedback, actions);
+}
+
+function renderNoLives() {
+  const actions = node("div", undefined, "navigation");
+  actions.append(button("Repetir la parte", () => startPart(session.partIndex)), button("⬅️ Regresar al inicio", renderHome));
+  show(node("h2", "Te quedaste sin vidas"), node("p", "Repite la parte para intentarlo otra vez."), actions);
+}
+
+function renderReview() {
+  session.reviewing = true;
+  session.queue = session.failed;
+  session.index = 0;
+  const actions = node("div", undefined, "navigation");
+  actions.append(button("Empezar el repaso", renderQuestion));
+  show(node("h2", "Repaso de errores"), node("p", "Repite los ejercicios que fallaste. Este repaso no cambia tu calificación."), actions);
+}
+
+function finishPart() {
+  const score = Math.round(session.correct / 10 * 100);
+  const id = `s${session.partIndex + 1}`;
+  const done = {...data.done};
+  const dates = {...data.dates};
+  if (score >= (done[id] ?? -1)) {
+    done[id] = score;
+    dates[id] = new Date().toISOString().slice(0, 10);
+  }
+  if (!save({...data, done, dates})) {
+    const retry = button("Intentar guardar de nuevo", finishPart);
+    show(node("h2", "No se pudo guardar tu resultado"), retry);
+    return;
+  }
+  const result = node("div", undefined, "result");
+  result.append(node("p", `Estudiante: ${data.name}`), node("p", `Parte ${session.partIndex + 1}`),
+    node("p", `Aciertos: ${session.correct} de 10 (${score} %)`),
+    node("p", score >= PASS_MARK ? "Resultado: Aprobada" : "Resultado: No aprobada"));
+  const actions = node("div", undefined, "navigation");
+  actions.append(button("⬅️ Regresar al inicio", renderHome));
+  show(node("h2", score >= PASS_MARK ? "¡Parte aprobada!" : "Buen intento"), result, actions);
+}
+
+function renderSummary() {
+  const result = node("div", undefined, "result");
+  result.append(node("p", `Estudiante: ${data.name}`));
+  let total = 0;
+  let completed = 0;
+  activity.parts.forEach((_, index) => {
+    const score = data.done[`s${index + 1}`];
+    if (score !== undefined) { completed++; total += Number(score); }
+    result.append(node("p", `Parte ${index + 1}: ${score === undefined ? "Pendiente" : `${score} % · ${score >= PASS_MARK ? "Aprobada" : "No aprobada"}`}`));
+  });
+  const approved = completed === 5 && activity.parts.every((_, index) => Number(data.done[`s${index + 1}`]) >= PASS_MARK);
+  result.append(node("p", `Promedio: ${completed ? `${Math.round(total / completed)} % (${completed} de 5)` : "—"}`),
+    node("p", `Resultado: ${approved ? "Actividad aprobada" : "En progreso"}`),
+    node("p", `Fecha: ${new Date().toLocaleDateString("es")}`));
+  const actions = nav(approved);
+  actions.append(button("⬅️ Regresar al inicio", renderHome));
+  show(node("h2", "Resumen de calificaciones"), node("p", `Adjetivos descriptivos — Actividad ${number}: ${activity.title}`),
+    result, node("p", "Envía una captura de este resumen a tu profesor."), actions);
+}
+
+if (!activity) {
+  show(node("h1", "Actividad no encontrada"), link("⬅️ Regresar a los temas", "index.html"));
+} else {
+  try {
+    data = progresoFamilia.section(activityId);
+    if (number > 1 && !progresoFamilia.isApproved(`adjetivos-${number - 1}`)) {
+      show(node("h1", `Primero aprueba la Actividad ${number - 1}`), nav(false));
+    } else if (!data.name) renderName();
+    else renderHome();
+  } catch (error) {
+    console.error("No se pudo abrir la actividad.", error);
+    show(node("h1", "No se pudo abrir la actividad"), node("p", error.message), link("⬅️ Regresar a los temas", "index.html"));
+  }
+}

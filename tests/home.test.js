@@ -75,7 +75,7 @@ test("the centered home includes the family topic and all six activities", () =>
   assert.match(html, /href="styles\.css\?v=6"/);
 });
 
-test("upcoming topics are ordered and expand independently without activities", () => {
+test("topics are ordered and expand independently", () => {
   const html = read("index.html");
   const topics = [
     ["Adjetivos descriptivos", "adjectives-activities"],
@@ -94,9 +94,9 @@ test("upcoming topics are ordered and expand independently without activities", 
     assert.ok(position > previous, title);
     previous = position;
     assert.match(html, new RegExp(`aria-controls="${panelId}" data-topic-toggle`));
-    assert.match(html, new RegExp(`id="${panelId}" hidden><p class="topic-coming-soon">`));
+    if (panelId !== "adjectives-activities") assert.match(html, new RegExp(`id="${panelId}" hidden><p class="topic-coming-soon">`));
   }
-  assert.equal((html.match(/data-activity-id=/g) || []).length, 6);
+  assert.equal((html.match(/data-activity-id=/g) || []).length, 11);
 
   const allTopics = [["La familia", "family-activities"], ...topics];
   const toggles = allTopics.map(([, id]) => element({}, {"aria-expanded":"false", "aria-controls":id}));

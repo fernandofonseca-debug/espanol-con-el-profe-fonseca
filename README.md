@@ -6,9 +6,11 @@ Una app web adaptable a móviles para enseñar español con lecciones creadas po
 
 La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus seis actividades; las Actividades 2 a 6 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
 
-Los temas «Adjetivos descriptivos», «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
+El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Actividades 2 a 5 se desbloquean al aprobar las cinco partes de la actividad anterior. Las palabras nuevas tienen significado al pasar el cursor o tocarlas. Los ejercicios de escucha y dictado se sustituyen temporalmente por ejercicios escritos mientras se completan las grabaciones; no se usa voz del dispositivo.
 
-El contenido preliminar de las cinco actividades de «Adjetivos descriptivos» está en `adjetivos-borrador.js` y se puede consultar desde la vista previa del tema en la página de inicio. Es un borrador público con las respuestas, no una actividad jugable: faltan integrar el reproductor y comprobar o incorporar las grabaciones. No se debe activar hasta completar esos pasos.
+Los temas «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
+
+El contenido editable de adjetivos está en `adjetivos-borrador.js`. Se mantiene `adjetivos-vista.html` como referencia del borrador original, con las respuestas y los ejercicios de audio aún pendientes.
 
 ## Prototipo docente
 
