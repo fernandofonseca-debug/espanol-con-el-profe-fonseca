@@ -12,6 +12,8 @@ Los temas «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiemp
 
 El contenido editable de adjetivos está en `adjetivos-borrador.js`. Se mantiene `adjetivos-vista.html` como referencia del borrador original, con las respuestas y los ejercicios de audio aún pendientes.
 
+La escucha obligatoria del vocabulario está preparada, pero desactivada mientras faltan grabaciones. Para activarla por parte, añade en `adjetivos-audio.js` una entrada con la clave `actividad-parte` (por ejemplo, `1-1`) que relacione cada término exacto de la introducción con un arreglo de nombres de archivos existentes en `audio/`. Las formas agrupadas, como `alto/a`, pueden tener varios archivos en ese arreglo. Incrementa también la versión de `adjetivos-audio.js` en `adjetivos.html` para actualizar la caché. La parte no permite empezar hasta que cada grabación termine de reproducirse; si falta o falla alguna, muestra un aviso y no utiliza voz sintética. No actives una parte hasta completar y comprobar todos sus archivos.
+
 ## Prototipo docente
 
 - Panel docente con resumen del aula, estudiantes y actividad.

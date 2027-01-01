@@ -57,4 +57,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 }
 .vocab-hint:hover .translation, .vocab-hint:focus-visible .translation,
 .vocab-hint[aria-expanded="true"] .translation { display: block; }
+.vocab-list .vocab-hint.heard { border-color: #58cc02; }
+.vocab-list .vocab-hint.heard::after { color: #58cc02; content: " ✓"; }
 @media (max-width: 520px) { .prompt { font-size: 1.45rem; } }

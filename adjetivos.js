@@ -9,6 +9,8 @@ const PASS_MARK = 70;
 let data;
 let session;
 let tooltipNumber = 0;
+let cancelAudio = null;
+let audioGeneration = 0;
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -31,6 +33,8 @@ function link(text, href) {
 }
 
 function show(...elements) {
+  audioGeneration++;
+  if (cancelAudio) cancelAudio();
   root.replaceChildren(...elements);
   window.scrollTo(0, 0);
 }
@@ -171,21 +175,111 @@ function annotate(text, part) {
   return container;
 }
 
+function playVocabularyFile(filename) {
+  return new Promise((resolve, reject) => {
+    const audio = new Audio(`audio/${encodeURIComponent(filename)}`);
+    let settled = false;
+    function finish(completed, error) {
+      if (settled) return;
+      settled = true;
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+      if (cancelAudio === cancel) cancelAudio = null;
+      if (error) reject(error);
+      else resolve(completed);
+    }
+    function onEnded() { finish(true); }
+    function onError() { finish(false, new Error("No se pudo reproducir la grabación.")); }
+    function cancel() {
+      audio.pause();
+      finish(false);
+    }
+    cancelAudio = cancel;
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onError);
+    audio.playbackRate = 1;
+    try {
+      const playing = audio.play();
+      if (playing && typeof playing.catch === "function") playing.catch(onError);
+    } catch (error) {
+      onError();
+    }
+  });
+}
+
+function configureVocabularyAudio(entries, controls, start, status, recordings) {
+  const heard = new Set();
+  let playing = false;
+  start.disabled = true;
+  function update() {
+    start.disabled = heard.size !== entries.length;
+    start.textContent = start.disabled ? `Escucha todas las palabras (${heard.size}/${entries.length})` : "Empezar";
+  }
+  update();
+  entries.forEach((entry, index) => {
+    const control = controls[index];
+    control.setAttribute("aria-label", `${entry.term}: escuchar y ver significado`);
+    control.addEventListener("click", async () => {
+      if (playing) {
+        status.textContent = "Espera a que termine la grabación.";
+        return;
+      }
+      const files = recordings && recordings[entry.term];
+      if (!Array.isArray(files) || !files.length || files.some(file => typeof file !== "string" || !file.trim())) {
+        status.textContent = `Falta la grabación de «${entry.term}». No se puede iniciar esta parte todavía.`;
+        return;
+      }
+      playing = true;
+      const generation = audioGeneration;
+      status.textContent = `Escuchando: ${entry.term}`;
+      try {
+        for (const file of files) {
+          if (generation !== audioGeneration || !await playVocabularyFile(file)) return;
+        }
+        if (generation !== audioGeneration) return;
+        heard.add(entry.term);
+        control.classList.add("heard");
+        status.textContent = `Palabras escuchadas: ${heard.size} de ${entries.length}.`;
+        update();
+      } catch (error) {
+        console.error(`No se pudo reproducir el vocabulario «${entry.term}».`, error);
+        status.textContent = `No se pudo reproducir «${entry.term}». Inténtalo de nuevo.`;
+      } finally {
+        playing = false;
+      }
+    });
+  });
+}
+
 function renderIntro(index) {
   const part = activity.parts[index];
   const title = node("h2", `Parte ${index + 1}: ${part.title}`, "activity-title");
   const entries = vocabulary(part);
+  const key = `${number}-${index + 1}`;
+  const audioEnabled = entries.length > 0 && Object.prototype.hasOwnProperty.call(ADJETIVOS_VOCAB_AUDIO, key);
   const intro = node("div");
+  const start = button("Empezar", () => startPart(index));
   if (entries.length) {
-    intro.append(node("h3", "Palabras nuevas"), node("p", "Acerca el cursor o toca una palabra para ver su significado.", "muted"));
+    const instruction = audioEnabled
+      ? "Toca cada palabra y escucha su grabación para empezar. Acerca el cursor o toca para ver su significado."
+      : "Acerca el cursor o toca una palabra para ver su significado.";
+    intro.append(node("h3", "Palabras nuevas"), node("p", instruction, "muted"));
     const words = node("div", undefined, "vocab-list");
-    entries.forEach(entry => words.append(hint(entry.term, entry.meaning)));
+    const controls = entries.map(entry => hint(entry.term, entry.meaning));
+    words.append(...controls);
     intro.append(words);
+    if (audioEnabled) {
+      const status = node("p", "Escucha todas las palabras para empezar.", "muted");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      intro.append(status);
+      configureVocabularyAudio(entries, controls, start, status, ADJETIVOS_VOCAB_AUDIO[key]);
+    }
   } else {
     intro.append(node("p", part.vocabulary));
   }
   const actions = node("div", undefined, "navigation");
-  actions.append(button("Empezar", () => startPart(index)), button("⬅️ Regresar al inicio", renderHome));
+  actions.append(start, button("⬅️ Regresar al inicio", renderHome));
   show(header(), title, intro, actions);
 }
 
