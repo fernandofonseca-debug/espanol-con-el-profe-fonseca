@@ -139,6 +139,15 @@ function vocabulary(part) {
   }).filter(Boolean);
 }
 
+function vocabularyCards(part) {
+  return vocabulary(part).flatMap(entry => {
+    let terms = [entry.term];
+    if (entry.term === "café/marrón") terms = ["café", "marrón"];
+    else if (entry.term.endsWith("/a") || entry.term.endsWith("/as")) terms = variants(entry.term).slice(0, 2);
+    return terms.map(term => ({term, meaning:entry.meaning}));
+  });
+}
+
 function hint(text, meaning) {
   const control = node("button", undefined, "vocab-hint");
   control.type = "button";
@@ -218,7 +227,7 @@ function configureVocabularyAudio(entries, controls, start, status, recordings) 
   update();
   entries.forEach((entry, index) => {
     const control = controls[index];
-    control.setAttribute("aria-label", `${entry.term}: escuchar y ver significado`);
+    control.setAttribute("aria-label", `Escuchar ${entry.term}: ${entry.meaning}`);
     control.addEventListener("click", async () => {
       if (playing) {
         status.textContent = "Espera a que termine la grabación.";
@@ -254,18 +263,28 @@ function configureVocabularyAudio(entries, controls, start, status, recordings) 
 function renderIntro(index) {
   const part = activity.parts[index];
   const title = node("h2", `Parte ${index + 1}: ${part.title}`, "activity-title");
-  const entries = vocabulary(part);
+  const entries = vocabularyCards(part);
   const key = `${number}-${index + 1}`;
   const audioEnabled = entries.length > 0 && Object.prototype.hasOwnProperty.call(ADJETIVOS_VOCAB_AUDIO, key);
   const intro = node("div");
   const start = button("Empezar", () => startPart(index));
   if (entries.length) {
     const instruction = audioEnabled
-      ? "Toca cada palabra y escucha su grabación para empezar. Acerca el cursor o toca para ver su significado."
-      : "Acerca el cursor o toca una palabra para ver su significado.";
-    intro.append(node("h3", "Palabras nuevas"), node("p", instruction, "muted"));
+      ? "Toca cada palabra para escucharla. Luego empieza."
+      : "Las grabaciones están pendientes. Puedes empezar mientras se completan.";
+    intro.append(node("h2", "Palabras nuevas", "prompt"), node("p", instruction, "intro-instruction"));
     const words = node("div", undefined, "vocab-list");
-    const controls = entries.map(entry => hint(entry.term, entry.meaning));
+    const controls = entries.map(entry => {
+      const control = node("button", undefined, "vocab-card");
+      control.type = "button";
+      control.disabled = !audioEnabled;
+      const icon = node("span", audioEnabled ? "🔊" : "🔤", "vocab-icon");
+      icon.setAttribute("aria-hidden", "true");
+      const text = node("span");
+      text.append(node("strong", entry.term), node("span", entry.meaning, "vocab-meaning"));
+      control.append(icon, text);
+      return control;
+    });
     words.append(...controls);
     intro.append(words);
     if (audioEnabled) {
@@ -280,7 +299,23 @@ function renderIntro(index) {
   }
   const actions = node("div", undefined, "navigation");
   actions.append(start, button("⬅️ Regresar al inicio", renderHome));
-  show(header(), title, intro, actions);
+  if (entries.length) {
+    const bar = node("div", undefined, "intro-header");
+    const quit = button("×", renderHome, "");
+    quit.setAttribute("aria-label", "Regresar al inicio");
+    const progress = node("div", undefined, "intro-progress");
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", "Progreso");
+    progress.setAttribute("aria-valuemin", "0");
+    progress.setAttribute("aria-valuemax", "10");
+    progress.setAttribute("aria-valuenow", "0");
+    const hearts = node("span", "♥♥♥♥", "hearts");
+    hearts.setAttribute("aria-label", "Vidas: 4");
+    bar.append(quit, progress, hearts);
+    show(bar, intro, actions);
+  } else {
+    show(header(), title, intro, actions);
+  }
 }
 
 function startPart(index) {

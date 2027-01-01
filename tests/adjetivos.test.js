@@ -20,16 +20,17 @@ function fakeElement(tag) {
   };
 }
 
-function loadHelpers(Audio) {
+function loadHelpers(Audio, {search = "?actividad=0", recordings = {}} = {}) {
   const app = fakeElement("main");
   const document = {
     getElementById: () => app,
     createElement: tag => fakeElement(tag),
     createTextNode: text => ({textContent:text})
   };
-  return vm.runInNewContext(`${read("adjetivos.js")}\n({variants, vocabulary, annotate, normalize, alternatives, translationFor, clarifyGender, configureVocabularyAudio, show})`, {
-    document, location:{search:"?actividad=0"}, window:{scrollTo(){}},
-    URLSearchParams, ADJETIVOS_BORRADOR:activities, ADJETIVOS_VOCAB_AUDIO:{},
+  const progresoFamilia = {section:() => ({name:"Estudiante", done:{}, dates:{}}), isApproved:() => false};
+  return vm.runInNewContext(`${read("adjetivos.js")}\n({root, renderIntro, variants, vocabulary, vocabularyCards, annotate, normalize, alternatives, translationFor, clarifyGender, configureVocabularyAudio, show})`, {
+    document, location:{search}, window:{scrollTo(){}}, progresoFamilia,
+    URLSearchParams, ADJETIVOS_BORRADOR:activities, ADJETIVOS_VOCAB_AUDIO:recordings,
     Audio, console:{error(){}}
   });
 }
@@ -68,12 +69,12 @@ test("la escucha obligatoria está desactivada hasta configurar una parte", () =
 test("solo permite empezar después de escuchar todas las grabaciones", async () => {
   const {Audio, instances} = audioStub();
   const helpers = loadHelpers(Audio);
-  const entries = [{term:"grande"}, {term:"pequeño/a"}];
+  const entries = [{term:"grande"}, {term:"pequeño"}, {term:"pequeña"}];
   const controls = entries.map(() => fakeElement("button"));
   const start = fakeElement("button");
   const status = fakeElement("p");
   helpers.configureVocabularyAudio(entries, controls, start, status, {
-    grande:["grande.mp3"], "pequeño/a":["pequeño.mp3", "pequeña.mp3"]
+    grande:["grande.mp3"], pequeño:["pequeño.mp3"], pequeña:["pequeña.mp3"]
   });
   assert.equal(start.disabled, true);
   const first = controls[0].listeners.click();
@@ -84,12 +85,37 @@ test("solo permite empezar después de escuchar todas las grabaciones", async ()
   assert.equal(start.disabled, true);
   const second = controls[1].listeners.click();
   instances[1].emit("ended");
-  await Promise.resolve();
-  assert.equal(start.disabled, true);
-  instances[2].emit("ended");
   await second;
+  assert.equal(start.disabled, true);
+  const third = controls[2].listeners.click();
+  instances[2].emit("ended");
+  await third;
   assert.equal(start.disabled, false);
   assert.equal(start.textContent, "Empezar");
+});
+
+test("las formas masculinas y femeninas aparecen en tarjetas separadas", () => {
+  const helpers = loadHelpers();
+  const cards = helpers.vocabularyCards(activities[0].parts[0]);
+  assert.deepEqual(Array.from(cards, card => card.term), [
+    "grande", "pequeño", "pequeña", "alto", "alta", "bajo", "baja"
+  ]);
+  assert.equal(cards[1].meaning, "small");
+  assert.equal(cards[2].meaning, "small");
+  const colors = helpers.vocabularyCards(activities[1].parts[3]);
+  assert.deepEqual(Array.from(colors.slice(-2), card => card.term), ["café", "marrón"]);
+});
+
+test("las tarjetas muestran traducción y permiten empezar mientras faltan audios", () => {
+  const helpers = loadHelpers(undefined, {search:"?actividad=1"});
+  helpers.renderIntro(0);
+  const intro = helpers.root.children[1];
+  const cards = intro.children[2].children;
+  assert.equal(cards.length, 7);
+  assert.equal(cards[1].children[1].children[0].textContent, "pequeño");
+  assert.equal(cards[1].children[1].children[1].textContent, "small");
+  assert.ok(cards.every(card => card.disabled));
+  assert.notEqual(helpers.root.children[2].children[0].disabled, true);
 });
 
 test("los archivos ausentes o que fallan no desbloquean la parte", async () => {

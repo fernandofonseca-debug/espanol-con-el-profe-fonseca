@@ -6,13 +6,13 @@ Una app web adaptable a móviles para enseñar español con lecciones creadas po
 
 La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus seis actividades; las Actividades 2 a 6 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
 
-El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Actividades 2 a 5 se desbloquean al aprobar las cinco partes de la actividad anterior. Las palabras nuevas tienen significado al pasar el cursor o tocarlas. Los ejercicios de escucha y dictado se sustituyen temporalmente por ejercicios escritos mientras se completan las grabaciones; no se usa voz del dispositivo.
+El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Actividades 2 a 5 se desbloquean al aprobar las cinco partes de la actividad anterior. Las introducciones presentan las palabras nuevas en tarjetas con traducción; en las frases, las palabras nuevas muestran su significado al pasar el cursor o tocarlas. Los ejercicios de escucha y dictado se sustituyen temporalmente por ejercicios escritos mientras se completan las grabaciones; no se usa voz del dispositivo.
 
 Los temas «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
 
 El contenido editable de adjetivos está en `adjetivos-borrador.js`. Se mantiene `adjetivos-vista.html` como referencia del borrador original, con las respuestas y los ejercicios de audio aún pendientes.
 
-La escucha obligatoria del vocabulario está preparada, pero desactivada mientras faltan grabaciones. Para activarla por parte, añade en `adjetivos-audio.js` una entrada con la clave `actividad-parte` (por ejemplo, `1-1`) que relacione cada término exacto de la introducción con un arreglo de nombres de archivos existentes en `audio/`. Las formas agrupadas, como `alto/a`, pueden tener varios archivos en ese arreglo. Incrementa también la versión de `adjetivos-audio.js` en `adjetivos.html` para actualizar la caché. La parte no permite empezar hasta que cada grabación termine de reproducirse; si falta o falla alguna, muestra un aviso y no utiliza voz sintética. No actives una parte hasta completar y comprobar todos sus archivos.
+La escucha obligatoria del vocabulario está preparada, pero desactivada mientras faltan grabaciones. Para activarla por parte, añade en `adjetivos-audio.js` una entrada con la clave `actividad-parte` (por ejemplo, `1-1`) que relacione cada tarjeta de la introducción con un arreglo de nombres de archivos existentes en `audio/`. Las formas agrupadas en el contenido, como `alto/a`, se presentan en tarjetas separadas y necesitan una entrada por forma. Incrementa también la versión de `adjetivos-audio.js` en `adjetivos.html` para actualizar la caché. La parte no permite empezar hasta que cada grabación termine de reproducirse; si falta o falla alguna, muestra un aviso y no utiliza voz sintética. No actives una parte hasta completar y comprobar todos sus archivos.
 
 ## Prototipo docente
 
