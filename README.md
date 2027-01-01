@@ -8,6 +8,8 @@ La página de inicio muestra los temas en el centro. Al abrir «La familia» apa
 
 Los temas «Adjetivos descriptivos», «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
 
+El contenido preliminar de las cinco actividades de «Adjetivos descriptivos» está en `adjetivos-borrador.js` y se puede consultar desde la vista previa del tema en la página de inicio. Es un borrador público con las respuestas, no una actividad jugable: faltan integrar el reproductor y comprobar o incorporar las grabaciones. No se debe activar hasta completar esos pasos.
+
 ## Prototipo docente
 
 - Panel docente con resumen del aula, estudiantes y actividad.
