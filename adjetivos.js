@@ -100,8 +100,12 @@ function renderHome() {
     const unlocked = index === 0 || Number(data.done[`s${index}`]) >= PASS_MARK;
     const control = button("", () => renderIntro(index), "part");
     control.disabled = !unlocked;
-    control.append(node("strong", `Parte ${index + 1}: ${part.title}`),
+    const icon = node("span", unlocked ? String(index + 1) : "🔒", `part-icon${unlocked ? "" : " locked"}`);
+    icon.setAttribute("aria-hidden", "true");
+    const description = node("span");
+    description.append(node("strong", `Parte ${index + 1}: ${part.title}`),
       node("small", unlocked ? (score === undefined ? "Disponible" : `${score} % · ${score >= PASS_MARK ? "Aprobada" : "No aprobada"}`) : `Bloqueada · Aprueba la Parte ${index}`));
+    control.append(icon, description);
     path.append(control);
   });
   const done = activity.parts.every((_, index) => Number(data.done[`s${index + 1}`]) >= PASS_MARK);
@@ -261,6 +265,50 @@ function configureVocabularyAudio(entries, controls, start, status, recordings) 
   });
 }
 
+function updateHearts(hearts, lives) {
+  const namespace = "http://www.w3.org/2000/svg";
+  hearts.replaceChildren();
+  for (let index = 0; index < 4; index++) {
+    const heart = document.createElementNS(namespace, "svg");
+    heart.setAttribute("viewBox", "0 0 24 24");
+    heart.setAttribute("width", "26");
+    heart.setAttribute("height", "26");
+    heart.setAttribute("aria-hidden", "true");
+    heart.setAttribute("class", index < lives ? "heart-active" : "heart-lost");
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("fill", "currentColor");
+    path.setAttribute("d", "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z");
+    heart.append(path);
+    hearts.append(heart);
+  }
+  hearts.setAttribute("aria-label", `Vidas: ${lives}`);
+}
+
+function lessonHeader(lives, index, total, reviewing = false, showCount = true) {
+  const bar = node("div", undefined, "lesson-header");
+  const quit = button("×", renderHome, "lesson-quit");
+  quit.setAttribute("aria-label", "Regresar al inicio");
+  const progress = node("div", undefined, "lesson-progress");
+  progress.setAttribute("role", "progressbar");
+  progress.setAttribute("aria-label", "Progreso");
+  progress.setAttribute("aria-valuemin", "0");
+  progress.setAttribute("aria-valuemax", String(total));
+  progress.setAttribute("aria-valuenow", String(index));
+  const fill = node("span");
+  fill.style.width = `${index / total * 100}%`;
+  progress.append(fill);
+  bar.append(quit, progress);
+  if (showCount) {
+    const count = node("span", `${index + 1}/${total}`, "question-count");
+    count.setAttribute("aria-label", `${reviewing ? "Repaso, pregunta" : "Pregunta"} ${index + 1} de ${total}`);
+    bar.append(count);
+  }
+  const hearts = node("span", undefined, "hearts");
+  updateHearts(hearts, lives);
+  bar.append(hearts);
+  return {bar, hearts};
+}
+
 function renderIntro(index) {
   const part = activity.parts[index];
   const title = node("h2", `Parte ${index + 1}: ${part.title}`, "activity-title");
@@ -301,18 +349,7 @@ function renderIntro(index) {
   const actions = node("div", undefined, "navigation");
   actions.append(start, button("⬅️ Regresar al inicio", renderHome));
   if (entries.length) {
-    const bar = node("div", undefined, "intro-header");
-    const quit = button("×", renderHome, "");
-    quit.setAttribute("aria-label", "Regresar al inicio");
-    const progress = node("div", undefined, "intro-progress");
-    progress.setAttribute("role", "progressbar");
-    progress.setAttribute("aria-label", "Progreso");
-    progress.setAttribute("aria-valuemin", "0");
-    progress.setAttribute("aria-valuemax", "10");
-    progress.setAttribute("aria-valuenow", "0");
-    const hearts = node("span", "♥♥♥♥", "hearts");
-    hearts.setAttribute("aria-label", "Vidas: 4");
-    bar.append(quit, progress, hearts);
+    const {bar} = lessonHeader(4, 0, part.items.length, false, false);
     show(bar, intro, actions);
   } else {
     show(header(), title, intro, actions);
@@ -401,21 +438,18 @@ function renderQuestion() {
   const part = activity.parts[session.partIndex];
   const item = session.queue[session.index];
   const type = item.type === "listen" ? "choice" : item.type === "dictation" ? "write" : item.type;
-  const bar = node("div", undefined, "question-header");
-  const quit = button("×", renderHome, "");
-  quit.setAttribute("aria-label", "Regresar al inicio");
-  const count = node("strong", `${session.reviewing ? "Repaso · " : ""}Pregunta ${session.index + 1} de ${session.queue.length}`);
-  const hearts = node("span", "♥".repeat(session.lives) + "♡".repeat(4 - session.lives), "hearts");
-  hearts.setAttribute("aria-label", `Vidas: ${session.lives}`);
-  bar.append(quit, count, hearts);
+  const {bar, hearts} = lessonHeader(session.lives, session.index, session.queue.length, session.reviewing);
   const title = node("h2", type === "choice" ? "¿Qué significa?" : "Escribe la frase", "prompt");
   const source = type === "choice" ? item.es || item.audio : clarifyGender(item.en || translationFor(item, part), item.answer);
   const prompt = type === "choice" ? annotate(source, part) : node("p", source, "passage");
-  const work = node("div");
+  if (type === "choice") prompt.classList.add("passage");
+  const work = node("div", undefined, "question-work");
   const feedback = node("div", undefined, "feedback");
   feedback.setAttribute("aria-live", "polite");
   const actions = node("div", undefined, "actions");
+  const footer = node("div", undefined, "question-footer");
   let response = "";
+  let selectedChoice;
   const check = button("Comprobar", grade);
   check.disabled = true;
 
@@ -425,6 +459,7 @@ function renderQuestion() {
       const control = button(option, () => {
         choices.querySelectorAll("button").forEach(candidate => candidate.classList.remove("selected"));
         control.classList.add("selected");
+        selectedChoice = control;
         response = option;
         check.disabled = false;
       }, "option");
@@ -474,10 +509,18 @@ function renderQuestion() {
         session.failed.push(item);
       }
     }
-    hearts.textContent = "♥".repeat(session.lives) + "♡".repeat(4 - session.lives);
-    hearts.setAttribute("aria-label", `Vidas: ${session.lives}`);
+    updateHearts(hearts, session.lives);
     work.querySelectorAll("button, input").forEach(control => { control.disabled = true; });
+    if (selectedChoice) {
+      selectedChoice.classList.add(ok ? "good" : "bad");
+      if (!ok) {
+        const correctChoice = [...work.querySelectorAll("button")].find(control => control.textContent === item.answer);
+        if (correctChoice) correctChoice.classList.add("good");
+      }
+    }
     feedback.className = `feedback ${ok ? "good" : "bad"}`;
+    footer.classList.add(ok ? "good" : "bad");
+    if (!ok) check.classList.add("activity-button--danger");
     feedback.replaceChildren(node("span", ok ? "¡Correcto!" : "Respuesta correcta:"));
     if (!ok) {
       if (type === "choice") feedback.append(node("span", ` ${item.answer}`));
@@ -495,7 +538,8 @@ function renderQuestion() {
     check.disabled = false;
   }
   actions.append(check);
-  show(bar, title, prompt, work, feedback, actions);
+  footer.append(feedback, actions);
+  show(bar, title, prompt, work, footer);
 }
 
 function renderNoLives() {
@@ -513,6 +557,12 @@ function renderReview() {
   show(node("h2", "Repaso de errores"), node("p", "Repite los ejercicios que fallaste. Este repaso no cambia tu calificación."), actions);
 }
 
+function resultRow(label, value, className = "") {
+  const row = node("div", undefined, `result-row ${className}`.trim());
+  row.append(node("span", label), node("span", value));
+  return row;
+}
+
 function finishPart() {
   const score = Math.round(session.correct / 10 * 100);
   const id = `s${session.partIndex + 1}`;
@@ -528,32 +578,37 @@ function finishPart() {
     return;
   }
   const result = node("div", undefined, "result");
-  result.append(node("p", `Estudiante: ${data.name}`), node("p", `Parte ${session.partIndex + 1}`),
-    node("p", `Aciertos: ${session.correct} de 10 (${score} %)`),
-    node("p", score >= PASS_MARK ? "Resultado: Aprobada" : "Resultado: No aprobada"));
+  result.append(resultRow("Estudiante", data.name), resultRow("Parte", `${session.partIndex + 1}`),
+    resultRow("Aciertos", `${session.correct} de 10 (${score} %)`),
+    resultRow("Resultado", score >= PASS_MARK ? "Aprobada" : "No aprobada"),
+    resultRow("Fecha", new Date().toLocaleDateString("es")));
   const actions = node("div", undefined, "navigation");
-  actions.append(button("⬅️ Regresar al inicio", renderHome));
-  show(node("h2", score >= PASS_MARK ? "¡Parte aprobada!" : "Buen intento"), result, actions);
+  actions.append(button("Repetir la parte", () => startPart(session.partIndex)), button("⬅️ Regresar al inicio", renderHome));
+  const screen = node("div", undefined, "end-screen");
+  screen.append(node("h2", score >= PASS_MARK ? "¡Parte aprobada!" : "Buen intento"), result, actions);
+  show(screen);
 }
 
 function renderSummary() {
   const result = node("div", undefined, "result");
-  result.append(node("p", `Estudiante: ${data.name}`));
+  result.append(resultRow("Estudiante", data.name));
   let total = 0;
   let completed = 0;
   activity.parts.forEach((_, index) => {
     const score = data.done[`s${index + 1}`];
     if (score !== undefined) { completed++; total += Number(score); }
-    result.append(node("p", `Parte ${index + 1}: ${score === undefined ? "Pendiente" : `${score} % · ${score >= PASS_MARK ? "Aprobada" : "No aprobada"}`}`));
+    result.append(resultRow(`Parte ${index + 1}`, score === undefined ? "Pendiente" : `${score} % · ${score >= PASS_MARK ? "Aprobada" : "No aprobada"}`));
   });
   const approved = completed === 5 && activity.parts.every((_, index) => Number(data.done[`s${index + 1}`]) >= PASS_MARK);
-  result.append(node("p", `Promedio: ${completed ? `${Math.round(total / completed)} % (${completed} de 5)` : "—"}`),
-    node("p", `Resultado: ${approved ? "Actividad aprobada" : "En progreso"}`),
-    node("p", `Fecha: ${new Date().toLocaleDateString("es")}`));
+  result.append(resultRow("Promedio", completed ? `${Math.round(total / completed)} % (${completed} de 5)` : "—", "total"),
+    resultRow("Resultado", approved ? "Actividad aprobada" : "En progreso"),
+    resultRow("Fecha", new Date().toLocaleDateString("es")));
   const actions = nav(approved);
   actions.append(button("⬅️ Regresar al inicio", renderHome));
-  show(node("h2", "Resumen de calificaciones"), node("p", `Adjetivos descriptivos — Actividad ${number}: ${activity.title}`),
+  const screen = node("div", undefined, "end-screen");
+  screen.append(node("h2", "Resumen de calificaciones"), node("p", `Adjetivos descriptivos — Actividad ${number}: ${activity.title}`),
     result, node("p", "Envía una captura de este resumen a tu profesor."), actions);
+  show(screen);
 }
 
 if (!activity) {

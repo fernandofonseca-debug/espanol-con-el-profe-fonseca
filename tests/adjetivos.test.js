@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(root, file), "utf8");
 
 function fakeElement(tag) {
   return {
-    tag, children:[], attributes:{}, listeners:{},
+    tag, children:[], attributes:{}, listeners:{}, style:{},
     classList:{add(){}, remove(){}},
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
@@ -33,10 +33,11 @@ function loadHelpers(Audio, {search = "?actividad=0", recordings = {}, AudioCont
   const document = {
     getElementById: () => app,
     createElement: tag => fakeElement(tag),
+    createElementNS: (_, tag) => fakeElement(tag),
     createTextNode: text => ({textContent:text})
   };
   const progresoFamilia = {section:() => ({name:"Estudiante", done:{}, dates:{}}), isApproved:() => false};
-  return vm.runInNewContext(`${read("adjetivos.js")}\n({root, renderIntro, startPart, variants, vocabulary, vocabularyCards, annotate, normalize, alternatives, translationFor, clarifyGender, configureVocabularyAudio, show})`, {
+  return vm.runInNewContext(`${read("adjetivos.js")}\n({root, renderIntro, renderSummary, startPart, variants, vocabulary, vocabularyCards, annotate, normalize, alternatives, translationFor, clarifyGender, configureVocabularyAudio, show})`, {
     document, location:{search}, window:{scrollTo(){}, AudioContext}, progresoFamilia,
     URLSearchParams, ADJETIVOS_BORRADOR:activities, ADJETIVOS_VOCAB_AUDIO:recordings,
     Audio, console:{error(){}, warn(){}}
@@ -145,9 +146,9 @@ test("comprobar reproduce el sonido correspondiente al acierto o error", () => {
     helpers.startPart(0);
     const choices = helpers.root.children[3].children[0].children;
     choices.find(choice => choice.textContent === answer).listeners.click();
-    helpers.root.children[5].children[0].listeners.click();
+    helpers.root.children[4].children[1].children[0].listeners.click();
     assert.deepEqual(notes.splice(0), expected);
-    assert.equal(helpers.root.children[4].children[0].textContent, answer === "Our family is big" ? "¡Correcto!" : "Respuesta correcta:");
+    assert.equal(helpers.root.children[4].children[0].children[0].textContent, answer === "Our family is big" ? "¡Correcto!" : "Respuesta correcta:");
   }
   assert.equal(contexts, 1);
 });
@@ -157,10 +158,50 @@ test("se puede continuar si el navegador no admite el sonido", () => {
   helpers.startPart(0);
   const choices = helpers.root.children[3].children[0].children;
   choices.find(choice => choice.textContent === "Our family is big").listeners.click();
-  const check = helpers.root.children[5].children[0];
+  const check = helpers.root.children[4].children[1].children[0];
   check.listeners.click();
-  assert.equal(helpers.root.children[4].children[0].textContent, "¡Correcto!");
+  assert.equal(helpers.root.children[4].children[0].children[0].textContent, "¡Correcto!");
   assert.equal(check.textContent, "Continuar");
+});
+
+test("los corazones coinciden con La familia y muestran vidas perdidas y progreso", () => {
+  const helpers = loadHelpers(undefined, {search:"?actividad=1"});
+  helpers.renderIntro(0);
+  let hearts = helpers.root.children[0].children[2];
+  const familyHeart = read("familia-2.html").match(/const HEART = '.*?<path fill="currentColor" d="([^"]+)"/)[1];
+  assert.equal(hearts.attributes["aria-label"], "Vidas: 4");
+  assert.equal(hearts.children.length, 4);
+  assert.equal(hearts.children[0].children[0].attributes.d, familyHeart);
+  assert.ok(hearts.children.every(heart => heart.attributes.class === "heart-active"));
+  helpers.startPart(0);
+  let bar = helpers.root.children[0];
+  assert.equal(bar.children[1].attributes["aria-valuenow"], "0");
+  assert.equal(bar.children[2].textContent, "1/10");
+  helpers.root.children[3].children[0].children.find(choice => choice.textContent === "My dog is small").listeners.click();
+  const check = helpers.root.children[4].children[1].children[0];
+  check.listeners.click();
+  hearts = bar.children[3];
+  assert.equal(hearts.attributes["aria-label"], "Vidas: 3");
+  assert.deepEqual(hearts.children.map(heart => heart.attributes.class), ["heart-active", "heart-active", "heart-active", "heart-lost"]);
+  check.listeners.click();
+  bar = helpers.root.children[0];
+  assert.equal(bar.children[1].attributes["aria-valuenow"], "1");
+  assert.equal(bar.children[1].children[0].style.width, "10%");
+  assert.equal(bar.children[2].textContent, "2/10");
+});
+
+test("el resumen conserva estudiante, partes y resultado en filas", () => {
+  const helpers = loadHelpers(undefined, {search:"?actividad=1"});
+  helpers.renderSummary();
+  const screen = helpers.root.children[0];
+  const rows = screen.children[2].children;
+  assert.equal(rows[0].children[0].textContent, "Estudiante");
+  assert.equal(rows[0].children[1].textContent, "Estudiante");
+  assert.equal(rows[1].children[0].textContent, "Parte 1");
+  assert.equal(rows[1].children[1].textContent, "Pendiente");
+  assert.equal(rows[6].children[0].textContent, "Promedio");
+  assert.equal(rows[7].children[0].textContent, "Resultado");
+  assert.equal(rows[8].children[0].textContent, "Fecha");
 });
 
 test("los archivos ausentes o que fallan no desbloquean la parte", async () => {
