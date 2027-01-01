@@ -11,6 +11,7 @@ let session;
 let tooltipNumber = 0;
 let cancelAudio = null;
 let audioGeneration = 0;
+let feedbackAudioContext;
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -365,6 +366,37 @@ function alternatives(answer) {
   return forms;
 }
 
+function playFeedback(ok) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    console.warn("El navegador no admite los sonidos de respuesta.");
+    return;
+  }
+  try {
+    const context = feedbackAudioContext || (feedbackAudioContext = new AudioContext());
+    if (context.state === "suspended") {
+      context.resume().catch(error => console.warn("No se pudo activar el sonido de respuesta.", error));
+    }
+    const notes = ok ? [[523.25, 0], [659.25, 0.09], [783.99, 0.18]] : [[233.08, 0], [185, 0.15]];
+    notes.forEach(([frequency, offset]) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = context.currentTime + offset;
+      oscillator.type = ok ? "sine" : "triangle";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.3, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + (ok ? 0.28 : 0.35));
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.4);
+    });
+  } catch (error) {
+    console.warn("No se pudo reproducir el sonido de respuesta.", error);
+  }
+}
+
 function renderQuestion() {
   const part = activity.parts[session.partIndex];
   const item = session.queue[session.index];
@@ -434,6 +466,7 @@ function renderQuestion() {
 
   function grade() {
     const ok = alternatives(item.answer).some(answer => normalize(answer) === normalize(response));
+    playFeedback(ok);
     if (!session.reviewing) {
       if (ok) session.correct++;
       else {
