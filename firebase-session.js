@@ -137,6 +137,12 @@ const firebaseSession = (() => {
         core:FirebaseProgressCore, randomId:() => crypto.randomUUID(), now:Date.now
       });
       progress = await sync.load();
+      // Identifica al estudiante en el panel del profesor. Sin await: no debe bloquear las actividades.
+      const identity = {email:user.email, ...(user.displayName && {nombre:user.displayName})};
+      if (user.email) {
+        firestoreSdk.setDoc(firestoreSdk.doc(db, "estudiantes", user.uid, "progreso", "general"), identity, {merge:true})
+          .catch(error => console.error("No se pudo guardar el correo del estudiante.", error));
+      }
       status(`Progreso guardado en la cuenta de ${user.email || user.displayName || "Google"}.`);
       window.addEventListener("online", startSync);
     } else {
