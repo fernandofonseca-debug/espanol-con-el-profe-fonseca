@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Español con el Profe Fonseca</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; margin-right: 8px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+
+  <h1>Español con el Profe Fonseca</h1>
+
+  <!-- Sección cuando el estudiante NO ha iniciado sesión -->
+  <div id="login-section" class="card">
+    <p>Inicia sesión con tu cuenta de Google para guardar tu progreso.</p>
+    <button id="btn-login">Iniciar sesión con Google</button>
+  </div>
+
+  <!-- Sección cuando el estudiante SÍ ha iniciado sesión -->
+  <div id="app-section" class="card" style="display: none;">
+    <p>Hola, <strong id="user-name"></strong> (<span id="user-email"></span>)</p>
+    <p>Puntos actuales: <strong id="user-score">0</strong></p>
+    <button id="btn-add-point">Completar ejercicio (+10 puntos)</button>
+    <button id="btn-logout">Cerrar sesión</button>
+  </div>
+
+  <!-- SDK de Firebase (vía CDN, no requiere npm) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8hcu03KNtQHsUKXyq9hPqAJtXiAKACis",
+      authDomain: "profe-fonseca.firebaseapp.com",
+      projectId: "profe-fonseca",
+      storageBucket: "profe-fonseca.firebasestorage.app",
+      messagingSenderId: "237836909417",
+      appId: "1:237836909417:web:6f84f4910b06aa441c1bf8",
+      measurementId: "G-5YWTYBGCCG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const loginSection = document.getElementById("login-section");
+    const appSection = document.getElementById("app-section");
+    const userName = document.getElementById("user-name");
+    const userEmail = document.getElementById("user-email");
+    const userScore = document.getElementById("user-score");
+
+    let currentUser = null;
+
+    // Detectar si el estudiante inició o cerró sesión
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        loginSection.style.display = "none";
+        appSection.style.display = "block";
+        userName.textContent = user.displayName;
+        userEmail.textContent = user.email;
+
+        // Leer progreso desde Firestore
+        const docRef = doc(db, "estudiantes", user.uid, "progreso", "general");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          userScore.textContent = docSnap.data().puntos || 0;
+        } else {
+          await setDoc(docRef, { nombre: user.displayName, email: user.email, puntos: 0 });
+          userScore.textContent = 0;
+        }
+      } else {
+        currentUser = null;
+        loginSection.style.display = "block";
+        appSection.style.display = "none";
+      }
+    });
+
+    // Botón de iniciar sesión
+    document.getElementById("btn-login").addEventListener("click", () => {
+      signInWithPopup(auth, provider).catch((error) => {
+        console.error("Error al iniciar sesión:", error);
+      });
+    });
+
+    // Botón de cerrar sesión
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      signOut(auth);
+    });
+
+    // Botón de prueba para guardar puntos
+    document.getElementById("btn-add-point").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const docRef = doc(db, "estudiantes", currentUser.uid, "progreso", "general");
+      await setDoc(docRef, { puntos: increment(10) }, { merge: true });
+      const updated = await getDoc(docRef);
+      userScore.textContent = updated.data().puntos;
+    });
+  </script>
+</body>
+</html>
