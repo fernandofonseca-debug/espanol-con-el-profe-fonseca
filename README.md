@@ -33,6 +33,10 @@ Después visita `http://localhost:8000`.
 
 Los datos de ejemplo y los cambios se guardan en el almacenamiento local del navegador. Esta versión es un prototipo funcional para un solo navegador; todavía no sincroniza cuentas entre dispositivos.
 
+## Prueba de Firebase
+
+La página independiente `prueba.html` permite probar el inicio de sesión con Google y guardar puntos en Firestore. No sincroniza el progreso de las actividades. Para usarla, habilita Google en Firebase Authentication, autoriza el dominio de GitHub Pages y configura Firestore y sus reglas de acceso.
+
 ## La familia
 
 La Actividad 2, «Esta es mi familia», se abre al aprobar las cinco partes de la Actividad 1 en el mismo navegador. Cada actividad guarda sus calificaciones por separado en `profe-fonseca`. El avance anterior de la Actividad 1 se migra automáticamente; los resultados de la versión anterior de la Actividad 2 permanecen en `hola-es-2`, pero no se aplican a sus partes nuevas. El contenido se puede editar en `familia-2-data.js`. Los audios sin grabación utilizan la voz en español del dispositivo.
