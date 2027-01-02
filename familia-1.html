@@ -262,8 +262,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="progreso-familia.js?v=2"></script>
-<script>
+<script src="progreso-familia.js?v=5"></script>
+<script src="firebase-progreso-core.js"></script>
+<script src="firebase-progreso-sync.js"></script>
+<script src="firebase-session.js"></script>
+<script type="module">
+await firebaseSession.ready;
 /* ============================================================
    CONTENIDO. Actividad 1: vocabulario de la familia, en 5 partes de 10 actividades.
    Una parte se abre cuando la anterior se aprobó con ≥ PASS_MARK.

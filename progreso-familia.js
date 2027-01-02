@@ -4,6 +4,7 @@ const progresoFamilia = (() => {
   const key = "profe-fonseca";
   const empty = () => ({name:"", xp:0, streak:0, last:null, done:{}, dates:{}});
   function read() {
+    if (typeof firebaseSession !== "undefined" && firebaseSession.user) return firebaseSession.read();
     try {
       const saved = localStorage.getItem(key);
       if (saved !== null) {
@@ -34,6 +35,11 @@ const progresoFamilia = (() => {
   }
   function saveSection(id, value) {
     const shared = read();
+    if (typeof firebaseSession !== "undefined" && firebaseSession.user) {
+      const before = {...shared, done:{...(shared.done[id] || {})}, dates:{...(shared.dates[id] || {})}};
+      firebaseSession.save(id, before, value);
+      return;
+    }
     shared.name = value.name;
     shared.xp = value.xp;
     shared.streak = value.streak;

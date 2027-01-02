@@ -281,9 +281,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="progreso-familia.js?v=2"></script>
+<script src="progreso-familia.js?v=5"></script>
 <script src="familia-6-data.js?v=1"></script>
-<script>
+<script src="firebase-progreso-core.js"></script>
+<script src="firebase-progreso-sync.js"></script>
+<script src="firebase-session.js"></script>
+<script type="module">
+await firebaseSession.ready;
 /* El contenido editable de la actividad está en familia-6-data.js. */
 const PASS_MARK = 70;
 const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
