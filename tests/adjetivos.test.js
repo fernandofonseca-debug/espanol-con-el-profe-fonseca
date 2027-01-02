@@ -120,8 +120,8 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=8/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=8/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=10/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=10/);
 });
 
 test("la frase de la familia pequeña reproduce el audio añadido para la parte dos", () => {
@@ -143,7 +143,19 @@ test("la Parte 2 de la Actividad 2 tiene grabaciones para vocabulario y frases",
     assert.ok(mapped.has(key(text)), text);
     assert.ok(fs.existsSync(path.join(root, mapped.get(key(text)))), text);
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=8/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=10/);
+});
+
+test("las fichas mi, tía y no de la actividad 1 tienen grabaciones", () => {
+  const {items} = vm.runInNewContext(`${read("adjetivos-1-data.js")}\n({items:ITEMS})`);
+  const item = items.find(item => item.type === "order" && item.en === "My aunt is not tall.");
+  assert.ok(item);
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  for (const word of ["mi", "tía", "no"]) {
+    assert.ok(item.answer.toLocaleLowerCase("es").split(" ").includes(word), word);
+    assert.ok(recordings[word], word);
+    assert.ok(fs.existsSync(path.join(root, recordings[word])), word);
+  }
 });
 
 test("la grabación de es está configurada y disponible", () => {

@@ -286,8 +286,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 </div>
 
 <script src="progreso-familia.js?v=5"></script>
-<script src="adjetivos-audio.js?v=8"></script>
-<script src="adjetivos-2-data.js?v=1"></script>
+<script src="adjetivos-audio.js?v=10"></script>
+<script src="adjetivos-2-data.js?v=2"></script>
 <script src="firebase-progreso-core.js"></script>
 <script src="firebase-progreso-sync.js"></script>
 <script src="firebase-session.js"></script>
@@ -525,7 +525,9 @@ function renderTree(it, t, viewOnly = false){
   };
 }
 function addVocabularyHints(container, words){
-  const entries = words.filter(([word])=>word).sort((a,b)=>b[0].length-a[0].length);
+  const entries = words.filter(([word])=>word).flatMap(([word,meaning])=>
+    word === "¿Cómo es?" ? [["¿Cómo es",meaning]] : [[word,meaning]]
+  ).sort((a,b)=>b[0].length-a[0].length);
   if(!entries.length) return;
   const escaped = entries.map(([word])=>word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const pattern = new RegExp(`(^|[^\\p{L}])(${escaped.join("|")})(?=$|[^\\p{L}])`, "giu");

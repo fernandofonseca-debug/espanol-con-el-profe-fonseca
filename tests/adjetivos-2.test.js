@@ -19,13 +19,41 @@ test("Activity 2 has five parts of twelve exercises", () => {
   }
 });
 
+test("Part 1 marks ¿Cómo es as a dotted hint with its translation", () => {
+  const howIs = data.sections[0].intro.words.find(([word]) => word === "¿Cómo es?");
+  assert.equal(howIs[1], "What is ... like?");
+  assert.match(read("adjetivos-2.html"), /word === "¿Cómo es\?" \? \[\["¿Cómo es",meaning\]\]/);
+  assert.match(read("adjetivos-2.html"), /\.vocab-hint\{[^}]*border-bottom:2px dotted/);
+});
+
+test("Activity 2 has audio for vocabulary and spoken exercise answers in all five parts", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, file]) => [key(text), file]));
+  for (let index = 0; index < data.sections.length; index++) {
+    const items = data.items.slice(index * 12, (index + 1) * 12);
+    const required = data.sections[index].intro.words.map(([word]) => word).concat(items.flatMap(item => {
+      if (item.type === "listen" || item.type === "dictation") return [item.audio];
+      if (item.type === "order_en") return [item.es];
+      if (["chat", "order", "fill", "write"].includes(item.type)) return [item.answer];
+      return [];
+    }));
+    for (const text of required) {
+      const file = mapped.get(key(text));
+      assert.ok(file, `part ${index + 1}: ${text}`);
+      assert.ok(fs.existsSync(path.join(root, file)), file);
+    }
+  }
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=10/);
+});
+
 test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", () => {
   const html = read("adjetivos-2.html");
   assert.match(html, /const ACTIVITY_ID = "adjetivos-2-v1"/);
   assert.match(html, /isApproved\("adjetivos-1"\)/);
   assert.match(html, /href="adjetivos-1\.html"/);
   assert.match(html, /Primero aprueba la Actividad 1/);
-  assert.match(html, /adjetivos-2-data\.js\?v=1/);
+  assert.match(html, /adjetivos-2-data\.js\?v=2/);
   assert.doesNotMatch(html, /adjetivos-1-data/);
   assert.match(html, /style="display:none/);
   assert.match(read("adjetivos-1.html"), /href="adjetivos-2\.html"/);

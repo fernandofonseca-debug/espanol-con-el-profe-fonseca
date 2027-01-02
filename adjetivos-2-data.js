@@ -37,7 +37,7 @@ const SECTIONS = [
     intro:{title:"Palabras nuevas",
       html:`<p>Ask <b>¿Cómo es…?</b> (What is … like?) to ask for a description. <b>Guapo</b> is for people. <b>Bonito</b> is for people, animals and things.</p>${GUAPO}`,
       examples:["¿Cómo es tu primo? Es guapo.","Mi amiga es bonita.","Su gato no es feo. Es bonito."],
-      words:[["¿Cómo es?","What is … like?","❓"],["guapo","good-looking (male)","😎"],["guapa","good-looking (female)","😎"],["bonito","pretty (male)","🌸"],["bonita","pretty (female)","🌸"],["feo","ugly (male)","👹"],["fea","ugly (female)","👹"]]}},
+      words:[["¿Cómo es?","What is ... like?","❓"],["guapo","good-looking (male)","😎"],["guapa","good-looking (female)","😎"],["bonito","pretty (male)","🌸"],["bonita","pretty (female)","🌸"],["feo","ugly (male)","👹"],["fea","ugly (female)","👹"]]}},
   {title:"Joven y viejo", emoji:"👵", sub:"joven, viejo, el plural: son jóvenes",
     intro:{title:"Palabras nuevas",
       html:`<p><b>Joven</b> is the same for males and females. For more than one person, use <b>son</b> and add <b>-s</b> or <b>-es</b>: viejo → viejos, joven → jóvenes.</p>${PLURAL}`,
