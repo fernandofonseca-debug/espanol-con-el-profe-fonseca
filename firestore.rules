@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /estudiantes/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Solo lectura para el panel del profesor (consulta collectionGroup).
+    match /{path=**}/progreso/{docId} {
+      allow read: if request.auth != null
+        && request.auth.token.email == 'ferfonsegon@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+  }
+}

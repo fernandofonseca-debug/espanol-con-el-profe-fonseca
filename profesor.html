@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel del profesor | Profe Fonseca</title>
+  <style>
+    body { margin: 0; padding: 1.5rem; font-family: system-ui, sans-serif; background: #f7f8f3; color: #173c2c; }
+    button { margin: 0 .5rem .5rem 0; padding: 8px 14px; border: 0; border-radius: 8px; background: #237b58; color: #fff; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid #ccd6cf; padding: 8px 10px; text-align: left; white-space: nowrap; }
+    th { background: #e8f5e9; }
+  </style>
+</head>
+<body>
+  <h1>Panel del profesor</h1>
+  <p id="status" role="status">Cargando...</p>
+  <button type="button" id="login" hidden>Iniciar sesión con Google</button>
+  <button type="button" id="reload" hidden>Actualizar</button>
+  <button type="button" id="download" hidden>Descargar CSV</button>
+  <button type="button" id="logout" hidden>Cerrar sesión</button>
+  <div id="results" hidden>
+    <p>Cada actividad muestra las notas de las partes 1 a 5 (%). «-» significa pendiente.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="profesor-datos.js"></script>
+  <script type="module">
+    const TEACHER = "ferfonsegon@gmail.com";
+    const $ = id => document.getElementById(id);
+    let data = [];
+    let request = 0;
+
+    function cells(parent, tag, values) {
+      parent.replaceChildren(...values.map(value => {
+        const element = document.createElement(tag);
+        element.textContent = value === "" ? "—" : value;
+        return element;
+      }));
+    }
+
+    function clear() {
+      request++;
+      data = [];
+      $("body").replaceChildren();
+      $("results").hidden = $("download").hidden = $("reload").hidden = true;
+    }
+
+    try {
+      const [appSdk, authSdk, store] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+      const app = appSdk.initializeApp({
+        apiKey: "AIzaSyB8hcuO3KNtQHsUKXyq9hPqAJtXiAKACis",
+        authDomain: "profe-fonseca.firebaseapp.com",
+        projectId: "profe-fonseca",
+        storageBucket: "profe-fonseca.firebasestorage.app",
+        messagingSenderId: "237836909417",
+        appId: "1:237836909417:web:6f84f4910b06aa441c1bf8",
+        measurementId: "G-5YWTYBGCCG"
+      });
+      const auth = authSdk.getAuth(app);
+      const db = store.getFirestore(app);
+
+      async function load() {
+        clear();
+        const current = request;
+        $("status").textContent = "Cargando estudiantes...";
+        try {
+          // Firestore no permite filtrar un collectionGroup solo por el id corto; se filtra aquí.
+          const snapshot = await store.getDocsFromServer(store.collectionGroup(db, "progreso"));
+          if (current !== request) return;
+          data = ProfesorDatos.rows(snapshot.docs.filter(doc => doc.id === "general"));
+          $("body").replaceChildren(...data.map(values => {
+            const line = document.createElement("tr");
+            cells(line, "td", values);
+            return line;
+          }));
+          $("status").textContent = `Estudiantes: ${data.length}`;
+          $("results").hidden = $("download").hidden = false;
+        } catch (error) {
+          if (current !== request) return;
+          console.error("No se pudo leer el progreso.", error);
+          $("status").textContent = error.code === "permission-denied"
+            ? "Firestore denegó el acceso. Publica las reglas de firestore.rules en Firebase."
+            : "No se pudieron cargar los datos. Comprueba tu conexión y pulsa Actualizar.";
+        }
+        $("reload").hidden = false;
+      }
+
+      cells($("head"), "th", ProfesorDatos.headers);
+
+      $("login").addEventListener("click", async () => {
+        const provider = new authSdk.GoogleAuthProvider();
+        provider.setCustomParameters({prompt:"select_account"});
+        try {
+          await authSdk.signInWithPopup(auth, provider);
+        } catch (error) {
+          console.error("No se pudo iniciar sesión.", error);
+          $("status").textContent = "No se pudo iniciar sesión con Google. Vuelve a intentarlo.";
+        }
+      });
+      $("logout").addEventListener("click", () => authSdk.signOut(auth).catch(error => {
+        console.error("No se pudo cerrar sesión.", error);
+        $("status").textContent = "No se pudo cerrar sesión. Vuelve a intentarlo.";
+      }));
+      $("reload").addEventListener("click", load);
+      $("download").addEventListener("click", () => {
+        const url = URL.createObjectURL(new Blob([ProfesorDatos.csv(data)], {type:"text/csv;charset=utf-8"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `progreso-estudiantes-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      authSdk.onAuthStateChanged(auth, user => {
+        clear();
+        $("login").hidden = Boolean(user);
+        $("logout").hidden = !user;
+        if (!user) $("status").textContent = "Inicia sesión con la cuenta del profesor.";
+        else if (user.email !== TEACHER || !user.emailVerified) $("status").textContent = "Esta cuenta no tiene acceso al panel del profesor.";
+        else load();
+      });
+    } catch (error) {
+      console.error("No se pudo cargar Firebase.", error);
+      $("status").textContent = "No se pudo cargar Firebase. Comprueba tu conexión y recarga la página.";
+    }
+  </script>
+</body>
+</html>

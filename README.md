@@ -43,6 +43,12 @@ Se necesita conexión para abrir el progreso de una cuenta. Si se interrumpe al 
 
 Habilita Google en Firebase Authentication, autoriza el dominio de GitHub Pages (y `localhost` para pruebas locales) y configura Firestore. Las reglas deben permitir acceso a `estudiantes/{uid}/progreso/*` solo cuando el usuario autenticado tenga ese mismo UID. No uses las reglas de prueba abiertas de Firestore en producción.
 
+## Panel del profesor
+
+`profesor.html` muestra el progreso de todos los estudiantes y permite descargarlo como CSV. Solo admite la cuenta `ferfonsegon@gmail.com`; la protección real de los datos son las reglas de Firestore. Antes de usarlo, publica el contenido de `firestore.rules` en Firebase Console → Firestore Database → Reglas.
+
+El correo se guarda cuando el estudiante abre la app con su sesión iniciada, por lo que aparece vacío para quienes no hayan vuelto a entrar. El nombre y el correo los envía el navegador del estudiante, así que no son una prueba de identidad. Si Excel muestra todo en una columna, importa el archivo con Datos → Desde texto/CSV y elige la coma como separador.
+
 Para probar una rama sin publicar en la página principal, abre la rama localmente con el servidor anterior y visita `http://localhost:8000`. GitHub Pages solo publica automáticamente los cambios de `main`.
 
 ## Prueba de Firebase
