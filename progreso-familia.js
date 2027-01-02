@@ -55,7 +55,8 @@ const progresoFamilia = (() => {
   function isApproved(id) {
     const activityIds = {
       "adjetivos-1": "adjetivos-1-v3",
-      "adjetivos-2": "adjetivos-2-v1"
+      "adjetivos-2": "adjetivos-2-v1",
+      "adjetivos-3": "adjetivos-3-v1"
     };
     const scores = read().done[activityIds[id] || id] || {};
     return [1,2,3,4,5].every(i => Number(scores[`s${i}`]) >= 70);

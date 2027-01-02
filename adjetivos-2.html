@@ -388,7 +388,8 @@ const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 /* ---------- inicio ---------- */
 function renderHome(){
   $("#whoHome").textContent = data.name;
-  $("#nextBlockHome").style.display = "none";
+  let allPass = LESSONS.every(l => (data.done[l.id] || 0) >= PASS_MARK);
+  $("#nextBlockHome").style.display = allPass ? "" : "none";
   const path = $("#path"); path.innerHTML = "";
   LESSONS.forEach((l,i)=>{
     const prev = LESSONS[i-1];
@@ -882,7 +883,7 @@ function renderSummary(){
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
   $("#sApproved").textContent = `${[1,2,3,4,5].filter(n => progresoFamilia.isApproved(`adjetivos-${n}`)).length} de 5`;
-  $("#nextBlockSummary").style.display = "none";
+  $("#nextBlockSummary").style.display = allPass ? "" : "none";
   show("summary");
 }
 $("#sumBtn").onclick = renderSummary;
