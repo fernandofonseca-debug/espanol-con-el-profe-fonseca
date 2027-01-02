@@ -44,7 +44,7 @@ test("Activity 2 has audio for vocabulary and spoken exercise answers in all fiv
       assert.ok(fs.existsSync(path.join(root, file)), file);
     }
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=10/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=11/);
 });
 
 test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", () => {

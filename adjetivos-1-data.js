@@ -122,6 +122,6 @@ const ITEMS = [
   {type:"fill", before:"Mi perro es pequeño", after:" gordo.", noPromptAudio:true, options:["pero","muy","es"], answer:"pero", note:"Pero = but: small but fat."},
   {type:"fill", before:"Mi hermana no es alta,", after:" es muy delgada.", noPromptAudio:true, options:["pero","muy","un poco"], answer:"pero", note:"She is not tall, but she is very thin: pero."},
   {type:"chat", who:"Diego", says:"¿Tu padre es alto?", options:["Sí, es alto y delgado.","Sí, es alta y delgada.","Sí, es alto y delgada."], answer:"Sí, es alto y delgado.", note:"Padre is male: alto y delgado."},
-  {type:"order", en:"My father is tall and thin.", answer:"Mi padre es alto y delgado", accept:["Mi papá es alto y delgado"], extra:["alta","pero","papá"], note:"Padre is male: alto y delgado."},
+  {type:"order", en:"My father is tall and thin.", answer:"Mi padre es alto y delgado", extra:["alta","pero","madre"], note:"Padre is male: alto y delgado."},
   {type:"write", q:"Escribe en español: My cat is not big, but it is fat.", answer:"Mi gato no es grande, pero es gordo", accept:["Mi gata no es grande, pero es gorda"], note:"Is not = no es. But = pero."}
 ];

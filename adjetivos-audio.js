@@ -3,8 +3,12 @@
 // Grabaciones subidas para vocabulario y frases; las rutas conservan sus nombres originales.
 const ADJETIVOS_GRABACIONES = {
   "es": "audio/es.mp3",
+  "hermana": "audio/ElevenLabs_2026-12-21T23_49_31_FF_ivc_s50_sim75_v4.mp3",
+  "madre": "audio/ElevenLabs_2026-12-21T23_50_10_FF_ivc_s50_sim75_v4.mp3",
   "mi": "audio/mi.mp3",
   "no": "audio/no.mp3",
+  "padre": "audio/ElevenLabs_2026-12-21T23_51_24_FF_ivc_s50_sim75_v4.mp3",
+  "primo": "audio/ElevenLabs_2026-12-21T23_53_27_FF_ivc_s50_sim75_v4.mp3",
   "tía": "audio/t_a.mp3",
   "Mi abuela es alta": "audio/mi_abuela_es_alta.mp3",
   "Mi abuela es delgada": "Mi abuela es delgada.mp3",
