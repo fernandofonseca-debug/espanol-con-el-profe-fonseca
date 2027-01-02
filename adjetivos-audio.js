@@ -429,7 +429,7 @@ const ADJETIVOS_GRABACIONES = {
 "tengo": "audio/tengo.mp3",
 "una": "audio/una.mp3",
 "familia": "audio/familia.mp3",
-
+"No tengo un perro grande. Tengo un perro pequeño.": "audio/no_tengo_un_perro_grande_tengo_un_perro_pequeno.mp3",
   "Mi prima es bonita y baja": "Mi_prima_es_bonita_y_baja-1.mp3",
   "¿Cómo es tu hermano?": "C_mo_es_tu_hermano-2.mp3",
   "son": "audio/son.mp3",
