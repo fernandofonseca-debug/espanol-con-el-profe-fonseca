@@ -191,7 +191,7 @@ function annotate(text, part) {
 
 function playVocabularyFile(filename) {
   return new Promise((resolve, reject) => {
-    const audio = new Audio(`audio/${encodeURIComponent(filename)}`);
+    const audio = new Audio(filename.split("/").map(encodeURIComponent).join("/"));
     let settled = false;
     function finish(completed, error) {
       if (settled) return;
@@ -313,8 +313,7 @@ function renderIntro(index) {
   const part = activity.parts[index];
   const title = node("h2", `Parte ${index + 1}: ${part.title}`, "activity-title");
   const entries = vocabularyCards(part);
-  const key = `${number}-${index + 1}`;
-  const audioEnabled = entries.length > 0 && Object.prototype.hasOwnProperty.call(ADJETIVOS_VOCAB_AUDIO, key);
+  const audioEnabled = entries.length > 0 && entries.every(entry => ADJETIVOS_GRABACIONES[entry.term]);
   const intro = node("div");
   const start = button("Empezar", () => startPart(index));
   if (entries.length) {
@@ -341,7 +340,8 @@ function renderIntro(index) {
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
       intro.append(status);
-      configureVocabularyAudio(entries, controls, start, status, ADJETIVOS_VOCAB_AUDIO[key]);
+      const recordings = Object.fromEntries(entries.map(entry => [entry.term, [ADJETIVOS_GRABACIONES[entry.term]]]));
+      configureVocabularyAudio(entries, controls, start, status, recordings);
     }
   } else {
     intro.append(node("p", part.vocabulary));
@@ -437,12 +437,28 @@ function playFeedback(ok) {
 function renderQuestion() {
   const part = activity.parts[session.partIndex];
   const item = session.queue[session.index];
-  const type = item.type === "listen" ? "choice" : item.type === "dictation" ? "write" : item.type;
+  const recording = ADJETIVOS_GRABACIONES[item.audio || item.es || item.answer];
+  const type = !recording && item.type === "listen" ? "choice" : !recording && item.type === "dictation" ? "write" : item.type;
   const {bar, hearts} = lessonHeader(session.lives, session.index, session.queue.length, session.reviewing);
-  const title = node("h2", type === "choice" ? "¿Qué significa?" : "Escribe la frase", "prompt");
+  const title = node("h2", type === "choice" ? "¿Qué significa?" : type === "listen" ? "¿Qué escuchas?" : "Escribe la frase", "prompt");
   const source = type === "choice" ? item.es || item.audio : clarifyGender(item.en || translationFor(item, part), item.answer);
-  const prompt = type === "choice" ? annotate(source, part) : node("p", source, "passage");
-  if (type === "choice") prompt.classList.add("passage");
+  const prompt = type === "choice" ? annotate(source, part) : node("p", type === "listen" || type === "dictation" ? "" : source, "passage");
+  const audioStatus = node("span", undefined, "audio-status");
+  audioStatus.setAttribute("role", "status");
+  function playSentence() {
+    if (!recording) return;
+    if (cancelAudio) cancelAudio();
+    audioStatus.textContent = "";
+    playVocabularyFile(recording).catch(error => {
+      console.error("No se pudo reproducir la grabación.", error);
+      audioStatus.textContent = "No se pudo reproducir la grabación. Inténtalo de nuevo.";
+    });
+  }
+  if (recording && (type === "choice" || type === "listen" || type === "dictation")) {
+    const audioButton = button("🔊 Escuchar", playSentence, "audio-button");
+    audioButton.setAttribute("aria-label", "Escuchar la grabación");
+    prompt.append(audioButton, audioStatus);
+  }
   const work = node("div", undefined, "question-work");
   const feedback = node("div", undefined, "feedback");
   feedback.setAttribute("aria-live", "polite");
@@ -453,7 +469,7 @@ function renderQuestion() {
   const check = button("Comprobar", grade);
   check.disabled = true;
 
-  if (type === "choice") {
+  if (type === "choice" || type === "listen") {
     const choices = node("div", undefined, "options");
     shuffled(item.options).forEach(option => {
       const control = button(option, () => {
@@ -488,7 +504,7 @@ function renderQuestion() {
     }
     renderTokens();
     work.append(chosen, bank);
-  } else if (type === "write") {
+  } else if (type === "write" || type === "dictation") {
     const input = node("input", undefined, "input");
     input.autocomplete = "off";
     input.setAttribute("aria-label", "Escribe la frase en español");
@@ -502,6 +518,14 @@ function renderQuestion() {
   function grade() {
     const ok = alternatives(item.answer).some(answer => normalize(answer) === normalize(response));
     playFeedback(ok);
+    if (ok && recording) {
+      if (type !== "choice" && type !== "listen" && type !== "dictation") {
+        const replay = button("🔊 Escuchar", playSentence, "audio-button");
+        replay.setAttribute("aria-label", "Escuchar la frase");
+        prompt.append(replay, audioStatus);
+      }
+      playSentence();
+    }
     if (!session.reviewing) {
       if (ok) session.correct++;
       else {
@@ -523,7 +547,7 @@ function renderQuestion() {
     if (!ok) check.classList.add("activity-button--danger");
     feedback.replaceChildren(node("span", ok ? "¡Correcto!" : "Respuesta correcta:"));
     if (!ok) {
-      if (type === "choice") feedback.append(node("span", ` ${item.answer}`));
+      if (type === "choice" || type === "listen") feedback.append(node("span", ` ${item.answer}`));
       else feedback.append(annotate(item.answer, part));
     }
     check.textContent = "Continuar";

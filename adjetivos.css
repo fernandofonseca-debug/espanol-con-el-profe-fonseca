@@ -53,6 +53,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .chosen { border-bottom: 2px solid var(--line); min-height: 3rem; padding-bottom: .6rem; }
 .input { background: var(--bg); border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 4px 0 var(--line); color: var(--ink); font-size: 1.2rem; font-weight: 700; padding: .95rem 1.1rem; width: 100%; }
 .input:focus { border-color: #1cb0f6; }
+.audio-button { background: #1cb0f6; border: 0; border-radius: 999px; box-shadow: 0 3px 0 #1899d6; color: #fff; font-weight: 800; margin: .4rem .5rem .4rem 0; padding: .5rem .8rem; }
+.audio-status { color: #ff8585; display: block; font-size: .9rem; }
 .question-work { flex: 1; }
 .question-footer { background: var(--bg); border-top: 2px solid var(--line); bottom: 0; margin: 1.5rem -1.25rem -2.5rem; padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); position: sticky; }
 .question-footer.good, .question-footer.bad { background: #202f36; border-color: #202f36; }

@@ -39,7 +39,7 @@ function loadHelpers(Audio, {search = "?actividad=0", recordings = {}, AudioCont
   const progresoFamilia = {section:() => ({name:"Estudiante", done:{}, dates:{}}), isApproved:() => false};
   return vm.runInNewContext(`${read("adjetivos.js")}\n({root, renderIntro, renderSummary, startPart, variants, vocabulary, vocabularyCards, annotate, normalize, alternatives, translationFor, clarifyGender, configureVocabularyAudio, show})`, {
     document, location:{search}, window:{scrollTo(){}, AudioContext}, progresoFamilia,
-    URLSearchParams, ADJETIVOS_BORRADOR:activities, ADJETIVOS_VOCAB_AUDIO:recordings,
+    URLSearchParams, ADJETIVOS_BORRADOR:activities, ADJETIVOS_GRABACIONES:recordings,
     Audio, console:{error(){}, warn(){}}
   });
 }
@@ -69,9 +69,17 @@ test("el inicio publica cinco actividades con requisitos secuenciales", () => {
   }
 });
 
-test("la escucha obligatoria está desactivada hasta configurar una parte", () => {
-  const settings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_VOCAB_AUDIO`);
-  assert.equal(Object.keys(settings).length, 0);
+test("las grabaciones configuradas existen y cubren el vocabulario de cada parte", () => {
+  const settings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const helpers = loadHelpers();
+  for (const activity of activities) for (const part of activity.parts) {
+    for (const entry of helpers.vocabularyCards(part)) assert.ok(settings[entry.term], entry.term);
+    for (const [sentence] of part.sentences) {
+      if (sentence !== "Mis amigas son altas y delgadas") assert.ok(settings[sentence], sentence);
+    }
+  }
+  for (const filename of Object.values(settings)) assert.ok(fs.existsSync(path.join(root, filename)), filename);
+  assert.match(read(".github/workflows/pages.yml"), /cp \.\/\*\.mp3 dist\//);
   assert.match(read("adjetivos.html"), /adjetivos-audio\.js/);
 });
 
@@ -125,6 +133,41 @@ test("las tarjetas muestran traducción y permiten empezar mientras faltan audio
   assert.equal(cards[1].children[1].children[1].textContent, "small");
   assert.ok(cards.every(card => card.disabled));
   assert.notEqual(helpers.root.children[2].children[0].disabled, true);
+});
+
+test("las tarjetas activan la escucha obligatoria con las grabaciones existentes", async () => {
+  const {Audio, instances} = audioStub();
+  const recordings = Object.fromEntries(["grande", "pequeño", "pequeña", "alto", "alta", "bajo", "baja"].map(term => [term, `${term}.mp3`]));
+  const helpers = loadHelpers(Audio, {search:"?actividad=1", recordings});
+  helpers.renderIntro(0);
+  const cards = helpers.root.children[1].children[2].children;
+  const start = helpers.root.children[2].children[0];
+  assert.equal(start.disabled, true);
+  for (const card of cards) {
+    const pending = card.listeners.click();
+    instances.at(-1).emit("ended");
+    await pending;
+  }
+  assert.equal(start.disabled, false);
+  assert.equal(instances[1].src, encodeURIComponent("pequeño.mp3"));
+});
+
+test("los ejercicios de escucha usan grabaciones sin revelar la frase", () => {
+  const {Audio, instances} = audioStub();
+  const recordings = {"Nuestra familia es grande":"familia.mp3", "Mi perro es pequeño":"perro.mp3"};
+  const helpers = loadHelpers(Audio, {search:"?actividad=1", recordings});
+  helpers.startPart(0);
+  const choices = helpers.root.children[3].children[0].children;
+  choices.find(choice => choice.textContent === "Our family is big").listeners.click();
+  helpers.root.children[4].children[1].children[0].listeners.click();
+  assert.equal(instances[0].src, "familia.mp3");
+  helpers.root.children[4].children[1].children[0].listeners.click();
+  assert.equal(instances[0].paused, true);
+  assert.equal(helpers.root.children[1].textContent, "¿Qué escuchas?");
+  const prompt = helpers.root.children[2];
+  assert.equal(prompt.textContent, "");
+  prompt.children[0].listeners.click();
+  assert.equal(instances[1].src, "perro.mp3");
 });
 
 test("comprobar reproduce el sonido correspondiente al acierto o error", () => {

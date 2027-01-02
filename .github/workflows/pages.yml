@@ -27,6 +27,7 @@ jobs:
         run: |
           mkdir dist
           cp index.html styles.css temas.js activity-ui.css adjetivos.html adjetivos.css adjetivos.js adjetivos-audio.js adjetivos-vista.html adjetivos-vista.css adjetivos-vista.js adjetivos-borrador.js familia-1.html familia-2.html familia-2-data.js familia-3.html familia-3-data.js familia-4.html familia-4-data.js familia-5.html familia-5-data.js familia-6.html familia-6-data.js progreso-familia.js madre.png padre.png dist/ && cp -r audio dist/
+          cp ./*.mp3 dist/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
