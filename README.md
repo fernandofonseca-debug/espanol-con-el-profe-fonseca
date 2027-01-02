@@ -31,7 +31,19 @@ python3 -m http.server 8000
 
 Después visita `http://localhost:8000`.
 
-Los datos de ejemplo y los cambios se guardan en el almacenamiento local del navegador. Esta versión es un prototipo funcional para un solo navegador; todavía no sincroniza cuentas entre dispositivos.
+Sin iniciar sesión, el progreso de las actividades se guarda solo en el navegador.
+
+## Cuentas y progreso
+
+En la página principal, «Iniciar sesión con Google» permite guardar el progreso de La familia y Adjetivos descriptivos en la cuenta del estudiante. El progreso local anterior permanece separado y no se importa; vuelve a estar disponible al cerrar sesión. Una cuenta nueva comienza sin progreso de actividades, incluso si ya tiene puntos en `prueba.html`.
+
+El progreso se guarda en el campo `avance` de `estudiantes/{uid}/progreso/general`, sin modificar los puntos de la prueba. Los documentos `operacion-*` de la misma colección evitan aplicar dos veces los cambios pendientes. No deben borrarse mientras un navegador pueda tener cambios pendientes.
+
+Se necesita conexión para abrir el progreso de una cuenta. Si se interrumpe al guardar, la página avisa y conserva los cambios pendientes en ese navegador; vuelve a conectarte y reintenta antes de cerrar sesión o borrar los datos del navegador. Los resultados de otros dispositivos se cargan al abrir o recargar una página; las mejores calificaciones se conservan al combinar avances.
+
+Habilita Google en Firebase Authentication, autoriza el dominio de GitHub Pages (y `localhost` para pruebas locales) y configura Firestore. Las reglas deben permitir acceso a `estudiantes/{uid}/progreso/*` solo cuando el usuario autenticado tenga ese mismo UID. No uses las reglas de prueba abiertas de Firestore en producción.
+
+Para probar una rama sin publicar en la página principal, abre la rama localmente con el servidor anterior y visita `http://localhost:8000`. GitHub Pages solo publica automáticamente los cambios de `main`.
 
 ## Prueba de Firebase
 

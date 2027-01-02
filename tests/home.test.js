@@ -72,7 +72,7 @@ test("the centered home includes the family topic and all six activities", () =>
   assert.match(read("styles.css"), /\.topic-home\s*\{[^}]*justify-content:\s*center/);
   assert.match(read("styles.css"), /\.topic-page\s*\{[^}]*background:\s*#131F24/);
   assert.match(read("familia-3.html"), /--bg:#131F24/);
-  assert.match(html, /href="styles\.css\?v=6"/);
+  assert.match(html, /href="styles\.css\?v=7"/);
 });
 
 test("topics are ordered and expand independently", () => {

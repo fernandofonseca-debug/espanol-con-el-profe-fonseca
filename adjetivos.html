@@ -10,10 +10,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="adjetivos.css?v=4">
   <link rel="stylesheet" href="activity-ui.css">
-  <script src="progreso-familia.js?v=4" defer></script>
+  <script src="progreso-familia.js?v=5" defer></script>
+  <script src="firebase-progreso-core.js" defer></script>
+  <script src="firebase-progreso-sync.js" defer></script>
+  <script src="firebase-session.js" defer></script>
   <script src="adjetivos-borrador.js" defer></script>
   <script src="adjetivos-audio.js?v=6" defer></script>
-  <script src="adjetivos.js?v=7" defer></script>
+  <script type="module">
+    await firebaseSession.ready;
+    await import("./adjetivos.js?v=7");
+  </script>
 </head>
 <body>
   <main class="app">
