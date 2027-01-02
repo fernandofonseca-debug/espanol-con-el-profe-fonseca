@@ -424,6 +424,7 @@ const ADJETIVOS_GRABACIONES = {
 "dos gatas bonitas": "audio/dos_gatas_bonitas.mp3",
 "pelirrojos": "audio/pelirrojos.mp3",
 "¿Tienes hermanos?": "audio/tienes_hermanos.mp3",
+"Sí, tengo un hermano alta y rubia.": "audio/si_tengo_un_hermano_alta_y_rubia.mp3",
 "Sí, tengo una hermana alta y rubia.": "audio/si_tengo_una_hermana_alta_y_rubia.mp3",
 "Sí, tengo un alto hermano.": "audio/si_tengo_un_alto_hermano.mp3",
 "tengo": "audio/tengo.mp3",
