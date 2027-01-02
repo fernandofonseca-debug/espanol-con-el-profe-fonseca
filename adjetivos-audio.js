@@ -11,6 +11,7 @@ const ADJETIVOS_GRABACIONES = {
   "primo": "audio/ElevenLabs_2026-12-21T23_53_27_FF_ivc_s50_sim75_v4.mp3",
   "tía": "audio/t_a.mp3",
   "¿Cómo es tu primo? Es guapo": "C_mo_es_tu_primo_Es_guapo-2.mp3",
+  "¿Cómo es tu hermana?": "audio/¿Cómo es tu hermana?.mp3",
   "Su gato no es feo. Es bonito": "Su_gato_no_es_feo._Es_bonito-1.mp3",
   "Mi abuela es alta": "audio/mi_abuela_es_alta.mp3",
   "Mi abuela es delgada": "Mi abuela es delgada.mp3",
