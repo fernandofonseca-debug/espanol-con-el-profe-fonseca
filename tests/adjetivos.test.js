@@ -121,14 +121,30 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=6/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=6/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=7/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=7/);
 });
 
 test("la frase de la familia pequeña reproduce el audio añadido para la parte dos", () => {
   const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
   assert.equal(recordings["Tu familia no es grande"], "audio/Tu_familia_no_es_grande.mp3");
   assert.ok(fs.existsSync(path.join(root, recordings["Tu familia no es grande"])));
+});
+
+test("la Parte 2 de la Actividad 2 tiene grabaciones para vocabulario y frases", () => {
+  const data = vm.runInNewContext(`${read("adjetivos-2-data.js")}\n({sections:SECTIONS,items:ITEMS})`);
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, filename]) => [key(text), filename]));
+  const part = data.items.slice(12, 24);
+  const required = data.sections[1].intro.words.map(word => word[0])
+    .concat(part.filter(item => item.type === "listen" || item.type === "dictation").map(item => item.audio))
+    .concat(["Mis abuelos son viejos","Son viejos, pero muy guapos","Es viejo, pero muy guapo","Son viejas, pero muy guapos","Mis primos no son viejos"]);
+  for (const text of required) {
+    assert.ok(mapped.has(key(text)), text);
+    assert.ok(fs.existsSync(path.join(root, mapped.get(key(text)))), text);
+  }
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=7/);
 });
 
 test("la grabación de es está configurada y disponible", () => {
