@@ -408,6 +408,7 @@ const ADJETIVOS_GRABACIONES = {
 "Cómo es tu primo": "¿Cómo es tu primo?.mp3",
 "Es guapa y alta": "Es guapa y alta.mp3",
 "Sí, es guapo": "Sí, es guapo.mp3",
+"prima": "prima.mp3",
   "Mi prima es bonita y baja": "Mi_prima_es_bonita_y_baja-1.mp3",
   "¿Cómo es tu hermano?": "C_mo_es_tu_hermano-2.mp3",
   "son": "audio/son.mp3",
