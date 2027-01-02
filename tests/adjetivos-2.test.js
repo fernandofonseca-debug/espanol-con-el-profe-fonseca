@@ -26,6 +26,21 @@ test("Part 1 marks ¿Cómo es as a dotted hint with its translation", () => {
   assert.match(read("adjetivos-2.html"), /\.vocab-hint\{[^}]*border-bottom:2px dotted/);
 });
 
+test("Part 1 groups vocabulary pairs and has audio for its examples", () => {
+  const intro = data.sections[0].intro;
+  assert.deepEqual(Array.from(intro.words, ([word]) => word), [
+    "guapo", "guapa", "bonito", "bonita", "feo", "fea", "¿Cómo es?"
+  ]);
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, file]) => [key(text), file]));
+  for (const example of intro.examples) {
+    const file = mapped.get(key(example));
+    assert.ok(file, example);
+    assert.ok(fs.existsSync(path.join(root, file)), file);
+  }
+});
+
 test("Activity 2 has audio for vocabulary and spoken exercise answers in all five parts", () => {
   const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
   const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
@@ -44,7 +59,7 @@ test("Activity 2 has audio for vocabulary and spoken exercise answers in all fiv
       assert.ok(fs.existsSync(path.join(root, file)), file);
     }
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=11/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=12/);
 });
 
 test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", () => {
@@ -53,7 +68,7 @@ test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", ()
   assert.match(html, /isApproved\("adjetivos-1"\)/);
   assert.match(html, /href="adjetivos-1\.html"/);
   assert.match(html, /Primero aprueba la Actividad 1/);
-  assert.match(html, /adjetivos-2-data\.js\?v=2/);
+  assert.match(html, /adjetivos-2-data\.js\?v=3/);
   assert.doesNotMatch(html, /adjetivos-1-data/);
   assert.match(html, /style="display:none/);
   assert.match(read("adjetivos-1.html"), /href="adjetivos-2\.html"/);
