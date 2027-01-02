@@ -812,10 +812,9 @@ function check(){
   document.querySelectorAll("#task button:not(.vocab-hint)").forEach(b=>b.disabled = true);
   if(!reviewing){ if(r.ok){ correct++; } else if(r.partial){ correct += r.partial; } }
   if(!r.ok) failed.push(queue[idx]);
-  if(r.say && ADJ_AUDIO[akey(r.say)]) speak(r.say).then(ok=>{ if(ok === false && c.isConnected) $("#audioStatus").textContent = "No se pudo reproducir la grabación. Inténtalo de nuevo."; });
+  const hasAudio = Boolean(r.say && ADJ_AUDIO[akey(r.say)]);
   f.classList.add(r.ok?"ok":"bad"); fb.classList.add(r.ok?"ok":"bad");
   if(!r.suppressFx) playFx(r.ok); const PR = ["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Correcto!"][Math.floor(Math.random()*4)]; fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?PR:(r.head?`¡Casi! · Almost! ${r.head}`:"Respuesta correcta · Correct answer:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
-  if(r.say && ADJ_AUDIO[akey(r.say)]){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
   c.classList.add(r.ok?"ok":"bad"); c.textContent = "Continuar"; c.disabled = false;
   c.onclick = next;
   if(!r.ok && !reviewing && r.partial == null){
@@ -823,7 +822,24 @@ function check(){
     renderHearts();
     if(lives === 0) c.onclick = noLives;
   }
+  /* si la frase tiene grabación, "Continuar" se bloquea hasta que termine de sonar */
+  if(hasAudio){
+    const playAndWait = ()=>{
+      const turn = ++check.turn;
+      c.disabled = true; c.textContent = "🔊 Escucha…";
+      speak(r.say).then(result=>{
+        if(turn !== check.turn || result === null) return; /* otra reproducción la reemplazó o se salió de la lección */
+        c.disabled = false; c.textContent = "Continuar";
+        if(result === false) $("#audioStatus").textContent = "No se pudo reproducir la grabación. Puedes continuar.";
+      });
+    };
+    const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem";
+    s.onclick = e=>{ e.stopPropagation(); playAndWait(); };
+    d.appendChild(s);
+    playAndWait();
+  }
 }
+check.turn = 0;
 function next(){
   idx++;
   if(idx < queue.length){ renderItem(); return; }
