@@ -134,6 +134,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 .spk.big svg{width:44px;height:44px}
 .spk.sm{width:34px;height:34px;margin:0 0 0 .6rem;box-shadow:none;background:var(--chip);color:var(--cobalt)}
 .spk.sm svg{width:18px;height:18px}
+.spk:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .opt{display:flex;align-items:center;justify-content:space-between}
 .listen-hint{color:var(--muted);text-align:center;margin:-.75rem 0 1.25rem;font-size:.95rem}
 .typein{width:100%;font:inherit;font-weight:700;font-size:1.2rem;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.95rem 1.1rem;box-shadow:var(--shadow);outline:none}
@@ -226,7 +227,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
   <a id="nextBlockHome" href="adjetivos.html?actividad=2" class="btn activity-button activity-button--primary" style="display:none;text-align:center;text-decoration:none;margin-bottom:1rem">➡️ Ir a la actividad 2</a>
   <a href="index.html" class="btn activity-button activity-button--primary" style="text-align:center;text-decoration:none">⬅️ Regresar a los temas</a>
   <p class="hint">Tus resultados se guardan en este navegador.</p>
-  <button class="btn ghost activity-button activity-button--progress sumbtn" id="sumBtn" style="display:none">👀 Ver mi progreso</button>
+  <button class="btn ghost activity-button activity-button--progress sumbtn" id="sumBtn">Ver 👀 mi progreso</button>
 </section>
 
 <!-- LECCIÓN -->
@@ -237,6 +238,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
     <span class="question-count" id="questionCount" aria-label="Pregunta"></span>
   </div>
   <div class="task" id="task"></div>
+  <p id="audioStatus" class="noaudio" role="status" aria-live="polite"></p>
   <div class="footer" id="foot">
     <div class="fb" id="fb" aria-live="polite"></div>
     <button class="btn" id="check" disabled>Comprobar</button>
@@ -257,6 +259,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
       <div class="row"><span>Fecha</span><span id="sDate"></span></div>
       <div class="row"><span>Actividades aprobadas del tema</span><span id="sApproved"></span></div>
     </div>
+    <p>Envía una captura de este resumen a tu profesor.</p>
     <a id="nextBlockSummary" href="adjetivos.html?actividad=2" class="btn activity-button activity-button--primary" style="display:none;max-width:22rem;text-align:center;text-decoration:none;margin-bottom:1rem">➡️ Ir a la actividad 2</a>
     <button class="btn ghost" id="sumHome" style="max-width:22rem">⬅️ Regresar al inicio</button>
   </div>
@@ -282,15 +285,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--saffron);o
 
 </div>
 
-<script src="progreso-familia.js?v=2"></script>
+<script src="progreso-familia.js?v=3"></script>
 <script src="adjetivos-audio.js?v=2"></script>
-<script src="adjetivos-1-data.js?v=1"></script>
+<script src="adjetivos-1-data.js?v=2"></script>
 <script>
 /* El contenido editable de la actividad está en adjetivos-1-data.js. */
-const ACTIVITY_ID = "adjetivos-1";
+const ACTIVITY_ID = "adjetivos-1-v2";
 const PASS_MARK = 70;
 const LESSONS = SECTIONS.map((sec,i)=>Object.assign({ id:"s"+(i+1), num:i+1, items: ITEMS.slice(i*SECTION_SIZE,(i+1)*SECTION_SIZE) }, sec));
-const XP_PER_ITEM = 10;
 const TREE = {
   people:[
     {n:"Elena", e:"👵", x:140, y:5},
@@ -321,439 +323,67 @@ function verifyCode(name, block, correct, total, date){
 }
 
 function today(){ return new Date().toISOString().slice(0,10); }
-function bumpStreak(){
-  const t = today();
-  if(data.last === t) return;
-  const y = new Date(); y.setDate(y.getDate()-1);
-  data.streak = (data.last === y.toISOString().slice(0,10)) ? data.streak+1 : 1;
-  data.last = t;
-}
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?¿¡]/g,"").replace(/\s+/g," ").trim();
 const equiv = (a,b) => norm(String(a)) === norm(String(b));
-function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
+function show(id){ stopAudio(); document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
 const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 
-/* ---------- audio con la voz del dispositivo ---------- */
-const synth = window.speechSynthesis;
-let esVoice = null;
-function pickVoice(){
-  if(!synth) return;
-  const vs = synth.getVoices();
-  esVoice = vs.find(v=>/^es[-_]ES/i.test(v.lang)) || vs.find(v=>/^es[-_]MX/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+/* ---------- grabaciones ---------- */
+const akey = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+const ADJ_AUDIO = Object.fromEntries(Object.entries(ADJETIVOS_GRABACIONES).map(([text, path]) => [akey(text), path]));
+let currentAudio = null;
+function stopAudio(){
+  if(currentAudio) currentAudio.cancel();
 }
-if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
-  /* audios grabados (ElevenLabs, voz del Profe Fonseca): texto -> archivo en audio/ */ const AUDIO_TS = {"tengo dos hermanos un hermano y una hermana":"22T20_12_48","la madre":"21T23_37_28","el padre":"21T23_40_22","la hermana":"21T23_40_50","el hermano":"21T23_41_01","la abuela":"21T23_41_24","el abuelo":"21T23_41_35","la tía":"21T23_41_46","el tío":"21T23_41_57","la prima":"21T23_42_25","el primo":"21T23_42_36","el bisabuelo":"21T23_42_47","la bisabuela":"21T23_42_58","el sobrino":"21T23_43_09","la sobrina":"21T23_43_20","los padres":"22T16_02_03","las madres":"21T23_44_27","los abuelos":"21T23_46_06","las abuelas":"21T23_46_17","los tíos":"21T23_46_28","las hermanas":"21T23_46_39","los primos":"21T23_46_50","mi tía":"21T23_47_24","mi prima":"21T23_47_33","mi abuela":"21T23_47_41","mi hermana":"21T23_47_49","mi tío":"21T23_47_57","mi primo":"21T23_48_08","mi abuelo":"21T23_48_19","mi hermano":"21T23_48_30","mis padres":"21T23_49_05","mis primos":"21T23_49_18","hermana":"21T23_49_31","hermano":"21T23_49_44","hermanas":"21T23_49_57","madre":"21T23_50_10","abuelo":"21T23_50_23","abuela":"21T23_50_36","abuelos":"21T23_51_11","padre":"21T23_51_24","padres":"21T23_51_37","madres":"21T23_51_50","hermanos":"21T23_52_03","tíos":"21T23_52_16","tías":"21T23_52_29","primos":"21T23_52_42","tío":"21T23_53_17","primo":"21T23_53_27","bisabuela":"21T23_53_37","tía":"21T23_53_48","sobrina":"21T23_53_58","prima":"21T23_54_08","sobrino":"21T23_54_18","rosa":"21T23_54_28","es":"21T23_55_05","mi":"21T23_55_16","diego":"21T23_55_27","carmen":"21T23_55_38","la":"21T23_55_50","hija":"21T23_56_01","de":"21T23_56_12","el hermano la hermana":"21T23_56_23","el abuelo y la abuela":"21T23_56_52","mi padre y mi madre son mis padres":"21T23_57_03","mi tío y mi tía son mis tíos":"21T23_57_15","el padre de mi padre es mi abuelo":"21T23_57_27","los padres de mi madre son mis abuelos":"21T23_57_38","la madre de mi abuela es mi bisabuela":"21T23_58_07","rosa es mi abuela":"21T23_58_18","diego es mi primo":"21T23_58_32","carmen es mi tía":"21T23_58_46","la hija de mi hermana es mi sobrina":"21T23_59_00","cómo se dice mother en español":"21T23_59_35","cómo se dice father en español":"21T23_59_49","qué significa la abuela":"22T00_00_03","qué significa el tío":"22T00_00_17","cuál es el femenino de el tío":"22T00_00_31","cómo se dice parents en español":"22T00_00_45","cómo se dice grandparents en español":"22T00_01_15","quién es la hermana de mi madre":"22T00_01_29","quién es el hermano de mi padre":"22T00_01_43","cómo se dice great-grandmother en español":"22T00_01_57","qué significa la sobrina":"22T00_02_11"};   const akey = s => String(s).toLowerCase().replace(/[¿?¡!.,\u201C\u201D\u0022\u2192]/g, " ").replace(/\s+/g, " ").trim(); const clip = new Audio(); clip.preload = "auto"; const clipSrc = ts => "audio/ElevenLabs_2026-12-" + ts + "_FF_ivc_s50_sim75_v4.mp3"; const speakTTS = speak; speak = function(text, rate){ const key = akey(text), file = AUDIO_FILE[key], ts = AUDIO_TS[key]; if(!file && !ts) return speakTTS(text, rate); try{ if(synth && (synth.speaking || synth.pending)) synth.cancel(); clip.pause(); clip.muted = false; clip.src = file ? "audio/" + file : clipSrc(ts); clip.playbackRate = 1; const p = clip.play(); if(p && p.catch) p.catch(() => speakTTS(text, rate)); }catch(e){ speakTTS(text, rate); } }; document.addEventListener("touchend", function(){ try{ if(!clip.paused) return; clip.muted = true; clip.src = clipSrc("21T23_55_16"); const p = clip.play(); const done = () => { if(clip.muted){ clip.pause(); clip.muted = false; } }; if(p && p.then) p.then(done, done); else done(); }catch(e){} }, {once:true});
-Object.assign(AUDIO_TS, {
-  "yo tengo":"23T02_02_27",
-  "hermanas":"23T02_20_15",
-  "mi":"23T02_22_10",
-  "tú tienes":"23T02_02_41",
-  "él tiene":"23T02_02_56",
-  "ella tiene":"23T02_03_09",
-  "yo tengo dos hermanas y un hermano":"23T02_05_01",
-  "mi madre tiene una hermana":"23T02_05_19",
-  "mi tía tiene un perro":"23T02_05_33",
-  "mi padre no tiene hermanos":"23T02_05_45",
-  "tú tienes hermanos":"23T02_05_58",
-  "yo tengo un perro":"23T02_06_13",
-  "ella tiene un hermano":"23T02_06_26",
-  "él tiene una hermana":"23T02_06_38",
-  "mi hermano tiene un perro":"23T02_07_01",
-  "mi tía no tiene hermanos":"23T02_07_13"
-});
-const AUDIO_FILE = {
-  "mi mejor amiga tiene dos hermanos y sus hermanos también son mis amigos":"familia5-p5-mejor-amiga-hermanos.mp3",
-  "no no tienes mascotas":"familia5-p5-no-tienes-mascotas.mp3",
-  "sí nuestra perro se llama max":"familia5-p5-nuestra-perro.mp3",
-  "sí nuestro perro se llama max":"familia5-p5-nuestro-perro.mp3",
-  "mascota":"familia5-p5-mascota.mp3",
-  "tus padres tienen un perro":"familia5-p5-tus-padres.mp3",
-  "tú y tu familia tienen mascotas":"familia5-p5-tu-familia.mp3",
-  "mi mejor amigo tiene una hermana su hermana se llama ana":"Mi mejor amigo tiene una hermana. Su hermana se llama Ana..mp3",
-  "sí, mis hermanos son pequeños":"Sí, mis hermanos son pequeños..mp3",
-  "sí, su gatos son pequeños":"Sí, su gatos son pequeños..mp3",
-  "sí, sus gatos son pequeños":"Sí, sus gatos son pequeños..mp3",
-  "pequeña":"pequeña.mp3",
-  "¿tu mejor amiga tiene mascotas?":"¿Tu mejor amiga tiene mascotas?.mp3",
-  "mi familia solamente tiene una mascota":"Mi familia solamente tiene una mascota.mp3",
-  "mi mejor amiga solamente tiene un perro":"Mi mejor amiga solamente tiene un perro.mp3",
-  "mi mejor amiga tiene dos hermanos y sus hermanos también son":"Mi mejor amiga tiene dos hermanos y sus hermanos también son.mp3",
-  "mi mejor amiga tiene solamente un perro":"Mi mejor amiga tiene solamente un perro.mp3",
-  "mi mejor amigo solamente tiene un perro":"Mi mejor amigo solamente tiene un perro.mp3",
-  "mi mejor amigo tiene solamente un perro":"Mi mejor amigo tiene solamente un perro.mp3",
-  "mis abuelos solamente tienen un gato y su gato es grande":"Mis abuelos solamente tienen un gato y su gato es grande.mp3",
-  "mis amigos también tienen perros":"Mis amigos también tienen perros.mp3",
-  "no tengo mascotas":"No tengo mascotas.mp3",
-  "nuestra familia es grande y también tenemos dos gatos":"Nuestra familia es grande y también tenemos dos gatos.mp3",
-  "nuestra hija solamente tiene una amiga":"Nuestra hija solamente tiene una amiga.mp3",
-  "nuestros amigos también tienen dos hijos":"Nuestros amigos también tienen dos hijos.mp3",
-  "sí, nuestra perro se llama max":"Sí, nuestra perro se llama Max.mp3",
-  "sí, nuestro perro se llama max":"Sí, nuestro perro se llama Max.mp3",
-  "también mis amigos tienen perros":"También mis amigos tienen perros.mp3",
-  "¿tus padres tienen un perro":"¿Tus padres tienen un perro.mp3",
-  "¿tú y tu familia tienen mascotas":"¿Tú y tu familia tienen mascotas.mp3",
-  "él es mi mejor amigo y su perro es grande":"Él es mi mejor amigo y su perro es grande.mp3",
-  "mi mejor amiga tiene dos hermanas":"Mi mejor amiga tiene dos hermanas.mp3",
-  "mi mejor amigo tiene un perro y sus padres tienen un gato":"Mi mejor amigo tiene un perro y sus padres tienen un gato.mp3",
-  "mi mejor amigo tiene una familia grande":"Mi mejor amigo tiene una familia grande.mp3",
-  "mi mejor amigo tiene una hermana":"Mi mejor amigo tiene una hermana.mp3",
-  "sí, sus gatos son pequeños":"Sí, sus gatos son pequeños.mp3",
-  "su familia es pequeña":"Su familia es pequeña.mp3",
-  "su hermana se llama ana":"Su hermana se llama Ana.mp3",
-  "su madre es mi amiga":"Su madre es mi amiga.mp3",
-  "sus gatos son pequeños":"Sus gatos son pequeños.mp3",
-  "sus hermanos son mis amigos":"Sus hermanos son mis amigos.mp3",
-  "su familia":"su familia.mp3",
-  "sus hermanos":"sus hermanos.mp3",
-  "¿tu mejor amiga tiene mascotas":"¿Tu mejor amiga tiene mascotas.mp3",
-  "no, no tengo hermanos":"No, no tengo hermanos.mp3",
-  "no, no tiene hermanos":"No, no tiene hermanos.mp3",
-  "no, no tienes hermanos":"No, no tienes hermanos.mp3",
-  "no, yo no tengo mascotas":"No, yo no tengo mascotas..mp3",
-  "sí, es mi hermana":"Sí, es mi hermana..mp3",
-  "sí, tengo un mejor amigo":"Sí, tengo un mejor amigo..mp3",
-  "sí, tienes un mejor amigo":"Sí, tienes un mejor amigo..mp3",
-  "¿tienes un mejor amigo?":"¿Tienes un mejor amigo?.mp3",
-  "¿tienes una mascota?":"¿Tienes una mascota?.mp3",
-  "nuestro perro es pequeño":"nuestro perro es pequeño.mp3",
-  "no tengo":"no tengo.mp3",
-  "no tengo hermanos":"No tengo hermanos.mp3",
-  "no tengo mascotas":"No tengo mascotas.mp3",
-  "no tengo primos":"No tengo primos.mp3",
-  "yo no tengo novio":"Yo no tengo novio.mp3",
-  "yo no tengo un perro":"Yo no tengo un perro.mp3",
-  "¿tienes hermanos":"¿Tienes hermanos.mp3",
-  "¿tienes mascotas":"¿Tienes mascotas.mp3",
-  "¿tienes un mejor amigo":"¿Tienes un mejor amigo.mp3",
-  "¿tienes una mascota":"¿Tienes una mascota.mp3",
-  "¿tú tienes mascotas":"¿Tú tienes mascotas.mp3",
-  "¿tú tienes un mejor amigo":"¿Tú tienes un mejor amigo.mp3",
-  "¿tú tienes una mejor amiga":"¿Tú tienes una mejor amiga.mp3",
-  "sí, es mi hermana":"Sí, es mi hermana.mp3",
-  "sí, tengo un mejor amigo":"Sí, tengo un mejor amigo.mp3",
-  "sí, tienes un mejor amigo":"Sí, tienes un mejor amigo.mp3",
-  "mi madre":"mi madre.mp3",
-  "pequeño":"pequeño.mp3",
-  "nuestros gatos":"nuestros gatos.mp3",
-  "nuestros hijos":"nuestros hijos.mp3",
-  "mi esposa y yo tenemos un perro nuestro perro se llama max":"Mi esposa y yo tenemos un perro. Nuestro perro se llama Max..mp3",
-  "nuestro":"nuestro.mp3",
-  "nuestra":"nuestra.mp3",
-  "nuestros":"nuestros.mp3",
-  "nuestras":"nuestras.mp3",
-  "nuestro hijo":"nuestro hijo.mp3",
-  "nuestro perro":"nuestro perro.mp3",
-  "nuestra familia":"nuestra familia.mp3",
-  "nuestra hija":"nuestra hija.mp3",
-  "nuestros perros":"nuestros perros.mp3",
-  "nuestras amigas":"nuestras amigas.mp3",
-  "ana es nuestra amiga":"Ana es nuestra amiga.mp3",
-  "nuestra familia es grande":"Nuestra familia es grande.mp3",
-  "nuestra hija tiene una amiga":"Nuestra hija tiene una amiga.mp3",
-  "nuestras amigas también tienen mascotas":"Nuestras amigas también tienen mascotas.mp3",
-  "nuestros amigos tienen dos gatos":"Nuestros amigos tienen dos gatos.mp3",
-  "nuestros gatos son pequeños":"Nuestros gatos son pequeños.mp3",
-  "mejor":"mejor.mp3",
-  "amigos":"amigos.mp3",
-  "amigo":"amigo.mp3",
-  "amiga":"amiga.mp3",
-  "quién es pedro":"¿Quién es Pedro.mp3",
-  "ana es mi mejor amiga":"Ana es mi mejor amiga.mp3",
-  "el amigo":"el amigo.mp3",
-  "él es mi mejor amigo":"Él es mi mejor amigo.mp3",
-  "el mejor amigo":"el mejor amigo.mp3",
-  "es mi mejor amiga":"Es mi mejor amiga.mp3",
-  "es mi mejor amigo":"Es mi mejor amigo.mp3",
-  "la amiga":"la amiga.mp3",
-  "la mejor amiga":"la mejor amiga.mp3",
-  "luis es mi amigo":"Luis es mi amigo.mp3",
-  "son mis amigos":"Son mis amigos.mp3",
-  "yo también tengo una amiga":"Yo también tengo una amiga.mp3",
-  "yo tengo un amigo":"Yo tengo un amigo.mp3",
-  "mis padres también tienen mascotas":"Mis_padres_tambi_n_tienen_mascotas.mp3",
-  "tú y tu esposa tienen mascotas":"T_y_tu_esposa_tienen_mascotas.mp3",
-  "sí tenemos un perro y un gato":"S_tenemos_un_perro_y_un_gato.mp3",
-  "mi esposa y yo tenemos dos gatos":"Mi_esposa_y_yo_tenemos_dos_gatos.mp3",
-  "mi hermana tiene un perro y mis padres tienen dos gatos":"Mi_hermana_tiene_un_perro_y_mis_padres_tienen_dos_gatos.mp3",
-  "mi cuñada solamente tiene un gato y su gato es grande":"Mi_cu_ada_solamente_tiene_un_gato_y_su_gato_es_grande.mp3",
-  "mi hermano tiene un perro y su perro se llama max":"Mi_hermano_tiene_un_perro_y_su_perro_se_llama_Max.mp3",
-  "yo tengo un perro y mi hermana tiene dos gatos":"Yo_tengo_un_perro_y_mi_hermana_tiene_dos_gatos.mp3",
-  "mis abuelos tienen un perro su perro se llama max":"Mis_abuelos_tienen_un_perro._Su_perro_se_llama_Max.mp3",
-  "mis suegros tienen dos perros y sus perros son grandes":"Mis_suegros_tienen_dos_perros_y_sus_perros_son_grandes.mp3",
-  "mi familia es grande y tenemos tres mascotas":"Mi_familia_es_grande_y_tenemos_tres_mascotas.mp3",
-  "sí tienen un perro y un gato":"S_tienen_un_perro_y_un_gato.mp3",
-  "sí tiene un perro y un gato":"S_tiene_un_perro_y_un_gato.mp3",
-  "mascotas":"mascotas.mp3",
-  "mis suegros tienen un perro":"Mis_suegros_tienen_un_perro.mp3",
-  "ellos tienen dos perros":"Ellos_tienen_dos_perros.mp3",
-  "mis abuelos tienen dos gatos sus gatos son pequeños":"Mis_abuelos_tienen_dos_gatos._Sus_gatos_son_peque_os.mp3",
-  "mis padres tienen un gato":"Mis_padres_tienen_un_gato.mp3",
-  "sus perros son grandes":"Sus_perros_son_grandes.mp3",
-  "tus padres tienen mascotas":"Tus_padres_tienen_mascotas.mp3",
-  "sí tienen un perro":"S_tienen_un_perro.mp3",
-  "mis cuñados también tienen un perro":"Mis_cu_ados_tambi_n_tienen_un_perro.mp3",
-  "mis abuelos tienen tres gatos":"Mis_abuelos_tienen_tres_gatos.mp3",
-  "mis suegros solamente tienen un gato":"Mis_suegros_solamente_tienen_un_gato.mp3",
-  "sí tiene un perro":"S_tiene_un_perro.mp3",
-  "sí tienes un perro":"S_tienes_un_perro.mp3",
-  "ellos":"ellos.mp3",
-  "grandes":"grandes.mp3",
-  "pequeños":"peque_os.mp3",
-  "tenemos":"tenemos.mp3",
-  "nosotros tenemos":"nosotros_tenemos.mp3",
-  "mi esposa y yo tenemos un perro":"Mi_esposa_y_yo_tenemos_un_perro.mp3",
-  "nosotros tenemos un perro":"Nosotros_tenemos_un_perro.mp3",
-  "tenemos dos gatos":"Tenemos_dos_gatos.mp3",
-  "nosotros solamente tenemos un gato":"Nosotros_solamente_tenemos_un_gato.mp3",
-  "también tenemos un gato":"Tambi_n_tenemos_un_gato.mp3",
-  "yo tengo un gato y tu familia":"Yo_tengo_un_gato._Y_tu_familia.mp3",
-  "mi hermana y yo tenemos dos perros":"Mi_hermana_y_yo_tenemos_dos_perros.mp3",
-  "mi esposa y yo solamente tenemos un perro":"Mi_esposa_y_yo_solamente_tenemos_un_perro.mp3",
-  "tenemos dos perros":"Tenemos_dos_perros.mp3",
-  "tienes dos gatos":"Tienes_dos_gatos.mp3",
-  "tenemos un gato":"Tenemos_un_gato.mp3",
-  "nosotros tengo un perro":"Nosotros_tengo_un_perro.mp3",
-  "ellos es mi familia":"Ellos_es_mi_familia.mp3",
-  "nosotros":"nosotros.mp3",
-  "perros":"perros.mp3",
-  "gatos":"gatos.mp3",
-  "su gato":"su_gato.mp3",
-  "sus gatos":"sus_gatos.mp3",
-  "su gato es pequeño":"Su_gato_es_peque_o.mp3",
-  "mi hermano tiene un gato su gato es pequeño":"Mi_hermano_tiene_un_gato._Su_gato_es_peque_o.mp3",
-  "ana tiene dos perros sus perros son grandes":"Ana_tiene_dos_perros._Sus_perros_son_grandes.mp3",
-  "mi hermana tiene un gato":"Mi_hermana_tiene_un_gato.mp3",
-  "sus mascotas":"sus_mascotas.mp3",
-  "su perro se llama max":"Su_perro_se_llama_Max.mp3",
-  "tu hermana tiene un perro":"Tu_hermana_tiene_un_perro.mp3",
-  "sí su perro se llama max":"S_su_perro_se_llama_Max.mp3",
-  "sus gatos son pequeños":"Sus_gatos_son_peque_os.mp3",
-  "mi hermano tiene dos perros":"Mi_hermano_tiene_dos_perros.mp3",
-  "su mascota":"su_mascota.mp3",
-  "mis mascotas":"mis_mascotas.mp3",
-  "tus mascotas":"tus_mascotas.mp3",
-  "sí sus perro se llama max":"S_sus_perro_se_llama_Max.mp3",
-  "su":"su.mp3",
-  "sus":"sus.mp3",
-  "max":"Max.mp3",
-  "eres":"eres.mp3",
-  "tú tienes un gato":"T_tienes_un_gato.mp3",
-  "sí es mi hermano":"S_es_mi_hermano.mp3",
-  "los gatos":"los_gatos.mp3",
-  "tengo un gato":"Tengo_un_gato.mp3",
-  "mi perro se llama max":"Mi_perro_se_llama_Max.mp3",
-  "yo también tengo un gato":"Yo_tambi_n_tengo_un_gato.mp3",
-  "sí tengo un perro":"S_tengo_un_perro.mp3",
-  "tienes mascotas":"Tienes_mascotas.mp3",
-  "el gato":"el_gato.mp3",
-  "el perro":"el_perro.mp3",
-  "la mascota":"la_mascota.mp3",
-  "ella es mi novia":"Ella_es_mi_novia.mp3",
-  "él es mi novio":"l_es_mi_novio.mp3",
-  "tienes novia":"Tienes_novia.mp3",
-  "tiene novia":"Tiene_novia.mp3",
-  "tienes novio":"Tienes_novio.mp3",
-  "tienes una hermana":"Tienes_una_hermana.mp3",
-  "yo solamente tengo una hermana":"Yo_solamente_tengo_una_hermana.mp3",
-  "pedro y rosa son mis abuelos":"Pedro_y_Rosa_son_mis_abuelos.mp3",
-  "ana es mi hermana":"Ana_es_mi_hermana.mp3",
-  "tu":"tu.mp3",
-  "mis":"mis.mp3",
-  "tus":"tus.mp3",
-  "la novia":"la_novia.mp3",
-  "el novio":"el_novio.mp3",
-  "novia":"novia.mp3",
-  "novio":"novio.mp3",
-  "el cuñado":"el_cuñado.mp3",
-  "cuñado":"cuñado.mp3",
-  "la cuñada":"la_cuñada.mp3",
-  "cuñada":"cuñada.mp3",
-  "suegro":"suegro.mp3",
-  "suegra":"suegra.mp3",
-  "el suegro":"el_suegro.mp3",
-  "la suegra":"la_suegra.mp3",
-  "qué significa el suegro":"Qu_significa_el_suegro.mp3",
-  "la madre de mi esposa es mi suegra":"La_madre_de_mi_esposa_es_mi_suegra.mp3",
-  "el padre de mi esposo es mi suegro":"El_padre_de_mi_esposo_es_mi_suegro.mp3",
-  "mi suegra tiene una hija":"Mi_suegra_tiene_una_hija.mp3",
-  "él es mi suegro":"l_es_mi_suegro.mp3",
-  "mi suegra tiene dos hijos":"Mi_suegra_tiene_dos_hijos.mp3",
-  "mi cuñado también tiene una hija":"Mi_cu_ado_tambi_n_tiene_una_hija.mp3",
-  "mi suegro tiene un hijo":"Mi_suegro_tiene_un_hijo.mp3",
-  "tu madre es de méxico":"Tu_madre_es_de_M_xico.mp3",
-  "tu hermano":"tu_hermano.mp3",
-  "tus hermanos":"tus_hermanos.mp3",
-  "tus hermanos estudian en la universidad":"Tus_hermanos_estudian_en_la_universidad.mp3",
-  "es ella tu hermana":"Es_ella_tu_hermana.mp3",
-  "son ellos tus hermanos":"Son_ellos_tus_hermanos.mp3",
-  "qué significa tienes":"Qu_significa_tienes.mp3",
-  "tú tienes un cuñado":"T_tienes_un_cu_ado.mp3",
-  "tienes una novia":"Tienes_una_novia.mp3",
-  "sí tengo una novia":"S_tengo_una_novia.mp3",
-  "sí tiene una novia":"S_tiene_una_novia.mp3",
-  "es tu hermana":"es_tu_hermana.mp3",
-  "tus suegros son mis abuelos":"tus_suegros_son_mis_abuelos.mp3",
-  "suegros":"suegros.mp3",
-  "tienes un hermano":"Tienes_un_hermano.mp3",
-  "tienes una cuñada":"Tienes_una_cu_ada.mp3",
-  "tienes un cuñado":"Tienes_un_cu_ado.mp3",
-  "tiene una cuñada":"Tiene_una_cu_ada.mp3",
-  "sí solamente tengo una hermana":"S_solamente_tengo_una_hermana.mp3",
-  "es mi suegro":"Es_mi_suegro.mp3",
-  "mi hermano tiene una hija":"Mi_hermano_tiene_una_hija.mp3",
-  "yo tengo una hermana ella tiene un esposo":"Yo_tengo_una_hermana._Ella_tiene_un_esposo.mp3",
-  "yo tengo una cuñada y tú":"Yo_tengo_una_cu_ada._Y_t.mp3",
-  "yo también tengo una cuñada":"Yo_tambi_n_tengo_una_cu_ada.mp3",
-  "es mi suegra":"Es_mi_suegra.mp3",
-  "ella tiene un cuñado":"Ella_tiene_un_cu_ado.mp3",
-  "son ellos tus suegros":"Son_ellos_tus_suegros.mp3",
-  "mi cuñada tiene una hija":"Mi_cu_ada_tiene_una_hija.mp3",
-  "mi cuñada tiene un hijo":"Mi_cu_ada_tiene_un_hijo.mp3",
-  "mi cuñada tiene una hermana":"Mi_cu_ada_tiene_una_hermana.mp3",
-  "tienes una suegra":"Tienes_una_suegra.mp3",
-  "quién es la madre de tu esposo":"Qui_n_es_la_madre_de_tu_esposo.mp3",
-  "ella es mi cuñada":"Ella_es_mi_cuñada.mp3",
-  "es mi cuñada":"Es_mi_cuñada.mp3",
-  "el esposo de mi hermana es mi cuñado":"El_esposo_de_mi_hermana_es_mi_cuñado.mp3",
-  "la esposa de mi hermano es mi cuñada":"La_esposa_de_mi_hermano_es_mi_cuñada.mp3",
-  "yo también tengo un cuñado":"Yo_tambi_n_tengo_un_cuñado.mp3",
-  "yo también tengo un hermano":"Yo_tambi_n_tengo_un_hermano.mp3",
-  "yo solamente tengo una cuñada":"Yo_solamente_tengo_una_cuñada.mp3",
-  "sí solamente tengo una":"S_solamente_tengo_una.mp3",
-  "yo también tengo una prima":"Yo_tambi_n_tengo_una_prima.mp3",
-  "sí solamente tengo una tía":"S_solamente_tengo_una_t_a.mp3",
-  "es mi abuela la madre de mi padre":"Es_mi_abuela_la_madre_de_mi_padre.mp3",
-  "quién es rosa":"Qui_n_es_Rosa.mp3",
-  "quién es el hijo de mi tía carmen":"Qui_n_es_el_hijo_de_mi_t_a_Carmen.mp3",
-  "yo tengo una familia grande":"Yo_tengo_una_familia_grande.mp3",
-  "grande":"grande.mp3",
-  "familia":"familia.mp3",
-  "pedro es mi abuelo":"Pedro_es_mi_abuelo.mp3",
-  "elena es la madre de mi abuela":"Elena_es_la_madre_de_mi_abuela.mp3",
-  "rosa es la madre de ana":"Rosa_es_la_madre_de_Ana.mp3",
-  "una familia pequeña":"Una_familia_peque_a.mp3",
-  "una familia grande":"Una_familia_grande.mp3",
-  "ella es mi esposa":"Ella_es_mi_esposa.mp3",
-  "sí solamente tengo una hija":"S_solamente_tengo_una_hija.mp3",
-  "yo también soy tío":"Yo_tambi_n_soy_t_o.mp3",
-  "tienes hijos":"Tienes_hijos.mp3",
-  "yo solamente tengo una abuela":"Yo_solamente_tengo_una_abuela.mp3",
-  "yo solamente tengo un hijo":"Yo_solamente_tengo_un_hijo.mp3",
-  "yo también tengo una hermana":"Yo_tambi_n_tengo_una_hermana.mp3",
-  "yo también tengo una tía":"Yo_tambi_n_tengo_una_t_a.mp3",
-  "yo solamente tengo un tío":"Yo_solamente_tengo_un_t_o.mp3",
-  "yo también tengo un tío":"Yo_tambi_n_tengo_un_t_o.mp3",
-  "yo tengo un tío":"Yo_tengo_un_t_o.mp3",
-  "yo también tengo un primo":"Yo_tambi_n_tengo_un_primo.mp3",
-  "yo tengo un primo y también una prima":"Yo_tengo_un_primo_y_tambi_n_una_prima.mp3",
-  "yo solamente tengo una tía":"Yo_solamente_tengo_una_t_a.mp3",
-  "yo solamente tengo un hermano":"Yo_solamente_tengo_un_hermano.mp3",
-  "también":"tambi_n.mp3",
-  "solamente":"solamente.mp3",
-  "tienes hermanos":"Tienes_hermanos.mp3",
-  "yo tengo una hermana":"Yo_tengo_una_hermana_parte3.mp3",
-  "yo tengo un hermano y una hermana":"Yo_tengo_un_hermano_y_una_hermana.mp3",
-  "yo tengo dos primos":"Yo_tengo_dos_primos.mp3",
-  "sí yo tengo un hijo":"S_yo_tengo_un_hijo.mp3",
-  "yo tengo un tío":"Yo_tengo_un_t_o.mp3",
-  "yo tengo dos hijas":"S_yo_tengo_dos_hijas.mp3",
-  "mi tía tiene un hijo":"Mi_t_a_tiene_un_hijo.mp3",
-  "mi abuela tiene tres nietos":"Mi_abuela_tiene_tres_nietos.mp3",
-  "yo tengo una esposa":"Yo_tengo_una_esposa.mp3",
-  "es la esposa de luis":"Es_la_esposa_de_Luis.mp3",
-  "mucho gusto":"Mucho_gusto.mp3",
-  "es mi hermana sofía":"Es_mi_hermana_Sof_a.mp3",
-  "ella es mi tía":"Ella_es_mi_t_a_parte3.mp3",
-  "luis":"Luis.mp3",
-  "tienen":"tienen.mp3",
-  "somos":"somos.mp3",
-  "soy":"soy.mp3",
-  "sí tengo una hermana":"S_tengo_una_hermana_parte3.mp3",
-  "quién es ella":"Qui_n_es_ella-1.mp3",
-  "esposa":"esposa.mp3",
-  "ana es la esposa de luis":"Ana_es_la_esposa_de_Luis.mp3",
-  "él es mi hijo":"l_es_mi_hijo.mp3",
-  "ella es mi hermana":"Ella_es_mi_hermana.mp3",
-  "rosa y pedro son mis abuelos":"Rosa_y_Pedro_son_mis_abuelos.mp3",
-  "son":"son.mp3",
-  "ella es mi madre":"Ella_es_mi_madre.mp3",
-  "ella es mi abuela":"Ella_es_mi_abuela.mp3",
-  "él es mi tío":"l_es_mi_t_o.mp3",
-  "luis es el esposo de ana":"Luis_es_el_esposo_de_Ana.mp3",
-  "sofía es la nieta de rosa":"Sof_a_es_la_nieta_de_Rosa.mp3",
-  "yo tengo un hijo":"Yo_tengo_un_hijo.mp3",
-  "ella es mi hija":"Ella_es_mi_hija.mp3",
-  "mi madre se llama ana":"Mi_madre_se_llama_Ana.mp3",
-  "ana":"Ana.mp3",
-  "llama":"llama.mp3",
-  "se":"se.mp3",
-  "el hijo de mi tío es mi primo":"El_hijo_de_mi_t_o_es_mi_primo.mp3",
-  "la otra hija de mi madre es mi hermana":"La_otra_hija_de_mi_madre_es_mi_hermana.mp3",
-  "el hermano de mi padre es mi tío":"El_hermano_de_mi_padre_es_mi_t_o.mp3",
-  "la hermana de mi madre es mi tía":"La_hermana_de_mi_madre_es_mi_t_a.mp3",
-  "la madre de mi madre es mi abuela":"La_madre_de_mi_madre_es_mi_abuela.mp3",
-  "el esposo":"el_esposo.mp3",
-  "la esposa":"la_esposa.mp3",
-  "el hijo":"el_hijo.mp3",
-  "la hija":"la_hija.mp3",
-  "el nieto":"el_nieto.mp3",
-  "la nieta":"la_nieta.mp3",
-  "esposo":"esposo.mp3",
-  "hijo":"hijo.mp3",
-  "nieto":"nieto.mp3",
-  "sofía es la hija de ana":"Sof_a_es_la_hija_de_ana.mp3",
-  "quién es la madre de mi padre":"quien-es-la-madre-de-mi-padre.mp3",
-  "yo":"Yo.mp3",
-  "tengo":"tengo.mp3",
-  "dos":"dos.mp3",
-  "y":"y.mp3",
-  "un":"un.mp3",
-  "tiene":"tiene.mp3",
-  "una":"una.mp3",
-  "él":"l.mp3",
-  "ella":"ella.mp3",
-  "tú":"T.mp3",
-  "tienes":"tienes.mp3",
-  "no":"no.mp3",
-  "perro":"perro.mp3",
-  "gato":"gato.mp3",
-  "mi":"mi.mp3",
-  "hermanas":"hermanas.mp3"
-};
-let lastU = null; function speak(text, rate){ if(!synth) return; try{ if(!esVoice) pickVoice(); const go = () => { const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : "es-ES"; if(esVoice) u.voice = esVoice; u.rate = 1; u.volume = 1; lastU = u; try{ synth.resume(); }catch(e){} synth.speak(u); }; if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(go, 120); } else { go(); } }catch(e){} } let audioReady = false; function unlockAudio(){ if(audioReady || !synth) return; audioReady = true; try{ const w = new SpeechSynthesisUtterance(" "); w.volume = 0; synth.speak(w); }catch(e){} } document.addEventListener("touchend", unlockAudio, {once:true}); document.addEventListener("click", unlockAudio, {once:true});function spkBtn(text, cls, rate){
+function speak(text){
+  const path = ADJ_AUDIO[akey(text)];
+  if(!path){
+    $("#audioStatus").textContent = `Grabación pendiente: «${text}».`;
+    return Promise.resolve(false);
+  }
+  stopAudio();
+  return new Promise(resolve=>{
+    const audio = new Audio(path.split("/").map(encodeURIComponent).join("/"));
+    let settled = false;
+    function finish(completed){
+      if(settled) return;
+      settled = true;
+      if(currentAudio && currentAudio.audio === audio) currentAudio = null;
+      resolve(completed);
+    }
+    currentAudio = {audio, cancel(){ audio.pause(); finish(null); }};
+    audio.addEventListener("ended", ()=>finish(true), {once:true});
+    audio.addEventListener("error", ()=>{ console.error("No se pudo reproducir:", path); finish(false); }, {once:true});
+    audio.playbackRate = 1;
+    try{ audio.play().catch(error=>{ console.error("No se pudo reproducir:", path, error); finish(false); }); }
+    catch(error){ console.error("No se pudo reproducir:", path, error); finish(false); }
+  });
+}
+function spkBtn(text, cls){
   const b = document.createElement("button");
   b.className = "spk " + (cls||""); b.type = "button";
   b.setAttribute("aria-label", "Escuchar: " + text);
   b.innerHTML = ICON_SPK;
-  b.onclick = e=>{ e.stopPropagation(); speak(text, rate); };
+  if(!ADJ_AUDIO[akey(text)]){ b.disabled = true; b.title = "Grabación pendiente"; }
+  b.onclick = async e=>{
+    e.stopPropagation();
+    if(await speak(text) === false){
+      const status = document.getElementById("audioStatus");
+      status.textContent = `No se pudo reproducir «${text}». Inténtalo de nuevo.`;
+    }
+  };
   return b;
 }
 
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>';
 const ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
 
-/* grabaciones de adjetivos (adjetivos-audio.js): se usan antes que las de la familia */
-const ADJ_AUDIO = Object.fromEntries(Object.entries(typeof ADJETIVOS_GRABACIONES === "object" ? ADJETIVOS_GRABACIONES : {}).map(([k, v]) => [akey(k), v]));
-const speakFamilia = speak;
-speak = function(text, rate){
-  const path = ADJ_AUDIO[akey(text)];
-  if(!path) return speakFamilia(text, rate);
-  try{
-    if(synth && (synth.speaking || synth.pending)) synth.cancel();
-    clip.pause(); clip.muted = false;
-    clip.src = path.split("/").map(encodeURIComponent).join("/");
-    clip.playbackRate = 1;
-    const p = clip.play(); if(p && p.catch) p.catch(() => speakFamilia(text, rate));
-  }catch(e){ speakFamilia(text, rate); }
-};
-
 /* ---------- inicio ---------- */
 function renderHome(){
   $("#whoHome").textContent = data.name;
-  $("#sumBtn").style.display = Object.keys(data.done).length ? "" : "none";
   $("#nextBlockHome").style.display = LESSONS.every(l => (data.done[l.id] || 0) >= PASS_MARK) ? "" : "none";
   const path = $("#path"); path.innerHTML = "";
   LESSONS.forEach((l,i)=>{
@@ -795,15 +425,28 @@ function renderIntro(intro){
     t.querySelector(".intro > div").appendChild(p);
   });
   const w = $("#introWords");
+  const allRecordings = (intro.words||[]).every(([es])=>ADJ_AUDIO[akey(es)]);
+  const status = $("#audioStatus"); status.textContent = allRecordings ? "" : "Algunas grabaciones están pendientes. Puedes empezar mientras se completan.";
+  let playing = false;
   (intro.words||[]).forEach(([es,en,emo])=>{
     const c = document.createElement("button"); c.className = "wordcard"; c.type = "button";
     c.innerHTML = `<span class="emo">${emo}</span><span><span class="es">${es}</span><span class="en">${en}</span></span>`;
     c.setAttribute("aria-label", `Escuchar: ${es}`);
-    c.onclick = ()=>{ speak(es); c.classList.add("heard"); c.style.borderColor = "#58CC02"; c.style.background = "rgba(88,204,2,.18)"; upd(); };
+    c.disabled = !ADJ_AUDIO[akey(es)];
+    c.onclick = async ()=>{
+      if(playing){ status.textContent = "Espera a que termine la grabación."; return; }
+      playing = true;
+      status.textContent = "";
+      const completed = await speak(es);
+      if(completed === true){
+        c.classList.add("heard"); c.style.borderColor = "#58CC02"; c.style.background = "rgba(88,204,2,.18)"; upd();
+      } else if(completed === false && $("#lesson").classList.contains("on") && c.isConnected) status.textContent = `No se pudo reproducir «${es}». Inténtalo de nuevo.`;
+      playing = false;
+    };
     w.appendChild(c);
   });
   if(!intro.words) w.remove();
-  const go = $("#goStart"), all = w.querySelectorAll(".wordcard").length; function upd(){ const n = w.querySelectorAll(".wordcard.heard").length, ok = !intro.words || n >= all; go.disabled = !ok; go.style.opacity = ok ? "" : ".55"; go.textContent = ok ? "Empezar" : `Escucha todas las palabras (${n}/${all})`; } upd(); go.onclick = ()=>{ if(go.disabled) return; $("#foot").style.display = ""; renderItem(); };
+  const go = $("#goStart"), all = w.querySelectorAll(".wordcard").length; function upd(){ const n = w.querySelectorAll(".wordcard.heard").length, ok = !allRecordings || n >= all; go.disabled = !ok; go.style.opacity = ok ? "" : ".55"; go.textContent = ok ? "Empezar" : `Escucha todas las palabras (${n}/${all})`; } upd(); go.onclick = ()=>{ if(go.disabled) return; stopAudio(); $("#foot").style.display = ""; renderItem(); };
 }
 function setProgress(){
   const total = reviewing ? queue.length : L.items.length;
@@ -820,6 +463,8 @@ function resetFooter(){
 }
 
 function renderItem(){
+  stopAudio();
+  $("#audioStatus").textContent = "";
   setProgress(); resetFooter();
   const it = queue[idx], t = $("#task"); t.innerHTML = ""; state = {};
   if(it.type === "choice") renderChoice(it, t);
@@ -837,6 +482,8 @@ function renderItem(){
     if(reviewing){ k.innerHTML = `<span class="review">Repaso ${idx+1} de ${queue.length}</span>` + k.textContent; }
     else k.textContent = `${idx+1}. ${k.textContent}`;
   } simplify(it, t);
+  if(it.type === "dictation") t.querySelector(".prompt").textContent = "Escribe la frase";
+  addVocabularyHints(t, L.intro.words || []);
   if(it.noPromptAudio) t.querySelectorAll(".passage .spk, .prompt .spk").forEach(button => button.remove());
   const heading = t.querySelector(".prompt");
   if(heading && !reviewing) heading.prepend(document.createTextNode(`${idx+1}. `));
@@ -872,14 +519,39 @@ function renderTree(it, t, viewOnly = false){
     return {ok, sol: it.answer, note: it.note};
   };
 }
+function addVocabularyHints(container, words){
+  const entries = words.filter(([word])=>word).sort((a,b)=>b[0].length-a[0].length);
+  if(!entries.length) return;
+  const escaped = entries.map(([word])=>word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`(^|[^\\p{L}])(${escaped.join("|")})(?=$|[^\\p{L}])`, "giu");
+  container.querySelectorAll(".passage > span, .chat-bubble > span").forEach(span=>{
+    for(const textNode of [...span.childNodes]){
+      if(textNode.nodeType !== Node.TEXT_NODE) continue;
+      const text = textNode.textContent;
+      const fragments = []; let start = 0, match;
+      pattern.lastIndex = 0;
+      while((match = pattern.exec(text))){
+        const offset = match.index + match[1].length;
+        const entry = entries.find(([word])=>word.toLocaleLowerCase("es") === match[2].toLocaleLowerCase("es"));
+        fragments.push(document.createTextNode(text.slice(start, offset)));
+        const hint = document.createElement("button"); hint.type = "button"; hint.className = "vocab-hint";
+        hint.setAttribute("aria-expanded", "false");
+        hint.append(document.createTextNode(match[2]));
+        const tip = document.createElement("span"); tip.className = "translation"; tip.setAttribute("role", "tooltip"); tip.textContent = entry[1];
+        hint.append(tip); hint.onclick = ()=>hint.setAttribute("aria-expanded", hint.getAttribute("aria-expanded") === "true" ? "false" : "true");
+        fragments.push(hint); start = offset + match[2].length;
+      }
+      if(fragments.length) textNode.replaceWith(...fragments, document.createTextNode(text.slice(start)));
+    }
+  });
+}
 
 function renderWrite(it, t){
   if(it.type === "dictation"){
     it.answer = it.answer || it.audio;
     t.innerHTML = `<p class="kicker">Escucha y escribe</p><div id="spkbox" style="text-align:center"></div><p class="listen-hint">Escribe exactamente lo que oyes.</p>`;
     const sb = $("#spkbox"); sb.appendChild(spkBtn(it.audio, "big", 0.9));
-    if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
-    else setTimeout(()=>speak(it.audio), 300);
+    if(!ADJ_AUDIO[akey(it.audio)]) sb.insertAdjacentHTML("beforeend", '<p class="noaudio">Grabación pendiente.</p>');
     t.insertAdjacentHTML("beforeend", `<input class="typein" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" aria-label="Tu respuesta"><div class="accents" aria-label="Letras con tilde"></div>`);
   } else
   t.innerHTML = `<p class="kicker">Escribe la respuesta</p><h2 class="prompt">${it.q}</h2>
@@ -919,8 +591,7 @@ function renderListen(it, t){
   const sb = $("#spkbox");
   sb.appendChild(spkBtn(it.audio, "big", 0.9));
   if(it.q) sb.after(spkBtn(it.q, "sm"));
-  if(!synth){ sb.insertAdjacentHTML("beforeend", `<p class="noaudio">Este navegador no tiene voz en español. La frase es: <b>${it.audio}</b></p>`); }
-  else setTimeout(()=>speak(it.audio), 300);
+  if(!ADJ_AUDIO[akey(it.audio)]) sb.insertAdjacentHTML("beforeend", '<p class="noaudio">Grabación pendiente.</p>');
   const box = t.querySelector(".opts");
   shuffle(it.options).forEach(o=>{
     const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
@@ -1027,6 +698,7 @@ function renderMatch(it, t){
       const good = map[pickL.textContent] === pickR.textContent;
       const a = pickL, c = pickR; pickL = pickR = null;
       if(good){
+        a.disabled = true; c.disabled = true;
         a.classList.replace("sel","ok"); c.classList.replace("sel","ok");
         setTimeout(()=>{ a.classList.add("gone"); c.classList.add("gone"); }, 350);
         if(++done === it.pairs.length){ $("#check").disabled = false; }
@@ -1062,7 +734,13 @@ function renderOrder(it, t, english){
     const pos = it.newWord ? it.es.indexOf(it.newWord) : -1;
     if(pos >= 0){
       text.append(document.createTextNode(it.es.slice(0,pos)));
-      const mark = document.createElement("span"); mark.className = "new-word"; mark.textContent = it.newWord; text.append(mark, document.createTextNode(it.es.slice(pos + it.newWord.length)));
+      const meaning = SECTIONS.flatMap(section=>section.intro.words || []).find(([word])=>word === it.newWord)?.[1];
+      const mark = document.createElement("button"); mark.type = "button"; mark.className = "vocab-hint";
+      mark.append(document.createTextNode(it.newWord));
+      const translation = document.createElement("span"); translation.className = "translation"; translation.textContent = meaning || it.newWord;
+      translation.setAttribute("role", "tooltip"); mark.setAttribute("aria-expanded", "false");
+      mark.append(translation); mark.onclick = ()=>mark.setAttribute("aria-expanded", mark.getAttribute("aria-expanded") === "true" ? "false" : "true");
+      text.append(mark, document.createTextNode(it.es.slice(pos + it.newWord.length)));
     } else text.textContent = it.es;
     prompt.appendChild(text); t.querySelector(".prompt").after(prompt);
   }
@@ -1130,10 +808,10 @@ function check(){
   document.querySelectorAll("#task button:not(.vocab-hint)").forEach(b=>b.disabled = true);
   if(!reviewing){ if(r.ok){ correct++; } else if(r.partial){ correct += r.partial; } }
   if(!r.ok) failed.push(queue[idx]);
-  if(r.say) setTimeout(()=>speak(r.say), 450);
+  if(r.say && ADJ_AUDIO[akey(r.say)]) speak(r.say).then(ok=>{ if(ok === false && c.isConnected) $("#audioStatus").textContent = "No se pudo reproducir la grabación. Inténtalo de nuevo."; });
   f.classList.add(r.ok?"ok":"bad"); fb.classList.add(r.ok?"ok":"bad");
   if(!r.suppressFx) playFx(r.ok); const PR = ["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Correcto!"][Math.floor(Math.random()*4)]; fb.innerHTML = (r.ok?ICON_OK:ICON_BAD) + `<div>${r.ok?PR:(r.head?`¡Casi! · Almost! ${r.head}`:"Respuesta correcta · Correct answer:")}${!r.ok && r.sol?`<small>${r.sol}</small>`:""}${!r.ok && r.note?`<small>${r.note}</small>`:""}${r.ok && r.warn?`<small>${r.warn}</small>`:""}</div>`;
-  if(r.say){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
+  if(r.say && ADJ_AUDIO[akey(r.say)]){ const d = fb.querySelector("div"); const s = spkBtn(r.say, "sm"); s.style.marginLeft = "0"; s.style.marginTop = ".4rem"; d.appendChild(s); }
   c.classList.add(r.ok?"ok":"bad"); c.textContent = "Continuar"; c.disabled = false;
   c.onclick = next;
   if(!r.ok && !reviewing && r.partial == null){
@@ -1157,9 +835,7 @@ function next(){
   }
   $("#prog").style.width = "100%";
   const acc = Math.round(correct / L.items.length * 100);
-  const gained = correct * XP_PER_ITEM;
   const previous = {xp:data.xp, streak:data.streak, last:data.last, done:{...data.done}, dates:{...data.dates}};
-  data.xp += gained; bumpStreak();
   if(acc >= (data.done[L.id]||0)){ data.done[L.id] = acc; data.dates[L.id] = today(); }
   try { store.set(data); }
   catch(e) { Object.assign(data, previous); idx--; alert(e.message); return; }
@@ -1201,7 +877,7 @@ function renderSummary(){
   else { p.textContent = allPass ? "Actividad aprobada" : "Actividad no aprobada"; p.className = allPass ? "pass" : "fail"; }
   $("#sumEmoji").textContent = complete && allPass ? "🏆" : "📋";
   $("#sDate").textContent = lastDate || today();
-  $("#sApproved").textContent = `${[1,2,3,4,5,6].filter(n => progresoFamilia.isApproved(`adjetivos-${n}`)).length} de 6`;
+  $("#sApproved").textContent = `${[1,2,3,4,5].filter(n => progresoFamilia.isApproved(`adjetivos-${n}`)).length} de 5`;
   $("#nextBlockSummary").style.display = complete && allPass ? "" : "none";
   show("summary");
 }

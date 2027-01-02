@@ -61,12 +61,45 @@ test("el inicio publica cinco actividades con requisitos secuenciales", () => {
   const html = read("index.html");
   for (let index = 1; index <= 5; index++) {
     assert.match(html, new RegExp(`data-activity-id="adjetivos-${index}"`));
-    assert.match(html, new RegExp(`data-href="adjetivos.html\\?actividad=${index}"`));
+    if (index === 1) assert.match(html, /data-href="adjetivos-1\.html"/);
+    else assert.match(html, new RegExp(`data-href="adjetivos.html\\?actividad=${index}"`));
     if (index > 1) assert.match(html, new RegExp(`data-requires="adjetivos-${index - 1}"`));
   }
-  for (const file of ["adjetivos.html", "adjetivos.css", "adjetivos.js", "adjetivos-audio.js", "adjetivos-borrador.js"]) {
+  for (const file of ["adjetivos.html", "adjetivos.css", "adjetivos.js", "adjetivos-audio.js", "adjetivos-borrador.js", "adjetivos-1.html", "adjetivos-1-data.js"]) {
     assert.ok(read(".github/workflows/pages.yml").includes(file), file);
   }
+});
+
+test("la actividad 1 nueva incluye las cinco partes y el contraste entre y y pero", () => {
+  const {sections, items} = vm.runInNewContext(`${read("adjetivos-1-data.js")}\n({sections:SECTIONS, items:ITEMS})`);
+  assert.equal(sections.length, 5);
+  assert.equal(items.length, 50);
+  assert.equal(sections[4].title, "Y y pero");
+  assert.deepEqual(Array.from(sections[4].intro.words, word => word[0]), ["y", "pero"]);
+  assert.equal(items[42].answer, "pero");
+  assert.equal(items[46].answer, "Mi abuela es baja pero muy delgada");
+  assert.equal(items[48].answer, "Mi gato es pequeño pero gordo");
+  for (const item of items) {
+    if (item.options) assert.ok(item.options.includes(item.answer));
+    if (item.type === "order" && item.accept?.includes("Mi papá es alto y delgado")) assert.ok(item.extra.includes("papá"));
+  }
+});
+
+test("la actividad 1 usa grabaciones reales para las introducciones y audios obligatorios", () => {
+  const {sections, items} = vm.runInNewContext(`${read("adjetivos-1-data.js")}\n({sections:SECTIONS, items:ITEMS})`);
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, path]) => [key(text), path]));
+  const required = sections.flatMap(section => section.intro.words.map(word => word[0]))
+    .concat(items.filter(item => item.type === "listen" || item.type === "dictation").map(item => item.audio));
+  for (const text of required) {
+    assert.ok(mapped.has(key(text)), text);
+    assert.ok(fs.existsSync(path.join(root, mapped.get(key(text)))), text);
+  }
+  const html = read("adjetivos-1.html");
+  assert.doesNotMatch(html, /speechSynthesis|SpeechSynthesisUtterance/);
+  assert.match(html, /audio\.playbackRate = 1/);
+  assert.match(read("adjetivos.html"), /location\.replace\("adjetivos-1\.html"/);
 });
 
 test("las grabaciones configuradas existen y cubren el vocabulario de cada parte", () => {

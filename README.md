@@ -6,11 +6,11 @@ Una app web adaptable a móviles para enseñar español con lecciones creadas po
 
 La página de inicio muestra los temas en el centro. Al abrir «La familia» aparecen sus seis actividades; las Actividades 2 a 6 se desbloquean al aprobar, respectivamente, las cinco partes de la Actividad anterior.
 
-El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Actividades 2 a 5 se desbloquean al aprobar las cinco partes de la actividad anterior. Las introducciones presentan palabras nuevas en tarjetas con traducción; en las frases, muestran su significado al pasar el cursor o tocarlas. Hay ejercicios de escucha y dictado con grabaciones, sin voz del dispositivo. La frase «Mis amigas son altas y delgadas» sigue usando una alternativa escrita mientras falta su grabación.
+El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Actividades 2 a 5 se desbloquean al aprobar las cinco partes de la actividad anterior. Las introducciones presentan palabras nuevas en tarjetas con traducción; en las frases, muestran su significado al pasar el cursor o tocarlas. Hay ejercicios de escucha y dictado con grabaciones, sin voz del dispositivo. En la Actividad 1, los controles de audio opcionales sin grabación aparecen deshabilitados.
 
 Los temas «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
 
-El contenido editable de adjetivos está en `adjetivos-borrador.js`. Se mantiene `adjetivos-vista.html` como referencia del borrador original, con las respuestas y los ejercicios de audio aún pendientes.
+La Actividad 1 usa `adjetivos-1.html` y `adjetivos-1-data.js`; las demás usan `adjetivos-borrador.js`. La versión nueva guarda sus calificaciones en `adjetivos-1-v2`: las anteriores permanecen en `adjetivos-1`, pero ya no desbloquean la Actividad 2. Se mantiene `adjetivos-vista.html` como referencia del borrador original.
 
 `adjetivos-audio.js` relaciona las palabras y frases con las rutas exactas de sus grabaciones. Las formas como `alto/a` se presentan en tarjetas separadas y necesitan una entrada por forma. Una parte exige escuchar todas sus tarjetas cuando todas están configuradas; si falta alguna, permite empezar mientras se completa. Si falla la reproducción, muestra un aviso. Al añadir una grabación, inclúyela en el índice y aumenta la versión del script en `adjetivos.html`. El despliegue copia los MP3 de la raíz y la carpeta `audio/`.
 

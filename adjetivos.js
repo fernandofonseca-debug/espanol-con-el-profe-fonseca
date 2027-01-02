@@ -55,7 +55,7 @@ function header() {
 function nav(includeNext) {
   const element = node("nav", undefined, "navigation");
   if (includeNext && number < 5) element.append(link(`➡️ Ir a la actividad ${number + 1}`, `adjetivos.html?actividad=${number + 1}`));
-  if (number > 1) element.append(link(`⬅️ Regresar a la Actividad ${number - 1}`, `adjetivos.html?actividad=${number - 1}`));
+  if (number > 1) element.append(link(`⬅️ Regresar a la Actividad ${number - 1}`, number === 2 ? "adjetivos-1.html" : `adjetivos.html?actividad=${number - 1}`));
   element.append(link("⬅️ Regresar a los temas", "index.html"));
   return element;
 }

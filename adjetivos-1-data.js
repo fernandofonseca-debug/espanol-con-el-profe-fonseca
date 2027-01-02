@@ -27,10 +27,10 @@ const SECTIONS = [
     intro:{title:"Palabras nuevas", html:"<p><b>Muy</b> and <b>un poco</b> go before the adjective.</p>",
       examples:["Mi abuelo es muy alto.","Mi abuela es un poco baja."],
       words:[["muy","very","💯"],["un poco","a little","🤏"]]}},
-  {title:"Mi familia", emoji:"👨‍👩‍👧", sub:"y, repaso: alto y delgado",
-    intro:{title:"Palabras nuevas", html:"<p>Use <b>y</b> to join two adjectives. Both adjectives change with the person.</p>",
-      examples:["Mi hermano es alto y delgado.","Mi gato es pequeño y gordo."],
-      words:[["y","and","➕"]]}}
+  {title:"Y y pero", emoji:"👨‍👩‍👧", sub:"y, pero: alto y delgado, pequeño pero gordo",
+    intro:{title:"Palabras nuevas", html:"<p>Use <b>y</b> (and) to add another description. Use <b>pero</b> (but) to show a contrast. Both adjectives change with the person.</p>",
+      examples:["Mi hermano es alto y delgado.","Mi perro es pequeño pero gordo."],
+      words:[["y","and","➕"],["pero","but","↔️"]]}}
 ];
 
 const ITEMS = [
@@ -82,15 +82,15 @@ const ITEMS = [
   {type:"write", q:"Escribe en español: My dog is very small.", answer:"Mi perro es muy pequeño", note:"Very small = muy pequeño."},
   {type:"dictation", audio:"Su perro es un poco gordo.", note:"Su perro es un poco gordo = His / her dog is a little fat."},
 
-  // Parte 5: mi familia (y)
+  // Parte 5: y y pero
   {type:"order_en", es:"Mi hermano es alto y delgado.", answer:"My brother is tall and thin", extra:["short","fat"], newWord:"y", note:"Y = and. Alto y delgado = tall and thin."},
   {type:"listen", audio:"Mi gato es pequeño y gordo.", options:["Mi gato es pequeño y gordo.","Mi gato es grande y gordo.","Mi gata es pequeña y gorda.","Mi gato es pequeño y delgado."], answer:"Mi gato es pequeño y gordo.", note:"Pequeño y gordo = small and fat."},
-  {type:"fill", before:"Mi hermana es alta y", after:".", noPromptAudio:true, options:["delgada","delgado","gordo","bajo"], answer:"delgada", note:"Both adjectives change: alta y delgada."},
-  {type:"order", en:"My father is tall and thin.", answer:"Mi padre es alto y delgado", accept:["Mi papá es alto y delgado"], extra:["alta","gordo"], note:"Padre is male: alto y delgado."},
-  {type:"choice", english:true, q:"¿Qué significa “Mi tía es baja y un poco gorda”?", options:["My aunt is short and a little fat.","My aunt is tall and a little fat.","My uncle is short and a little fat.","My aunt is short and very thin."], answer:"My aunt is short and a little fat.", note:"Baja = short; un poco gorda = a little fat."},
-  {type:"chat", who:"Diego", says:"¿Tu perro es grande?", options:["No, es pequeño y muy gordo.","No, es pequeña y muy gorda.","No, es pequeño y muy gorda."], answer:"No, es pequeño y muy gordo.", note:"Perro is masculine: pequeño y gordo."},
-  {type:"order", en:"My grandmother is short and very thin.", answer:"Mi abuela es baja y muy delgada", extra:["bajo","delgado"], note:"Abuela is female: baja y muy delgada."},
+  {type:"fill", before:"Mi perro es pequeño", after:" gordo.", noPromptAudio:true, options:["pero","muy","es","mi"], answer:"pero", newWord:"pero", note:"Pero = but. Mi perro es pequeño pero gordo = My dog is small but fat."},
+  {type:"order", en:"My father is tall and thin.", answer:"Mi padre es alto y delgado", accept:["Mi papá es alto y delgado"], extra:["alta","gordo","papá"], note:"Padre is male: alto y delgado."},
+  {type:"choice", english:true, q:"¿Qué significa “Mi tío es alto pero un poco gordo”?", options:["My uncle is tall but a little fat.","My uncle is tall and a little fat.","My aunt is tall but a little fat.","My uncle is short but a little fat."], answer:"My uncle is tall but a little fat.", note:"Pero = but. Y = and."},
+  {type:"chat", who:"Diego", says:"¿Tu perro es grande?", options:["No, es pequeño pero muy gordo.","No, es pequeña pero muy gorda.","No, es pequeño pero muy gorda."], answer:"No, es pequeño pero muy gordo.", note:"Perro is masculine: pequeño pero gordo."},
+  {type:"order", en:"My grandmother is short but very thin.", answer:"Mi abuela es baja pero muy delgada", extra:["y","delgado"], note:"But = pero. Abuela is female: baja pero muy delgada."},
   {type:"write", q:"Escribe en español: My sister is tall and thin.", answer:"Mi hermana es alta y delgada", note:"Hermana is female: alta y delgada."},
-  {type:"write", q:"Escribe en español: My cat is small and a little fat.", answer:"Mi gato es pequeño y un poco gordo", accept:["Mi gata es pequeña y un poco gorda"], note:"Small and a little fat = pequeño y un poco gordo."},
+  {type:"write", q:"Escribe en español: My cat is small but fat.", answer:"Mi gato es pequeño pero gordo", accept:["Mi gata es pequeña pero gorda"], note:"But = pero. Small but fat = pequeño pero gordo."},
   {type:"dictation", audio:"Mi padre es alto y delgado.", note:"Mi padre es alto y delgado = My father is tall and thin."}
 ];
