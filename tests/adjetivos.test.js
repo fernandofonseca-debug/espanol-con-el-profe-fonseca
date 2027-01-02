@@ -134,8 +134,8 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=12/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=12/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=13/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=13/);
 });
 
 test("la frase de la familia pequeña reproduce el audio añadido para la parte dos", () => {
@@ -157,7 +157,7 @@ test("la Parte 2 de la Actividad 2 tiene grabaciones para vocabulario y frases",
     assert.ok(mapped.has(key(text)), text);
     assert.ok(fs.existsSync(path.join(root, mapped.get(key(text)))), text);
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=12/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=13/);
 });
 
 test("las fichas hermana y primo de la actividad 1 usan grabaciones existentes", () => {

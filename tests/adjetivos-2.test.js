@@ -41,6 +41,14 @@ test("Part 1 groups vocabulary pairs and has audio for its examples", () => {
   }
 });
 
+test("the sixth question uses the existing sister recording", () => {
+  const question = data.items[5];
+  assert.equal(question.q, "¿Qué significa “¿Cómo es tu hermana?”?");
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  assert.equal(recordings["¿Cómo es tu hermana?"], "audio/¿Cómo es tu hermana?.mp3");
+  assert.ok(fs.existsSync(path.join(root, recordings["¿Cómo es tu hermana?"])));
+});
+
 test("Activity 2 has audio for vocabulary and spoken exercise answers in all five parts", () => {
   const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
   const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
@@ -59,7 +67,7 @@ test("Activity 2 has audio for vocabulary and spoken exercise answers in all fiv
       assert.ok(fs.existsSync(path.join(root, file)), file);
     }
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=12/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=13/);
 });
 
 test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", () => {
