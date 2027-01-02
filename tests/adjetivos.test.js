@@ -120,8 +120,14 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=5/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=5/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=6/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=6/);
+});
+
+test("la frase de la familia pequeña reproduce el audio añadido para la parte dos", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  assert.equal(recordings["Tu familia no es grande"], "audio/Tu_familia_no_es_grande.mp3");
+  assert.ok(fs.existsSync(path.join(root, recordings["Tu familia no es grande"])));
 });
 
 test("la grabación de es está configurada y disponible", () => {

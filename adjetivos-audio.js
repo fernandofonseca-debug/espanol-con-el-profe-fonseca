@@ -62,6 +62,7 @@ const ADJETIVOS_GRABACIONES = {
   "¿Tu hermana es alta?": "¿Tu hermana es alta.mp3",
   "¿Tu hermano es alto?": "¿Tu hermano es alto.mp3",
   "¿Tu padre es alto?": "¿Tu padre es alto.mp3",
+  "Tu familia no es grande": "audio/Tu_familia_no_es_grande.mp3",
   "¿Tu tío es alto? No, no es alto": "audio/Tu_t_o_es_alto_No_no_es_alto-1.mp3",
   "Nuestra familia es grande": "audio/Nuestra familia es grande.mp3",
   "Mi perro es pequeño": "Mi perro es pequeño..mp3",
