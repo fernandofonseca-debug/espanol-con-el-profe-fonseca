@@ -62,6 +62,7 @@ test("el inicio publica cinco actividades con requisitos secuenciales", () => {
   for (let index = 1; index <= 5; index++) {
     assert.match(html, new RegExp(`data-activity-id="adjetivos-${index}"`));
     if (index === 1) assert.match(html, /data-href="adjetivos-1\.html"/);
+    else if (index === 2) assert.match(html, /data-href="adjetivos-2\.html"/);
     else assert.match(html, new RegExp(`data-href="adjetivos.html\\?actividad=${index}"`));
     if (index > 1) assert.match(html, new RegExp(`data-requires="adjetivos-${index - 1}"`));
   }

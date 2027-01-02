@@ -53,7 +53,11 @@ const progresoFamilia = (() => {
     return [1,2,3,4,5,6].filter(n => [1,2,3,4,5].every(i => Number(shared.done[`familia-${n}`]?.[`s${i}`]) >= 70)).length;
   }
   function isApproved(id) {
-    const scores = read().done[id === "adjetivos-1" ? "adjetivos-1-v3" : id] || {};
+    const activityIds = {
+      "adjetivos-1": "adjetivos-1-v3",
+      "adjetivos-2": "adjetivos-2-v1"
+    };
+    const scores = read().done[activityIds[id] || id] || {};
     return [1,2,3,4,5].every(i => Number(scores[`s${i}`]) >= 70);
   }
   return {section, saveSection, approvedCount, isApproved};
