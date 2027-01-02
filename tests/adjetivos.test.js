@@ -102,6 +102,43 @@ test("la actividad 1 usa grabaciones reales para las introducciones y audios obl
   assert.match(read("adjetivos.html"), /location\.replace\("adjetivos-1\.html"/);
 });
 
+test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, filename]) => [key(text), filename]));
+  for (const text of [
+    "Mi tío es bajo.", "Mi abuela es alta.", "Mi gata es pequeña.", "Mi gato no es gordo.",
+    "Mi perro no es muy grande.", "Mi hermana es alta y delgada.", "Mi gato no es grande, pero es gordo.",
+    "¿Tu hermana es alta?", "¿Tu familia es grande?", "¿Tu abuelo es alto?", "¿Tu padre es alto?",
+    "No, no es alta. Es baja.", "No, mi familia es pequeña.", "No, mi familia es pequeño.",
+    "No, no es muy alto. Es un poco bajo.", "Sí, es alto y delgado.",
+    "alto y delgado", "muy alto", "un poco bajo", "papá",
+    "¿Tu tío es alto? No, no es alto.", "¿Tu gata es pequeña? No, no es pequeña. Es grande.",
+    "¿El gato es delgado? No, no es delgado. Es gordo."
+  ]) {
+    const filename = mapped.get(key(text));
+    assert.ok(filename, text);
+    assert.ok(fs.existsSync(path.join(root, filename)), filename);
+  }
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=4/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=4/);
+});
+
+test("las cinco grabaciones adjuntas se usan en las frases y el vocabulario de la primera parte", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const expected = {
+    "Mi hermano no es bajo": "audio/mi_hermano_no_es_bajo.mp3",
+    "Mi tío": "audio/mi_t_o.mp3",
+    "Mi abuela es alta": "audio/mi_abuela_es_alta.mp3",
+    "Mi tío es bajo": "audio/mi_t_o_es_bajo.mp3",
+    "¿Tu tío es alto? No, no es alto": "audio/Tu_t_o_es_alto_No_no_es_alto-1.mp3"
+  };
+  for (const [phrase, filename] of Object.entries(expected)) {
+    assert.equal(recordings[phrase], filename);
+    assert.ok(fs.existsSync(path.join(root, filename)), filename);
+  }
+});
+
 test("las grabaciones configuradas existen y cubren el vocabulario de cada parte", () => {
   const settings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
   const helpers = loadHelpers();
