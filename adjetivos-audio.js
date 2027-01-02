@@ -4,6 +4,8 @@
 const ADJETIVOS_GRABACIONES = {
   "es": "audio/es.mp3",
   "Mi abuela es alta": "audio/mi_abuela_es_alta.mp3",
+  "Mi abuela es delgada": "Mi abuela es delgada.mp3",
+  "¿Tu perro es gordo?": "Tu perro es gordo.mp3",
   "Mi gata es pequeña y gorda": "Mi gata es pequen\u0303a y gorda..mp3",
   "Mi gata es pequeña": "Mi gata es pequen\u0303a..mp3",
   "Mi gato es grande y gordo": "Mi gato es grande y gordo..mp3",

@@ -61,12 +61,11 @@ test("el inicio publica cinco actividades con requisitos secuenciales", () => {
   const html = read("index.html");
   for (let index = 1; index <= 5; index++) {
     assert.match(html, new RegExp(`data-activity-id="adjetivos-${index}"`));
-    if (index === 1) assert.match(html, /data-href="adjetivos-1\.html"/);
-    else if (index === 2) assert.match(html, /data-href="adjetivos-2\.html"/);
+    if (index <= 4) assert.match(html, new RegExp(`data-href="adjetivos-${index}\\.html"`));
     else assert.match(html, new RegExp(`data-href="adjetivos.html\\?actividad=${index}"`));
     if (index > 1) assert.match(html, new RegExp(`data-requires="adjetivos-${index - 1}"`));
   }
-  for (const file of ["adjetivos.html", "adjetivos.css", "adjetivos.js", "adjetivos-audio.js", "adjetivos-borrador.js", "adjetivos-1.html", "adjetivos-1-data.js"]) {
+  for (const file of ["adjetivos.html", "adjetivos.css", "adjetivos.js", "adjetivos-audio.js", "adjetivos-borrador.js", "adjetivos-1.html", "adjetivos-1-data.js", "adjetivos-4.html", "adjetivos-4-data.js"]) {
     assert.ok(read(".github/workflows/pages.yml").includes(file), file);
   }
 });
@@ -121,8 +120,8 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=7/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=7/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=8/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=8/);
 });
 
 test("la frase de la familia pequeña reproduce el audio añadido para la parte dos", () => {
@@ -144,7 +143,7 @@ test("la Parte 2 de la Actividad 2 tiene grabaciones para vocabulario y frases",
     assert.ok(mapped.has(key(text)), text);
     assert.ok(fs.existsSync(path.join(root, mapped.get(key(text)))), text);
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=7/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=8/);
 });
 
 test("la grabación de es está configurada y disponible", () => {
