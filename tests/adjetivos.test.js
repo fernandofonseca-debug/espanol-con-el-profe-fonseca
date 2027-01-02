@@ -120,8 +120,14 @@ test("las grabaciones nuevas de adjetivos se vinculan a sus frases y respuestas"
     assert.ok(filename, text);
     assert.ok(fs.existsSync(path.join(root, filename)), filename);
   }
-  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=4/);
-  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=4/);
+  assert.match(read("adjetivos-1.html"), /adjetivos-audio\.js\?v=5/);
+  assert.match(read("adjetivos.html"), /adjetivos-audio\.js\?v=5/);
+});
+
+test("la grabación de es está configurada y disponible", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  assert.equal(recordings.es, "audio/es.mp3");
+  assert.ok(fs.existsSync(path.join(root, recordings.es)));
 });
 
 test("las cinco grabaciones adjuntas se usan en las frases y el vocabulario de la primera parte", () => {

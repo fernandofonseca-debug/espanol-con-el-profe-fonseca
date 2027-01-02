@@ -2,6 +2,7 @@
 
 // Grabaciones subidas para vocabulario y frases; las rutas conservan sus nombres originales.
 const ADJETIVOS_GRABACIONES = {
+  "es": "audio/es.mp3",
   "Mi abuela es alta": "audio/mi_abuela_es_alta.mp3",
   "Mi gata es pequeña y gorda": "Mi gata es pequen\u0303a y gorda..mp3",
   "Mi gata es pequeña": "Mi gata es pequen\u0303a..mp3",
