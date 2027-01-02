@@ -49,6 +49,26 @@ test("the sixth question uses the existing sister recording", () => {
   assert.ok(fs.existsSync(path.join(root, recordings["¿Cómo es tu hermana?"])));
 });
 
+test("Part 2 has recordings for all spoken options and word tiles", () => {
+  const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
+  const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
+  const mapped = new Map(Object.entries(recordings).map(([text, file]) => [key(text), file]));
+  const items = data.items.slice(12, 24);
+  const texts = items.flatMap(item => {
+    if (item.type === "listen") return item.english ? [] : item.options;
+    if (item.type === "fill") return item.options;
+    if (item.type === "match") return item.pairs.flatMap(pair => item.spanishRight ? pair : [pair[0]]);
+    if (item.type === "chat") return [item.says, ...item.options];
+    if (item.type === "order") return [...item.answer.split(" "), ...(item.extra || [])];
+    return [];
+  });
+  for (const text of texts) {
+    const file = mapped.get(key(text));
+    assert.ok(file, text);
+    assert.ok(fs.existsSync(path.join(root, file)), text);
+  }
+});
+
 test("Activity 2 has audio for vocabulary and spoken exercise answers in all five parts", () => {
   const recordings = vm.runInNewContext(`${read("adjetivos-audio.js")}\nADJETIVOS_GRABACIONES`);
   const key = text => String(text).normalize("NFC").toLocaleLowerCase("es").replace(/[¿?¡!.,“”"→]/g, " ").replace(/\s+/g, " ").trim();
@@ -67,7 +87,7 @@ test("Activity 2 has audio for vocabulary and spoken exercise answers in all fiv
       assert.ok(fs.existsSync(path.join(root, file)), file);
     }
   }
-  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=13/);
+  assert.match(read("adjetivos-2.html"), /adjetivos-audio\.js\?v=14/);
 });
 
 test("Activity 2 is gated by Activity 1 and uses separate Firebase progress", () => {
