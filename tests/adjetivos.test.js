@@ -73,12 +73,12 @@ test("el inicio publica cinco actividades con requisitos secuenciales", () => {
 test("la actividad 1 nueva incluye las cinco partes y el contraste entre y y pero", () => {
   const {sections, items} = vm.runInNewContext(`${read("adjetivos-1-data.js")}\n({sections:SECTIONS, items:ITEMS})`);
   assert.equal(sections.length, 5);
-  assert.equal(items.length, 50);
+  assert.equal(items.length, 60);
   assert.equal(sections[4].title, "Y y pero");
   assert.deepEqual(Array.from(sections[4].intro.words, word => word[0]), ["y", "pero"]);
-  assert.equal(items[42].answer, "pero");
-  assert.equal(items[46].answer, "Mi abuela es baja pero muy delgada");
-  assert.equal(items[48].answer, "Mi gato es pequeño pero gordo");
+  assert.equal(items[55].answer, "pero");
+  assert.equal(items[56].answer, "pero");
+  assert.equal(items[59].answer, "Mi gato no es grande, pero es gordo");
   for (const item of items) {
     if (item.options) assert.ok(item.options.includes(item.answer));
     if (item.type === "order" && item.accept?.includes("Mi papá es alto y delgado")) assert.ok(item.extra.includes("papá"));

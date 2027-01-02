@@ -10,7 +10,7 @@ El tema «Adjetivos descriptivos» tiene cinco actividades secuenciales. Las Act
 
 Los temas «Verbos "-er" / "-ir"», «Expresiones con "tener"», «Los pasatiempos», «El verbo "ir a"», «Verbos de cambio radical», «El verbo "gustar"», «Verbos irregulares "yo"» y «Presente progresivo» aparecen como próximos; todavía no tienen actividades.
 
-La Actividad 1 usa `adjetivos-1.html` y `adjetivos-1-data.js`; las demás usan `adjetivos-borrador.js`. La versión nueva guarda sus calificaciones en `adjetivos-1-v2`: las anteriores permanecen en `adjetivos-1`, pero ya no desbloquean la Actividad 2. Se mantiene `adjetivos-vista.html` como referencia del borrador original.
+La Actividad 1 usa `adjetivos-1.html` y `adjetivos-1-data.js`: tiene cinco partes de 12 ejercicios. Las demás usan `adjetivos-borrador.js`. Esta versión guarda sus calificaciones en `adjetivos-1-v3`; las versiones anteriores permanecen en `adjetivos-1` y `adjetivos-1-v2`, pero ya no desbloquean la Actividad 2. Se mantiene `adjetivos-vista.html` como referencia del borrador original.
 
 `adjetivos-audio.js` relaciona las palabras y frases con las rutas exactas de sus grabaciones. Las formas como `alto/a` se presentan en tarjetas separadas y necesitan una entrada por forma. Una parte exige escuchar todas sus tarjetas cuando todas están configuradas; si falta alguna, permite empezar mientras se completa. Si falla la reproducción, muestra un aviso. Al añadir una grabación, inclúyela en el índice y aumenta la versión del script en `adjetivos.html`. El despliegue copia los MP3 de la raíz y la carpeta `audio/`.
 

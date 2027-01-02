@@ -52,17 +52,19 @@ test("saving either section preserves the other section and shared identity", ()
 
 test("the new adjective activity requires new scores without deleting old results", () => {
   const old = {s1:100,s2:100,s3:100,s4:100,s5:100};
-  const local = storage({"profe-fonseca":JSON.stringify({name:"Estudiante",done:{"adjetivos-1":old},dates:{"adjetivos-1":{s1:"2026-12-01"}}})});
+  const local = storage({"profe-fonseca":JSON.stringify({name:"Estudiante",done:{"adjetivos-1":old,"adjetivos-1-v2":old},dates:{"adjetivos-1":{s1:"2026-12-01"},"adjetivos-1-v2":{s1:"2027-01-01"}}})});
   const api = progress(local);
   assert.equal(api.isApproved("adjetivos-1"), false);
-  const revised = api.section("adjetivos-1-v2");
+  const revised = api.section("adjetivos-1-v3");
   assert.equal(revised.name, "Estudiante");
   assert.deepEqual(Object.keys(revised.done), []);
   Object.assign(revised.done, {s1:70,s2:70,s3:70,s4:70,s5:70});
-  api.saveSection("adjetivos-1-v2", revised);
+  api.saveSection("adjetivos-1-v3", revised);
   assert.equal(api.isApproved("adjetivos-1"), true);
   const saved = JSON.parse(local.getItem("profe-fonseca"));
   assert.deepEqual(saved.done["adjetivos-1"], old);
+  assert.deepEqual(saved.done["adjetivos-1-v2"], old);
+  assert.equal(saved.dates["adjetivos-1-v2"].s1, "2027-01-01");
   assert.equal(saved.dates["adjetivos-1"].s1, "2026-12-01");
 });
 
